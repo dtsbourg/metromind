@@ -120,6 +120,17 @@ python tools/ground.py build-data public
 
 The importer targets the specified service date and IDFM file layout. A new snapshot needs updated date, weekday, labels, attribution, and regression expectations. Map tile snapshots may expire. The already bundled assets remain usable.
 
+### Commute map inputs
+
+The [commute planner](PLAY.md#my-commute) uses the pinned timetable. Its simplified Île-de-France boundaries come from the French government's [API Découpage administratif](https://geo.api.gouv.fr/decoupage-administratif/communes), with Paris split into municipal arrondissements. The extracts are live and may change. To regenerate the station lookup and the timetable's alighting restrictions after rebuilding the network, run the following from the project root.
+
+```sh
+curl -fLsS 'https://geo.api.gouv.fr/communes?codeRegion=11&fields=nom,code&format=geojson&geometry=contour' -o build-data/communes.geojson
+curl -fLsS 'https://geo.api.gouv.fr/communes?codeDepartement=75&type=arrondissement-municipal&fields=nom,code&format=geojson&geometry=contour' -o build-data/arr.geojson
+python tools/communes.py build-data/communes.geojson build-data/arr.geojson
+node --input-type=module -e "import {inputs} from './sim/world.mjs'; console.log(JSON.stringify(inputs().noDrop))" > lib/noDrop.json
+```
+
 ## Contributing
 
 Run `npm test` and `npm run build` before submitting a pull request. Include a scenario and reproduction steps for simulation changes. For interface changes, check both languages and a narrow screen. Only use synthetic or deliberately published data in test fixtures.

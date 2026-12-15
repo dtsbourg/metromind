@@ -25,6 +25,10 @@ export default {
     '@napi-rs/canvas',
   ],
   outputFileTracingIncludes: {
+    '/api/commute-card': [
+      ...data,
+      './node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-800-normal.woff2',
+    ],
     '/posters/**': [
       ...data,
       './public/ground12.webp',

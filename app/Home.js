@@ -5,7 +5,7 @@ import Metro from './Metro'
 import {
   ArrowRight,
   ArrowUpRight,
-  CirclePlay,
+  Route,
   Trophy,
   TrainFront,
   BookOpen,
@@ -40,9 +40,9 @@ export default function Home({ fr = false }) {
             <a className="ticket" href={href('/play')}>
               {tr('Play with an agent')} <ArrowRight />
             </a>
-            <a href="#network">
-              <CirclePlay size={20} />
-              {t('See an experiment', 'Voir une expérience')}
+            <a href={href('/commute')}>
+              <Route size={20} />
+              {t('Compare my commute', 'Comparer mon trajet')}
             </a>
           </div>
           <Metro />

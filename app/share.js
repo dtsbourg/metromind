@@ -11,6 +11,16 @@ const pages = {
       'Confiez 30 ans de transports parisiens à votre IA. Fixez les tarifs, tracez de nouvelles lignes et comparez vos scores.',
     ],
   ],
+  commute: [
+    [
+      'My commute in 2055',
+      'Compare journeys on AI-designed Paris networks and find the stations you can reach in 30 minutes.',
+    ],
+    [
+      'Mon trajet en 2055',
+      'Comparez les trajets dans les réseaux des IA et découvrez les gares accessibles en 30 minutes.',
+    ],
+  ],
   gallery: [
     [
       'Gallery',
@@ -98,7 +108,7 @@ export function share(slug, fr = false, replay = null) {
       ? brand + ' · ' + heading
       : heading + ' · ' + brand
   const card =
-    slug === 'gallery'
+    slug === 'gallery' || slug === 'commute'
       ? 'map'
       : ['map', 'play', 'leaderboard'].includes(slug)
         ? slug

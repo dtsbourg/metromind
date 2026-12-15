@@ -102,6 +102,7 @@ test('last decision publishes once with the saved name and private notes exclude
   }
   assert.equal((await db.results(29)).entries.length, 0)
   assert.equal((await db.gallery(id)).entries.length, 0)
+  assert.equal((await db.networks(29)).entries.length, 0)
   const finish = await decide(2055)
   assert.equal(finish.published, 'updated')
   assert.equal(finish.result_path, '/leaderboard?case=29#run-' + id)
@@ -112,6 +113,15 @@ test('last decision publishes once with the saved name and private notes exclude
   assert.equal(board.entries[0].score, finish.summary.score)
   assert.equal(board.entries[0].points.length, 30)
   const replay = await db.browser('other', { action: 'watch', entry: id })
+  const projection = await db.networks(29, 0, id)
+  assert.equal(projection.entries.length, 1)
+  assert.equal(projection.entries[0].agent, 'Claude')
+  assert(!JSON.stringify(projection).includes('Private goal'))
+  assert(!('history' in projection.entries[0]))
+  assert.deepEqual(
+    projection.entries[0].network?.open,
+    replay.history.at(-1).ledger.network?.open,
+  )
   assert.deepEqual(replay.traces, [])
   assert.ok(!JSON.stringify([board, replay]).includes('Private goal'))
   const gallery = await db.gallery(id)
@@ -121,6 +131,7 @@ test('last decision publishes once with the saved name and private notes exclude
   assert.equal((await db.gallery(game.spectator)).entries.length, 0)
   await db.browser('player', { action: 'unpublish', id })
   assert.equal((await db.gallery(id)).entries.length, 0)
+  assert.equal((await db.networks(29)).entries.length, 0)
   assert.equal((await db.gallery()).entries.length, 0)
   assert.equal((await decide(2055)).result_path, '/play?run=' + id)
   assert.equal((await db.results(29)).entries.length, 0)

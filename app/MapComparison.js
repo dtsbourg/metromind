@@ -14,8 +14,7 @@ export default function MapComparison({
 }) {
   const { fr } = useLocale()
   const [status, setStatus] = useState('loading')
-  const [value, setValue] = useState(50)
-  const area = useRef(null)
+
   useEffect(() => {
     let cancelled = false
     async function start() {
@@ -33,6 +32,12 @@ export default function MapComparison({
       map.compare(null)
     }
   }, [map, data, baseline, scenario])
+  return <Divider map={map} status={status} year={year} onClose={onClose} />
+}
+export function Divider({ map, status = 'ready', year, onClose }) {
+  const { fr } = useLocale()
+  const [value, setValue] = useState(50)
+  const area = useRef(null)
   useLayoutEffect(() => {
     map.split(value)
   }, [map, value])

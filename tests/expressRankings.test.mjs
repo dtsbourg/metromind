@@ -29,6 +29,10 @@ test('all GPE rankings exclude the transfer-only version without deleting it', a
     .run(current)
   const board = await db.agent('leaderboard', { scenario: 111 })
   assert.equal(board.total, 1)
+  assert.deepEqual(
+    (await db.networks(111)).entries.map((r) => r.id),
+    [current],
+  )
   assert.equal(board.entries[0].id, current)
   assert.equal(board.entries[0].position, 1)
   assert.deepEqual(

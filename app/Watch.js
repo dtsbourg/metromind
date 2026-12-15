@@ -321,6 +321,17 @@ export default function Watch({ target, apply, visible, exit, spot }) {
                       : 'Provisional score'}
                 </small>
               </div>
+              {final && target.entry && (
+                <a
+                  className="rideLink"
+                  href={href(
+                    '/commute?case=' + run.scenario + '&entry=' + target.entry,
+                  )}
+                >
+                  {fr ? 'Tester mon trajet en 2055' : 'Try my commute in 2055'}{' '}
+                  <ArrowUpRight size={16} />
+                </a>
+              )}
               {story && (
                 <ReplayHighlights
                   entry={target.entry}

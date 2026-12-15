@@ -886,6 +886,53 @@ export function makeLeague(dir, databaseUrl) {
     },
     // A single indexed read. Existing publications without a projection are
     // reduced server-side. No private history crosses the client boundary.
+    async networks(seed, offset = 0, entry = null) {
+      check(
+        seeds.includes(seed) &&
+          Number.isSafeInteger(offset) &&
+          offset >= 0 &&
+          offset <= 1000000 &&
+          (entry === null || validEntry(entry)),
+        'Invalid selection.',
+      )
+      const field = databaseUrl
+        ? "result::json -> 'history' -> (-1) -> 'ledger' ->> 'network'"
+        : "json_extract(result,'$.history[#-1].ledger.network')"
+      const size = 60
+      const rows = await db.read(
+        'SELECT id,' +
+          publicAlias +
+          ',' +
+          field +
+          ' AS network FROM games WHERE version=? AND seed=?' +
+          rankedCase(seed) +
+          ' AND alias IS NOT NULL AND score IS NOT NULL' +
+          (entry ? ' AND id=?' : '') +
+          ' ORDER BY score DESC,id LIMIT ? OFFSET ?',
+        build,
+        seed,
+        ...(entry ? [entry] : []),
+        size + 1,
+        offset,
+      )
+      return {
+        next: rows.length > size ? offset + size : null,
+        entries: rows.slice(0, size).map(({ id, alias, network }) => {
+          const plan = network ? JSON.parse(network) : null
+          return {
+            id,
+            ...identity(alias),
+            network: plan && {
+              open: plan.open,
+              building: plan.building,
+              frequency: plan.frequency,
+              designs: plan.designs,
+              gpe: plan.gpe,
+            },
+          }
+        }),
+      }
+    },
     async competitors(seed) {
       check(seeds.includes(seed), 'Invalid selection.')
       const rows = await db.read(

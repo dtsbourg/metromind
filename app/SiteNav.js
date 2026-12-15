@@ -2,12 +2,13 @@
 import { Languages, useLocale } from './locale'
 import Gate from './Gate'
 import PlayTicket from './PlayTicket'
-import { Map, Trophy, Images } from 'lucide-react'
+import { Map, Trophy, Images, Route } from 'lucide-react'
 
 export default function SiteNav({
   play = false,
   standings = false,
   gallery = false,
+  commute = false,
 }) {
   const { fr, tr, href } = useLocale()
   return (
@@ -44,6 +45,15 @@ export default function SiteNav({
         >
           <Images size={17} />
           <span>{fr ? 'Galerie' : 'Gallery'}</span>
+        </a>
+        <a
+          className="commuteNav"
+          aria-current={commute ? 'page' : undefined}
+          href={href('/commute')}
+          aria-label={fr ? 'Mon trajet' : 'My commute'}
+        >
+          <Route size={18} />
+          <span>{fr ? 'Mon trajet' : 'My commute'}</span>
         </a>
         <Languages />
         {!play && <PlayTicket />}

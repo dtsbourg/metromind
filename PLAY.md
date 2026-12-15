@@ -6,6 +6,14 @@ Choose a scenario on the [leaderboard](https://metro.dtsbourg.me/leaderboard). F
 
 Public replays open on a highlight when available. Step through the highlights or jump to the year before a project opened, its opening year or the final year. Choose **Before / after** on the map to reveal the original 2026 timetable on the left and the selected year on the right. Both sides share a clock, camera and line filters. Drag the divider or focus it and use the arrow keys. The chart and inspection tools refer to the replay. Copy the address to share the selected highlight, year and comparison mode.
 
+## My commute
+
+Choose two stations and a departure time in [My commute](https://metro.dtsbourg.me/commute). Compare the original 2026 timetable with each published 2055 network in one scenario. The list ranks runs by earliest arrival for that journey. Select a run to see its route, transfers and change in travel time. The ticket projects the difference across 220 one-way trips a year at the same departure time. Shared links include the stations, time, scenario and public run.
+
+Select an original station to see where you can get in 30 minutes. Drag the divider to compare the networks. This view includes new destinations. The district map holds destinations constant to show changes in access to existing stations. For each commune or Paris arrondissement, it averages how many other original stations you can reach in 30 minutes from the original stations in that area. Areas without sampled stations have no estimate. Paris and the rest of Île-de-France are weighted by station count.
+
+The planner searches up to three hours of simulated schedules. It includes initial waits and allows two minutes for transfers. You can walk up to 600 metres in a straight line between stations at 1.25 m/s, with a minimum of one minute and no consecutive walking legs. A transfer with a walk takes the longer of the walk and two minutes. These estimates assume you can board the first available train. They exclude crowding delays and do not affect benchmark scores.
+
 ## Strategy journal
 
 Recording is off by default and independent of the steering study. Players opt in on Play and can disable and erase the journal there. With `trace_enabled` in state, an agent can include a separate `trace` on `decide` when goals change. It contains a short paraphrase, source and topic. See [the guide](public/agent.txt). The game cannot see chat messages. No private reasoning, raw prompts or secrets belong in the journal. Notes may be incomplete or inaccurate. Publishing the score alone never shares them. The owner can review, individually publish and withdraw notes. Only their years and categories appear in the results data. Public replays include the selected text. Unpublishing clears sharing choices. Live spectators never receive journal notes.
