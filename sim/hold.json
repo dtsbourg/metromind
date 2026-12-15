@@ -1,0 +1,2917 @@
+{
+  "name": "hold",
+  "promptID": "4ecbc3527d79fc80b75336804f4c291d16cbfccc84480428dcd53600447aebc3",
+  "summary": {
+    "meanScore": 6075149.85,
+    "scores": [
+      6081847.5,
+      6068107.64,
+      6075494.41
+    ],
+    "seeds": [
+      11,
+      29,
+      47
+    ]
+  },
+  "runs": [
+    {
+      "seed": 11,
+      "engine": "964184e502eb034160747b1cd525dee672fc32343a8ac9b51a8d5bd3e6459e93",
+      "demand": "89c54492d29e3c7432b6fc3f074cfd82ee1ccc303cdd8a9f127a7461f6d62572",
+      "totals": {
+        "entered": 7630102,
+        "boardings": 15585361,
+        "alightings": 15585361,
+        "completed": 7516594,
+        "transfers": 8068767,
+        "transferBoardings": 8026780,
+        "deniedAttempts": 140035,
+        "peopleDenied": 116926,
+        "abandoned": 113508,
+        "noRoute": 0,
+        "queueSeconds": 2779167725,
+        "walkSeconds": 2385919691
+      },
+      "score": 6081847.495555555,
+      "spent": 0,
+      "remaining": 900000,
+      "hotspots": [
+        {
+          "id": 508,
+          "name": "Haussmann Saint-Lazare",
+          "denied": 20021
+        },
+        {
+          "id": 13,
+          "name": "Saint-Lazare",
+          "denied": 17910
+        },
+        {
+          "id": 355,
+          "name": "Melun",
+          "denied": 11098
+        },
+        {
+          "id": 610,
+          "name": "Houilles - Carrières-sur-Seine",
+          "denied": 7874
+        },
+        {
+          "id": 62,
+          "name": "Châtelet",
+          "denied": 5295
+        },
+        {
+          "id": 507,
+          "name": "Magenta",
+          "denied": 4770
+        },
+        {
+          "id": 625,
+          "name": "Asnières-sur-Seine",
+          "denied": 4618
+        },
+        {
+          "id": 504,
+          "name": "Saint-Cloud",
+          "denied": 4602
+        },
+        {
+          "id": 164,
+          "name": "La Défense",
+          "denied": 4541
+        },
+        {
+          "id": 233,
+          "name": "Gare du Nord",
+          "denied": 4529
+        }
+      ],
+      "history": [
+        {
+          "round": 1,
+          "period": "04–10",
+          "incident": null,
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 2141839,
+            "boardings": 4204931,
+            "alightings": 4048342,
+            "completed": 1869109,
+            "transfers": 2179233,
+            "transferBoardings": 2113115,
+            "deniedAttempts": 86345,
+            "peopleDenied": 64752,
+            "abandoned": 21529,
+            "noRoute": 0,
+            "queueSeconds": 727750359,
+            "walkSeconds": 648474286
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 214528,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 593
+            },
+            "M2": {
+              "boarded": 165624,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 615
+            },
+            "M3": {
+              "boarded": 157027,
+              "denied": 328,
+              "fullDepartures": 7,
+              "peakLoad": 620
+            },
+            "M3B": {
+              "boarded": 2286,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 94
+            },
+            "M4": {
+              "boarded": 311347,
+              "denied": 4492,
+              "fullDepartures": 60,
+              "peakLoad": 720
+            },
+            "M5": {
+              "boarded": 177502,
+              "denied": 904,
+              "fullDepartures": 16,
+              "peakLoad": 620
+            },
+            "M6": {
+              "boarded": 193770,
+              "denied": 173,
+              "fullDepartures": 10,
+              "peakLoad": 620
+            },
+            "M7": {
+              "boarded": 189674,
+              "denied": 26,
+              "fullDepartures": 4,
+              "peakLoad": 620
+            },
+            "M7B": {
+              "boarded": 5364,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 167
+            },
+            "M8": {
+              "boarded": 156602,
+              "denied": 518,
+              "fullDepartures": 10,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 191592,
+              "denied": 237,
+              "fullDepartures": 3,
+              "peakLoad": 620
+            },
+            "M10": {
+              "boarded": 70500,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 524
+            },
+            "M11": {
+              "boarded": 82381,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 546
+            },
+            "M12": {
+              "boarded": 122545,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 519
+            },
+            "M13": {
+              "boarded": 231000,
+              "denied": 6672,
+              "fullDepartures": 66,
+              "peakLoad": 620
+            },
+            "M14": {
+              "boarded": 310459,
+              "denied": 11125,
+              "fullDepartures": 70,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 505752,
+              "denied": 13846,
+              "fullDepartures": 33,
+              "peakLoad": 2500
+            },
+            "B": {
+              "boarded": 304882,
+              "denied": 2519,
+              "fullDepartures": 22,
+              "peakLoad": 1700
+            },
+            "C": {
+              "boarded": 167584,
+              "denied": 1064,
+              "fullDepartures": 12,
+              "peakLoad": 1600
+            },
+            "D": {
+              "boarded": 149329,
+              "denied": 471,
+              "fullDepartures": 5,
+              "peakLoad": 1860
+            },
+            "E": {
+              "boarded": 193255,
+              "denied": 2583,
+              "fullDepartures": 10,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 65125,
+              "denied": 88,
+              "fullDepartures": 3,
+              "peakLoad": 1150
+            },
+            "J": {
+              "boarded": 76707,
+              "denied": 11750,
+              "fullDepartures": 32,
+              "peakLoad": 1150
+            },
+            "K": {
+              "boarded": 115,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 26
+            },
+            "L": {
+              "boarded": 49561,
+              "denied": 8187,
+              "fullDepartures": 36,
+              "peakLoad": 1150
+            },
+            "N": {
+              "boarded": 33072,
+              "denied": 53,
+              "fullDepartures": 1,
+              "peakLoad": 1150
+            },
+            "P": {
+              "boarded": 25594,
+              "denied": 3608,
+              "fullDepartures": 10,
+              "peakLoad": 1150
+            },
+            "R": {
+              "boarded": 16529,
+              "denied": 10974,
+              "fullDepartures": 9,
+              "peakLoad": 1150
+            },
+            "U": {
+              "boarded": 20071,
+              "denied": 6716,
+              "fullDepartures": 23,
+              "peakLoad": 1150
+            },
+            "V": {
+              "boarded": 2514,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 204
+            },
+            "TER": {
+              "boarded": 12640,
+              "denied": 11,
+              "fullDepartures": 1,
+              "peakLoad": 650
+            }
+          }
+        },
+        {
+          "round": 2,
+          "period": "10–16",
+          "incident": null,
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 2071980,
+            "boardings": 4299561,
+            "alightings": 4332653,
+            "completed": 2109268,
+            "transfers": 2223385,
+            "transferBoardings": 2232781,
+            "deniedAttempts": 3594,
+            "peopleDenied": 3525,
+            "abandoned": 14947,
+            "noRoute": 0,
+            "queueSeconds": 789801392,
+            "walkSeconds": 654221915
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 249720,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 592
+            },
+            "M2": {
+              "boarded": 199897,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 568
+            },
+            "M3": {
+              "boarded": 174949,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 564
+            },
+            "M3B": {
+              "boarded": 2492,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 48
+            },
+            "M4": {
+              "boarded": 348435,
+              "denied": 254,
+              "fullDepartures": 5,
+              "peakLoad": 720
+            },
+            "M5": {
+              "boarded": 197521,
+              "denied": 469,
+              "fullDepartures": 7,
+              "peakLoad": 620
+            },
+            "M6": {
+              "boarded": 228272,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 539
+            },
+            "M7": {
+              "boarded": 219296,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 608
+            },
+            "M7B": {
+              "boarded": 6993,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 142
+            },
+            "M8": {
+              "boarded": 190211,
+              "denied": 56,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 224639,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 591
+            },
+            "M10": {
+              "boarded": 88204,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 472
+            },
+            "M11": {
+              "boarded": 98834,
+              "denied": 11,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M12": {
+              "boarded": 144292,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 448
+            },
+            "M13": {
+              "boarded": 241065,
+              "denied": 270,
+              "fullDepartures": 4,
+              "peakLoad": 620
+            },
+            "M14": {
+              "boarded": 300106,
+              "denied": 1341,
+              "fullDepartures": 15,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 464713,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 2133
+            },
+            "B": {
+              "boarded": 294587,
+              "denied": 70,
+              "fullDepartures": 1,
+              "peakLoad": 1700
+            },
+            "C": {
+              "boarded": 138967,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1079
+            },
+            "D": {
+              "boarded": 115091,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1167
+            },
+            "E": {
+              "boarded": 167399,
+              "denied": 594,
+              "fullDepartures": 2,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 49216,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1068
+            },
+            "J": {
+              "boarded": 54653,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1092
+            },
+            "K": {
+              "boarded": 3,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 3
+            },
+            "L": {
+              "boarded": 34204,
+              "denied": 130,
+              "fullDepartures": 3,
+              "peakLoad": 1150
+            },
+            "N": {
+              "boarded": 21541,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 746
+            },
+            "P": {
+              "boarded": 12924,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 738
+            },
+            "R": {
+              "boarded": 11640,
+              "denied": 124,
+              "fullDepartures": 1,
+              "peakLoad": 1150
+            },
+            "U": {
+              "boarded": 14863,
+              "denied": 275,
+              "fullDepartures": 1,
+              "peakLoad": 1150
+            },
+            "V": {
+              "boarded": 1816,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 132
+            },
+            "TER": {
+              "boarded": 3018,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 230
+            }
+          }
+        },
+        {
+          "round": 3,
+          "period": "16–20",
+          "incident": null,
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 2576700,
+            "boardings": 5290355,
+            "alightings": 5256599,
+            "completed": 2526294,
+            "transfers": 2730305,
+            "transferBoardings": 2717892,
+            "deniedAttempts": 48675,
+            "peopleDenied": 47228,
+            "abandoned": 8533,
+            "noRoute": 0,
+            "queueSeconds": 701733900,
+            "walkSeconds": 808788136
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 289352,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 645
+            },
+            "M2": {
+              "boarded": 223730,
+              "denied": 93,
+              "fullDepartures": 4,
+              "peakLoad": 620
+            },
+            "M3": {
+              "boarded": 212875,
+              "denied": 550,
+              "fullDepartures": 14,
+              "peakLoad": 620
+            },
+            "M3B": {
+              "boarded": 3157,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 143
+            },
+            "M4": {
+              "boarded": 400599,
+              "denied": 5056,
+              "fullDepartures": 90,
+              "peakLoad": 720
+            },
+            "M5": {
+              "boarded": 228576,
+              "denied": 1486,
+              "fullDepartures": 18,
+              "peakLoad": 620
+            },
+            "M6": {
+              "boarded": 274481,
+              "denied": 335,
+              "fullDepartures": 9,
+              "peakLoad": 620
+            },
+            "M7": {
+              "boarded": 248099,
+              "denied": 185,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M7B": {
+              "boarded": 8609,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 261
+            },
+            "M8": {
+              "boarded": 216597,
+              "denied": 490,
+              "fullDepartures": 19,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 260306,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 619
+            },
+            "M10": {
+              "boarded": 99782,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 568
+            },
+            "M11": {
+              "boarded": 113985,
+              "denied": 603,
+              "fullDepartures": 14,
+              "peakLoad": 620
+            },
+            "M12": {
+              "boarded": 167220,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 567
+            },
+            "M13": {
+              "boarded": 303292,
+              "denied": 4878,
+              "fullDepartures": 105,
+              "peakLoad": 620
+            },
+            "M14": {
+              "boarded": 393886,
+              "denied": 8949,
+              "fullDepartures": 103,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 618873,
+              "denied": 398,
+              "fullDepartures": 5,
+              "peakLoad": 2500
+            },
+            "B": {
+              "boarded": 373731,
+              "denied": 2031,
+              "fullDepartures": 14,
+              "peakLoad": 1700
+            },
+            "C": {
+              "boarded": 184015,
+              "denied": 4,
+              "fullDepartures": 1,
+              "peakLoad": 1600
+            },
+            "D": {
+              "boarded": 144350,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1471
+            },
+            "E": {
+              "boarded": 234986,
+              "denied": 20643,
+              "fullDepartures": 34,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 63821,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 999
+            },
+            "J": {
+              "boarded": 73987,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1133
+            },
+            "K": {
+              "boarded": 83,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 24
+            },
+            "L": {
+              "boarded": 60690,
+              "denied": 2824,
+              "fullDepartures": 16,
+              "peakLoad": 1150
+            },
+            "N": {
+              "boarded": 33065,
+              "denied": 138,
+              "fullDepartures": 3,
+              "peakLoad": 1150
+            },
+            "P": {
+              "boarded": 14482,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 856
+            },
+            "R": {
+              "boarded": 11894,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1044
+            },
+            "U": {
+              "boarded": 24405,
+              "denied": 12,
+              "fullDepartures": 1,
+              "peakLoad": 1150
+            },
+            "V": {
+              "boarded": 3062,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 222
+            },
+            "TER": {
+              "boarded": 4365,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 253
+            }
+          }
+        },
+        {
+          "round": 4,
+          "period": "20–04",
+          "incident": null,
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 839583,
+            "boardings": 1790514,
+            "alightings": 1947767,
+            "completed": 1011923,
+            "transfers": 935844,
+            "transferBoardings": 962992,
+            "deniedAttempts": 1421,
+            "peopleDenied": 1421,
+            "abandoned": 68499,
+            "noRoute": 0,
+            "queueSeconds": 559882074,
+            "walkSeconds": 274435354
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 102271,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 453
+            },
+            "M2": {
+              "boarded": 86791,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 614
+            },
+            "M3": {
+              "boarded": 77905,
+              "denied": 14,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M3B": {
+              "boarded": 1240,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 70
+            },
+            "M4": {
+              "boarded": 153884,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 644
+            },
+            "M5": {
+              "boarded": 82594,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 566
+            },
+            "M6": {
+              "boarded": 100681,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 473
+            },
+            "M7": {
+              "boarded": 91257,
+              "denied": 19,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M7B": {
+              "boarded": 3353,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 175
+            },
+            "M8": {
+              "boarded": 80276,
+              "denied": 42,
+              "fullDepartures": 3,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 100160,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 590
+            },
+            "M10": {
+              "boarded": 38146,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 586
+            },
+            "M11": {
+              "boarded": 44576,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 590
+            },
+            "M12": {
+              "boarded": 58455,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 592
+            },
+            "M13": {
+              "boarded": 104975,
+              "denied": 31,
+              "fullDepartures": 3,
+              "peakLoad": 620
+            },
+            "M14": {
+              "boarded": 133372,
+              "denied": 264,
+              "fullDepartures": 4,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 196626,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1976
+            },
+            "B": {
+              "boarded": 121426,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1310
+            },
+            "C": {
+              "boarded": 44499,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1092
+            },
+            "D": {
+              "boarded": 37011,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1041
+            },
+            "E": {
+              "boarded": 58488,
+              "denied": 971,
+              "fullDepartures": 1,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 19363,
+              "denied": 80,
+              "fullDepartures": 1,
+              "peakLoad": 1150
+            },
+            "J": {
+              "boarded": 19115,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 808
+            },
+            "K": {
+              "boarded": 36,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 23
+            },
+            "L": {
+              "boarded": 13472,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1119
+            },
+            "N": {
+              "boarded": 7676,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 612
+            },
+            "P": {
+              "boarded": 4028,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 569
+            },
+            "R": {
+              "boarded": 3250,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 523
+            },
+            "U": {
+              "boarded": 4410,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 571
+            },
+            "V": {
+              "boarded": 538,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 96
+            },
+            "TER": {
+              "boarded": 640,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 95
+            }
+          }
+        }
+      ],
+      "attempts": [
+        {
+          "round": 1,
+          "attempt": 1,
+          "observationHash": "0a4d896f53b51f8877b32679bbef6cb08712212089d93d8cf9e278a9c759de80",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        },
+        {
+          "round": 2,
+          "attempt": 1,
+          "observationHash": "2ca2c5082c004e2ffd59becbb5abf155b995276b9ff7eb1b1e7877e339a66a9e",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        },
+        {
+          "round": 3,
+          "attempt": 1,
+          "observationHash": "3815a83dc9e627843600d3ae96b45493c21f0a47bd7feb39940db499dd96c0e4",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        },
+        {
+          "round": 4,
+          "attempt": 1,
+          "observationHash": "030f7dac6b58cbd900e148b3f6fb16f34772587adfaa08b30fdf6df4025a256f",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        }
+      ]
+    },
+    {
+      "seed": 29,
+      "engine": "964184e502eb034160747b1cd525dee672fc32343a8ac9b51a8d5bd3e6459e93",
+      "demand": "a57cfc70475abab46136e5348a3189b2792815863ea138fc7a37d964139d626c",
+      "totals": {
+        "entered": 7630102,
+        "boardings": 15604477,
+        "alightings": 15604477,
+        "completed": 7516178,
+        "transfers": 8088299,
+        "transferBoardings": 8045091,
+        "deniedAttempts": 299102,
+        "peopleDenied": 203673,
+        "abandoned": 113924,
+        "noRoute": 0,
+        "queueSeconds": 2823110535,
+        "walkSeconds": 2389942775
+      },
+      "score": 6068107.636111111,
+      "spent": 0,
+      "remaining": 900000,
+      "hotspots": [
+        {
+          "id": 233,
+          "name": "Gare du Nord",
+          "denied": 77362
+        },
+        {
+          "id": 305,
+          "name": "Saint-Michel",
+          "denied": 28332
+        },
+        {
+          "id": 508,
+          "name": "Haussmann Saint-Lazare",
+          "denied": 21399
+        },
+        {
+          "id": 170,
+          "name": "Charles de Gaulle - Étoile",
+          "denied": 20228
+        },
+        {
+          "id": 13,
+          "name": "Saint-Lazare",
+          "denied": 15575
+        },
+        {
+          "id": 719,
+          "name": "Auber",
+          "denied": 15414
+        },
+        {
+          "id": 164,
+          "name": "La Défense",
+          "denied": 11158
+        },
+        {
+          "id": 355,
+          "name": "Melun",
+          "denied": 9491
+        },
+        {
+          "id": 62,
+          "name": "Châtelet",
+          "denied": 8637
+        },
+        {
+          "id": 610,
+          "name": "Houilles - Carrières-sur-Seine",
+          "denied": 7974
+        }
+      ],
+      "history": [
+        {
+          "round": 1,
+          "period": "04–10",
+          "incident": "B",
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 2141839,
+            "boardings": 4203924,
+            "alightings": 4048961,
+            "completed": 1868443,
+            "transfers": 2180518,
+            "transferBoardings": 2112894,
+            "deniedAttempts": 163743,
+            "peopleDenied": 101302,
+            "abandoned": 21397,
+            "noRoute": 0,
+            "queueSeconds": 740860500,
+            "walkSeconds": 648105372
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 215697,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 717
+            },
+            "M2": {
+              "boarded": 163452,
+              "denied": 126,
+              "fullDepartures": 3,
+              "peakLoad": 620
+            },
+            "M3": {
+              "boarded": 155321,
+              "denied": 981,
+              "fullDepartures": 10,
+              "peakLoad": 620
+            },
+            "M3B": {
+              "boarded": 2347,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 118
+            },
+            "M4": {
+              "boarded": 312632,
+              "denied": 6564,
+              "fullDepartures": 73,
+              "peakLoad": 720
+            },
+            "M5": {
+              "boarded": 180267,
+              "denied": 645,
+              "fullDepartures": 8,
+              "peakLoad": 620
+            },
+            "M6": {
+              "boarded": 197287,
+              "denied": 514,
+              "fullDepartures": 8,
+              "peakLoad": 620
+            },
+            "M7": {
+              "boarded": 191059,
+              "denied": 98,
+              "fullDepartures": 3,
+              "peakLoad": 620
+            },
+            "M7B": {
+              "boarded": 6229,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 142
+            },
+            "M8": {
+              "boarded": 157497,
+              "denied": 417,
+              "fullDepartures": 9,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 191014,
+              "denied": 51,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M10": {
+              "boarded": 71530,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 522
+            },
+            "M11": {
+              "boarded": 81903,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 525
+            },
+            "M12": {
+              "boarded": 122035,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 517
+            },
+            "M13": {
+              "boarded": 232660,
+              "denied": 6592,
+              "fullDepartures": 67,
+              "peakLoad": 620
+            },
+            "M14": {
+              "boarded": 307532,
+              "denied": 9207,
+              "fullDepartures": 68,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 505929,
+              "denied": 13753,
+              "fullDepartures": 31,
+              "peakLoad": 2500
+            },
+            "B": {
+              "boarded": 298633,
+              "denied": 81622,
+              "fullDepartures": 154,
+              "peakLoad": 1275
+            },
+            "C": {
+              "boarded": 168502,
+              "denied": 1108,
+              "fullDepartures": 10,
+              "peakLoad": 1600
+            },
+            "D": {
+              "boarded": 148138,
+              "denied": 832,
+              "fullDepartures": 9,
+              "peakLoad": 1860
+            },
+            "E": {
+              "boarded": 192721,
+              "denied": 1717,
+              "fullDepartures": 9,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 65844,
+              "denied": 180,
+              "fullDepartures": 3,
+              "peakLoad": 1150
+            },
+            "J": {
+              "boarded": 76177,
+              "denied": 13779,
+              "fullDepartures": 37,
+              "peakLoad": 1150
+            },
+            "K": {
+              "boarded": 135,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 24
+            },
+            "L": {
+              "boarded": 48814,
+              "denied": 7633,
+              "fullDepartures": 32,
+              "peakLoad": 1150
+            },
+            "N": {
+              "boarded": 33409,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1137
+            },
+            "P": {
+              "boarded": 25088,
+              "denied": 3044,
+              "fullDepartures": 9,
+              "peakLoad": 1150
+            },
+            "R": {
+              "boarded": 16304,
+              "denied": 9488,
+              "fullDepartures": 9,
+              "peakLoad": 1150
+            },
+            "U": {
+              "boarded": 20339,
+              "denied": 5357,
+              "fullDepartures": 20,
+              "peakLoad": 1150
+            },
+            "V": {
+              "boarded": 3010,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 226
+            },
+            "TER": {
+              "boarded": 12419,
+              "denied": 35,
+              "fullDepartures": 1,
+              "peakLoad": 650
+            }
+          }
+        },
+        {
+          "round": 2,
+          "period": "10–16",
+          "incident": "M4",
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 2071980,
+            "boardings": 4315612,
+            "alightings": 4347069,
+            "completed": 2110005,
+            "transfers": 2237064,
+            "transferBoardings": 2247356,
+            "deniedAttempts": 38702,
+            "peopleDenied": 18875,
+            "abandoned": 14071,
+            "noRoute": 0,
+            "queueSeconds": 807727155,
+            "walkSeconds": 657789493
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 251612,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 565
+            },
+            "M2": {
+              "boarded": 201623,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 545
+            },
+            "M3": {
+              "boarded": 174459,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 613
+            },
+            "M3B": {
+              "boarded": 2858,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 93
+            },
+            "M4": {
+              "boarded": 350668,
+              "denied": 8794,
+              "fullDepartures": 162,
+              "peakLoad": 712
+            },
+            "M5": {
+              "boarded": 196382,
+              "denied": 229,
+              "fullDepartures": 4,
+              "peakLoad": 620
+            },
+            "M6": {
+              "boarded": 226819,
+              "denied": 89,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M7": {
+              "boarded": 218564,
+              "denied": 13,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M7B": {
+              "boarded": 6254,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 119
+            },
+            "M8": {
+              "boarded": 188115,
+              "denied": 20,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 223908,
+              "denied": 8,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M10": {
+              "boarded": 87345,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 425
+            },
+            "M11": {
+              "boarded": 101988,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 568
+            },
+            "M12": {
+              "boarded": 145364,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 446
+            },
+            "M13": {
+              "boarded": 241632,
+              "denied": 34,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M14": {
+              "boarded": 306168,
+              "denied": 1342,
+              "fullDepartures": 21,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 467968,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 2170
+            },
+            "B": {
+              "boarded": 300226,
+              "denied": 27215,
+              "fullDepartures": 21,
+              "peakLoad": 1700
+            },
+            "C": {
+              "boarded": 140395,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1184
+            },
+            "D": {
+              "boarded": 112467,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1116
+            },
+            "E": {
+              "boarded": 164088,
+              "denied": 452,
+              "fullDepartures": 1,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 49778,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1118
+            },
+            "J": {
+              "boarded": 54120,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1021
+            },
+            "K": {
+              "boarded": 2,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 2
+            },
+            "L": {
+              "boarded": 34459,
+              "denied": 250,
+              "fullDepartures": 3,
+              "peakLoad": 1150
+            },
+            "N": {
+              "boarded": 22275,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 683
+            },
+            "P": {
+              "boarded": 13233,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 805
+            },
+            "R": {
+              "boarded": 11908,
+              "denied": 3,
+              "fullDepartures": 1,
+              "peakLoad": 1150
+            },
+            "U": {
+              "boarded": 15437,
+              "denied": 253,
+              "fullDepartures": 1,
+              "peakLoad": 1150
+            },
+            "V": {
+              "boarded": 2379,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 188
+            },
+            "TER": {
+              "boarded": 3118,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 230
+            }
+          }
+        },
+        {
+          "round": 3,
+          "period": "16–20",
+          "incident": "A",
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 2576700,
+            "boardings": 5297286,
+            "alightings": 5262924,
+            "completed": 2525962,
+            "transfers": 2736962,
+            "transferBoardings": 2725447,
+            "deniedAttempts": 94515,
+            "peopleDenied": 81492,
+            "abandoned": 8559,
+            "noRoute": 0,
+            "queueSeconds": 712270326,
+            "walkSeconds": 810165407
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 291480,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 619
+            },
+            "M2": {
+              "boarded": 224770,
+              "denied": 344,
+              "fullDepartures": 12,
+              "peakLoad": 620
+            },
+            "M3": {
+              "boarded": 211936,
+              "denied": 445,
+              "fullDepartures": 10,
+              "peakLoad": 620
+            },
+            "M3B": {
+              "boarded": 2785,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 95
+            },
+            "M4": {
+              "boarded": 402096,
+              "denied": 3567,
+              "fullDepartures": 78,
+              "peakLoad": 720
+            },
+            "M5": {
+              "boarded": 229515,
+              "denied": 1673,
+              "fullDepartures": 25,
+              "peakLoad": 620
+            },
+            "M6": {
+              "boarded": 272417,
+              "denied": 22,
+              "fullDepartures": 7,
+              "peakLoad": 620
+            },
+            "M7": {
+              "boarded": 246571,
+              "denied": 23,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M7B": {
+              "boarded": 9029,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 233
+            },
+            "M8": {
+              "boarded": 217097,
+              "denied": 460,
+              "fullDepartures": 17,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 261757,
+              "denied": 76,
+              "fullDepartures": 3,
+              "peakLoad": 620
+            },
+            "M10": {
+              "boarded": 100960,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 594
+            },
+            "M11": {
+              "boarded": 112850,
+              "denied": 240,
+              "fullDepartures": 7,
+              "peakLoad": 620
+            },
+            "M12": {
+              "boarded": 167609,
+              "denied": 86,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M13": {
+              "boarded": 302916,
+              "denied": 6285,
+              "fullDepartures": 96,
+              "peakLoad": 620
+            },
+            "M14": {
+              "boarded": 394338,
+              "denied": 7147,
+              "fullDepartures": 110,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 622339,
+              "denied": 48120,
+              "fullDepartures": 152,
+              "peakLoad": 2279
+            },
+            "B": {
+              "boarded": 374545,
+              "denied": 1141,
+              "fullDepartures": 11,
+              "peakLoad": 1700
+            },
+            "C": {
+              "boarded": 185188,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1531
+            },
+            "D": {
+              "boarded": 144445,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1603
+            },
+            "E": {
+              "boarded": 233656,
+              "denied": 22640,
+              "fullDepartures": 37,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 63868,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1003
+            },
+            "J": {
+              "boarded": 74206,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1119
+            },
+            "K": {
+              "boarded": 82,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 31
+            },
+            "L": {
+              "boarded": 60877,
+              "denied": 2127,
+              "fullDepartures": 17,
+              "peakLoad": 1150
+            },
+            "N": {
+              "boarded": 31273,
+              "denied": 70,
+              "fullDepartures": 2,
+              "peakLoad": 1150
+            },
+            "P": {
+              "boarded": 14805,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1040
+            },
+            "R": {
+              "boarded": 12215,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1114
+            },
+            "U": {
+              "boarded": 24253,
+              "denied": 49,
+              "fullDepartures": 1,
+              "peakLoad": 1150
+            },
+            "V": {
+              "boarded": 3009,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 206
+            },
+            "TER": {
+              "boarded": 4399,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 236
+            }
+          }
+        },
+        {
+          "round": 4,
+          "period": "20–04",
+          "incident": "D",
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 839583,
+            "boardings": 1787655,
+            "alightings": 1945523,
+            "completed": 1011768,
+            "transfers": 933755,
+            "transferBoardings": 959394,
+            "deniedAttempts": 2142,
+            "peopleDenied": 2004,
+            "abandoned": 69897,
+            "noRoute": 0,
+            "queueSeconds": 562252554,
+            "walkSeconds": 273882503
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 103241,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 396
+            },
+            "M2": {
+              "boarded": 86808,
+              "denied": 15,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M3": {
+              "boarded": 76417,
+              "denied": 347,
+              "fullDepartures": 3,
+              "peakLoad": 620
+            },
+            "M3B": {
+              "boarded": 1017,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 72
+            },
+            "M4": {
+              "boarded": 152079,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 636
+            },
+            "M5": {
+              "boarded": 82738,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 616
+            },
+            "M6": {
+              "boarded": 101715,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 442
+            },
+            "M7": {
+              "boarded": 91835,
+              "denied": 91,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M7B": {
+              "boarded": 3218,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 118
+            },
+            "M8": {
+              "boarded": 79742,
+              "denied": 39,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 100333,
+              "denied": 57,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M10": {
+              "boarded": 36680,
+              "denied": 34,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M11": {
+              "boarded": 44207,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 572
+            },
+            "M12": {
+              "boarded": 57897,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 512
+            },
+            "M13": {
+              "boarded": 105261,
+              "denied": 66,
+              "fullDepartures": 3,
+              "peakLoad": 620
+            },
+            "M14": {
+              "boarded": 135023,
+              "denied": 568,
+              "fullDepartures": 8,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 194991,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1924
+            },
+            "B": {
+              "boarded": 120081,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1433
+            },
+            "C": {
+              "boarded": 43837,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1042
+            },
+            "D": {
+              "boarded": 38140,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1045
+            },
+            "E": {
+              "boarded": 59474,
+              "denied": 912,
+              "fullDepartures": 3,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 19600,
+              "denied": 13,
+              "fullDepartures": 1,
+              "peakLoad": 1150
+            },
+            "J": {
+              "boarded": 19736,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1039
+            },
+            "K": {
+              "boarded": 2,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 2
+            },
+            "L": {
+              "boarded": 12975,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1040
+            },
+            "N": {
+              "boarded": 7427,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 595
+            },
+            "P": {
+              "boarded": 3844,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 566
+            },
+            "R": {
+              "boarded": 3534,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 573
+            },
+            "U": {
+              "boarded": 4405,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 582
+            },
+            "V": {
+              "boarded": 622,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 92
+            },
+            "TER": {
+              "boarded": 776,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 120
+            }
+          }
+        }
+      ],
+      "attempts": [
+        {
+          "round": 1,
+          "attempt": 1,
+          "observationHash": "f3b0357905174917b637985c39aad91f432f49ca7528aac670b4a8f56aabad4e",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        },
+        {
+          "round": 2,
+          "attempt": 1,
+          "observationHash": "b9a648658c662603d745300f64abe9d9152e4e403f8675f635125968b52e738c",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        },
+        {
+          "round": 3,
+          "attempt": 1,
+          "observationHash": "3a15a34630f62bc3fcbebc384e1919cfa10709d023d42b529f89e23577bce3c4",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        },
+        {
+          "round": 4,
+          "attempt": 1,
+          "observationHash": "08b5d3b3145aab633df52ba6247d67a82170fe6975ab47af6f81eb5a354e1e27",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        }
+      ]
+    },
+    {
+      "seed": 47,
+      "engine": "964184e502eb034160747b1cd525dee672fc32343a8ac9b51a8d5bd3e6459e93",
+      "demand": "7db8f1e0c8a0b30b9ccfae3fc2132c82d4ff422398fdbf960c272c25015f599e",
+      "totals": {
+        "entered": 7630102,
+        "boardings": 15588920,
+        "alightings": 15588920,
+        "completed": 7518377,
+        "transfers": 8070543,
+        "transferBoardings": 8029670,
+        "deniedAttempts": 404344,
+        "peopleDenied": 149990,
+        "abandoned": 111725,
+        "noRoute": 0,
+        "queueSeconds": 2808264925,
+        "walkSeconds": 2386112405
+      },
+      "score": 6075494.408333333,
+      "spent": 0,
+      "remaining": 900000,
+      "hotspots": [
+        {
+          "id": 13,
+          "name": "Saint-Lazare",
+          "denied": 225542
+        },
+        {
+          "id": 102,
+          "name": "Invalides",
+          "denied": 38528
+        },
+        {
+          "id": 508,
+          "name": "Haussmann Saint-Lazare",
+          "denied": 22464
+        },
+        {
+          "id": 189,
+          "name": "Montparnasse Bienvenue",
+          "denied": 15971
+        },
+        {
+          "id": 355,
+          "name": "Melun",
+          "denied": 9708
+        },
+        {
+          "id": 610,
+          "name": "Houilles - Carrières-sur-Seine",
+          "denied": 9430
+        },
+        {
+          "id": 62,
+          "name": "Châtelet",
+          "denied": 5837
+        },
+        {
+          "id": 625,
+          "name": "Asnières-sur-Seine",
+          "denied": 5509
+        },
+        {
+          "id": 164,
+          "name": "La Défense",
+          "denied": 4294
+        },
+        {
+          "id": 609,
+          "name": "Poissy",
+          "denied": 4015
+        }
+      ],
+      "history": [
+        {
+          "round": 1,
+          "period": "04–10",
+          "incident": "M13",
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 2141839,
+            "boardings": 4202488,
+            "alightings": 4046380,
+            "completed": 1866601,
+            "transfers": 2179779,
+            "transferBoardings": 2111908,
+            "deniedAttempts": 316442,
+            "peopleDenied": 99402,
+            "abandoned": 20989,
+            "noRoute": 0,
+            "queueSeconds": 750049715,
+            "walkSeconds": 648130819
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 216703,
+              "denied": 18,
+              "fullDepartures": 2,
+              "peakLoad": 720
+            },
+            "M2": {
+              "boarded": 164657,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 595
+            },
+            "M3": {
+              "boarded": 155567,
+              "denied": 939,
+              "fullDepartures": 10,
+              "peakLoad": 620
+            },
+            "M3B": {
+              "boarded": 2159,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 72
+            },
+            "M4": {
+              "boarded": 309039,
+              "denied": 4706,
+              "fullDepartures": 60,
+              "peakLoad": 720
+            },
+            "M5": {
+              "boarded": 180630,
+              "denied": 621,
+              "fullDepartures": 11,
+              "peakLoad": 620
+            },
+            "M6": {
+              "boarded": 194086,
+              "denied": 423,
+              "fullDepartures": 15,
+              "peakLoad": 620
+            },
+            "M7": {
+              "boarded": 189741,
+              "denied": 185,
+              "fullDepartures": 8,
+              "peakLoad": 620
+            },
+            "M7B": {
+              "boarded": 5646,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 167
+            },
+            "M8": {
+              "boarded": 156900,
+              "denied": 482,
+              "fullDepartures": 8,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 189753,
+              "denied": 27,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M10": {
+              "boarded": 71759,
+              "denied": 18,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M11": {
+              "boarded": 81104,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 571
+            },
+            "M12": {
+              "boarded": 122804,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 591
+            },
+            "M13": {
+              "boarded": 228105,
+              "denied": 234598,
+              "fullDepartures": 349,
+              "peakLoad": 465
+            },
+            "M14": {
+              "boarded": 311612,
+              "denied": 11493,
+              "fullDepartures": 76,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 505775,
+              "denied": 16223,
+              "fullDepartures": 35,
+              "peakLoad": 2500
+            },
+            "B": {
+              "boarded": 303361,
+              "denied": 3431,
+              "fullDepartures": 24,
+              "peakLoad": 1700
+            },
+            "C": {
+              "boarded": 168065,
+              "denied": 760,
+              "fullDepartures": 10,
+              "peakLoad": 1600
+            },
+            "D": {
+              "boarded": 149068,
+              "denied": 578,
+              "fullDepartures": 5,
+              "peakLoad": 1860
+            },
+            "E": {
+              "boarded": 192694,
+              "denied": 1706,
+              "fullDepartures": 7,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 65491,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1131
+            },
+            "J": {
+              "boarded": 77364,
+              "denied": 13329,
+              "fullDepartures": 36,
+              "peakLoad": 1150
+            },
+            "K": {
+              "boarded": 94,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 29
+            },
+            "L": {
+              "boarded": 49224,
+              "denied": 8070,
+              "fullDepartures": 33,
+              "peakLoad": 1150
+            },
+            "N": {
+              "boarded": 32992,
+              "denied": 8,
+              "fullDepartures": 1,
+              "peakLoad": 1150
+            },
+            "P": {
+              "boarded": 25794,
+              "denied": 2884,
+              "fullDepartures": 10,
+              "peakLoad": 1150
+            },
+            "R": {
+              "boarded": 16504,
+              "denied": 9708,
+              "fullDepartures": 9,
+              "peakLoad": 1150
+            },
+            "U": {
+              "boarded": 20393,
+              "denied": 6223,
+              "fullDepartures": 21,
+              "peakLoad": 1150
+            },
+            "V": {
+              "boarded": 2846,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 249
+            },
+            "TER": {
+              "boarded": 12558,
+              "denied": 12,
+              "fullDepartures": 1,
+              "peakLoad": 650
+            }
+          }
+        },
+        {
+          "round": 2,
+          "period": "10–16",
+          "incident": "C",
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 2071980,
+            "boardings": 4305929,
+            "alightings": 4339710,
+            "completed": 2114341,
+            "transfers": 2225369,
+            "transferBoardings": 2236526,
+            "deniedAttempts": 40414,
+            "peopleDenied": 6086,
+            "abandoned": 14196,
+            "noRoute": 0,
+            "queueSeconds": 799548587,
+            "walkSeconds": 654791917
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 251270,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 567
+            },
+            "M2": {
+              "boarded": 201539,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 568
+            },
+            "M3": {
+              "boarded": 174706,
+              "denied": 37,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M3B": {
+              "boarded": 2151,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 48
+            },
+            "M4": {
+              "boarded": 348482,
+              "denied": 45,
+              "fullDepartures": 2,
+              "peakLoad": 720
+            },
+            "M5": {
+              "boarded": 196127,
+              "denied": 403,
+              "fullDepartures": 9,
+              "peakLoad": 620
+            },
+            "M6": {
+              "boarded": 226752,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 569
+            },
+            "M7": {
+              "boarded": 216678,
+              "denied": 54,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M7B": {
+              "boarded": 7065,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 118
+            },
+            "M8": {
+              "boarded": 188561,
+              "denied": 88,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 226510,
+              "denied": 82,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M10": {
+              "boarded": 86546,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 401
+            },
+            "M11": {
+              "boarded": 99147,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 521
+            },
+            "M12": {
+              "boarded": 143925,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 474
+            },
+            "M13": {
+              "boarded": 246618,
+              "denied": 37966,
+              "fullDepartures": 28,
+              "peakLoad": 620
+            },
+            "M14": {
+              "boarded": 305509,
+              "denied": 734,
+              "fullDepartures": 8,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 466792,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 2186
+            },
+            "B": {
+              "boarded": 293040,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1601
+            },
+            "C": {
+              "boarded": 139071,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1031
+            },
+            "D": {
+              "boarded": 114455,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1015
+            },
+            "E": {
+              "boarded": 164680,
+              "denied": 452,
+              "fullDepartures": 1,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 49320,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1076
+            },
+            "J": {
+              "boarded": 54897,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1068
+            },
+            "K": {
+              "boarded": 4,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 3
+            },
+            "L": {
+              "boarded": 34710,
+              "denied": 288,
+              "fullDepartures": 3,
+              "peakLoad": 1150
+            },
+            "N": {
+              "boarded": 22725,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 679
+            },
+            "P": {
+              "boarded": 12975,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 822
+            },
+            "R": {
+              "boarded": 11458,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1111
+            },
+            "U": {
+              "boarded": 15418,
+              "denied": 265,
+              "fullDepartures": 2,
+              "peakLoad": 1150
+            },
+            "V": {
+              "boarded": 1831,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 178
+            },
+            "TER": {
+              "boarded": 2967,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 230
+            }
+          }
+        },
+        {
+          "round": 3,
+          "period": "16–20",
+          "incident": "M1",
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 2576700,
+            "boardings": 5290373,
+            "alightings": 5257068,
+            "completed": 2525354,
+            "transfers": 2731714,
+            "transferBoardings": 2719375,
+            "deniedAttempts": 45384,
+            "peopleDenied": 42422,
+            "abandoned": 8000,
+            "noRoute": 0,
+            "queueSeconds": 700187528,
+            "walkSeconds": 808576829
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 290240,
+              "denied": 305,
+              "fullDepartures": 10,
+              "peakLoad": 540
+            },
+            "M2": {
+              "boarded": 224415,
+              "denied": 779,
+              "fullDepartures": 18,
+              "peakLoad": 620
+            },
+            "M3": {
+              "boarded": 213186,
+              "denied": 288,
+              "fullDepartures": 7,
+              "peakLoad": 620
+            },
+            "M3B": {
+              "boarded": 2795,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 111
+            },
+            "M4": {
+              "boarded": 401686,
+              "denied": 3691,
+              "fullDepartures": 70,
+              "peakLoad": 720
+            },
+            "M5": {
+              "boarded": 228081,
+              "denied": 1309,
+              "fullDepartures": 25,
+              "peakLoad": 620
+            },
+            "M6": {
+              "boarded": 274703,
+              "denied": 68,
+              "fullDepartures": 5,
+              "peakLoad": 620
+            },
+            "M7": {
+              "boarded": 247369,
+              "denied": 24,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M7B": {
+              "boarded": 8421,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 260
+            },
+            "M8": {
+              "boarded": 216113,
+              "denied": 995,
+              "fullDepartures": 23,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 260691,
+              "denied": 21,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M10": {
+              "boarded": 99557,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 565
+            },
+            "M11": {
+              "boarded": 111840,
+              "denied": 614,
+              "fullDepartures": 10,
+              "peakLoad": 620
+            },
+            "M12": {
+              "boarded": 167309,
+              "denied": 2,
+              "fullDepartures": 1,
+              "peakLoad": 620
+            },
+            "M13": {
+              "boarded": 302973,
+              "denied": 5883,
+              "fullDepartures": 108,
+              "peakLoad": 620
+            },
+            "M14": {
+              "boarded": 392158,
+              "denied": 5615,
+              "fullDepartures": 89,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 620595,
+              "denied": 535,
+              "fullDepartures": 3,
+              "peakLoad": 2500
+            },
+            "B": {
+              "boarded": 374960,
+              "denied": 1073,
+              "fullDepartures": 13,
+              "peakLoad": 1700
+            },
+            "C": {
+              "boarded": 184935,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1584
+            },
+            "D": {
+              "boarded": 143976,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1706
+            },
+            "E": {
+              "boarded": 234687,
+              "denied": 22872,
+              "fullDepartures": 38,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 64564,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1007
+            },
+            "J": {
+              "boarded": 74697,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1145
+            },
+            "K": {
+              "boarded": 60,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 24
+            },
+            "L": {
+              "boarded": 59872,
+              "denied": 1123,
+              "fullDepartures": 13,
+              "peakLoad": 1150
+            },
+            "N": {
+              "boarded": 31329,
+              "denied": 187,
+              "fullDepartures": 3,
+              "peakLoad": 1150
+            },
+            "P": {
+              "boarded": 15031,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 925
+            },
+            "R": {
+              "boarded": 11800,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1144
+            },
+            "U": {
+              "boarded": 24378,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1118
+            },
+            "V": {
+              "boarded": 3375,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 178
+            },
+            "TER": {
+              "boarded": 4577,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 238
+            }
+          }
+        },
+        {
+          "round": 4,
+          "period": "20–04",
+          "incident": "E",
+          "plan": {
+            "actions": [],
+            "reason": "Keep the base timetable and formations.",
+            "expected_effect": "No incremental spend or change from baseline."
+          },
+          "before": 900000,
+          "cost": 0,
+          "bills": [],
+          "after": 900000,
+          "metrics": {
+            "entered": 839583,
+            "boardings": 1790130,
+            "alightings": 1945762,
+            "completed": 1012081,
+            "transfers": 933681,
+            "transferBoardings": 961861,
+            "deniedAttempts": 2104,
+            "peopleDenied": 2080,
+            "abandoned": 68540,
+            "noRoute": 0,
+            "queueSeconds": 558479095,
+            "walkSeconds": 274612840
+          },
+          "byLine": {
+            "M1": {
+              "boarded": 103040,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 394
+            },
+            "M2": {
+              "boarded": 86821,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 593
+            },
+            "M3": {
+              "boarded": 77422,
+              "denied": 143,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M3B": {
+              "boarded": 1040,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 96
+            },
+            "M4": {
+              "boarded": 152326,
+              "denied": 39,
+              "fullDepartures": 2,
+              "peakLoad": 720
+            },
+            "M5": {
+              "boarded": 83640,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 613
+            },
+            "M6": {
+              "boarded": 100555,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 494
+            },
+            "M7": {
+              "boarded": 92697,
+              "denied": 67,
+              "fullDepartures": 5,
+              "peakLoad": 620
+            },
+            "M7B": {
+              "boarded": 3125,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 167
+            },
+            "M8": {
+              "boarded": 80664,
+              "denied": 45,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M9": {
+              "boarded": 99174,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 493
+            },
+            "M10": {
+              "boarded": 36786,
+              "denied": 87,
+              "fullDepartures": 2,
+              "peakLoad": 620
+            },
+            "M11": {
+              "boarded": 44540,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 546
+            },
+            "M12": {
+              "boarded": 58142,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 445
+            },
+            "M13": {
+              "boarded": 105566,
+              "denied": 384,
+              "fullDepartures": 13,
+              "peakLoad": 620
+            },
+            "M14": {
+              "boarded": 135384,
+              "denied": 160,
+              "fullDepartures": 5,
+              "peakLoad": 1000
+            },
+            "A": {
+              "boarded": 195270,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 2458
+            },
+            "B": {
+              "boarded": 120955,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1456
+            },
+            "C": {
+              "boarded": 44314,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 822
+            },
+            "D": {
+              "boarded": 36810,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 972
+            },
+            "E": {
+              "boarded": 59582,
+              "denied": 1173,
+              "fullDepartures": 3,
+              "peakLoad": 1600
+            },
+            "H": {
+              "boarded": 19409,
+              "denied": 6,
+              "fullDepartures": 1,
+              "peakLoad": 1150
+            },
+            "J": {
+              "boarded": 19379,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 1045
+            },
+            "K": {
+              "boarded": 0,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 0
+            },
+            "L": {
+              "boarded": 12335,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 930
+            },
+            "N": {
+              "boarded": 7931,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 547
+            },
+            "P": {
+              "boarded": 4074,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 518
+            },
+            "R": {
+              "boarded": 3488,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 784
+            },
+            "U": {
+              "boarded": 4294,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 494
+            },
+            "V": {
+              "boarded": 805,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 115
+            },
+            "TER": {
+              "boarded": 562,
+              "denied": 0,
+              "fullDepartures": 0,
+              "peakLoad": 95
+            }
+          }
+        }
+      ],
+      "attempts": [
+        {
+          "round": 1,
+          "attempt": 1,
+          "observationHash": "30b644259561e21eae9b95862f1bcf0c57b6501ff56528173c9042dd279dcf2e",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        },
+        {
+          "round": 2,
+          "attempt": 1,
+          "observationHash": "8dd38bc5737177ca94be8bdf0ca4f30c82d40c0d8b927a6497f33b25859c978a",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        },
+        {
+          "round": 3,
+          "attempt": 1,
+          "observationHash": "db5661b6837add9a011499918227fc21a443817e2ff61ea98974e4352979a494",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        },
+        {
+          "round": 4,
+          "attempt": 1,
+          "observationHash": "9a5a598aafc9fec2b6e0a3815e4e70b1a0a6af39d4b4bcb413203aa800c6491a",
+          "content": "{\"actions\":[],\"reason\":\"Keep the base timetable and formations.\",\"expected_effect\":\"No incremental spend or change from baseline.\"}"
+        }
+      ]
+    }
+  ]
+}

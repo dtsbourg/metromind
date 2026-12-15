@@ -1,0 +1,370 @@
+{
+  "tools": [
+    {
+      "name": "get_stations",
+      "description": "Search Paris stations by name or stable S label, 40 per page.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "minLength": 30,
+            "maxLength": 80,
+            "description": "Private run token from claim_run or new_run. Do not publish it."
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          }
+        },
+        "required": [
+          "access"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "quote_line",
+      "description": "Free quote for an ordered line. No draft, spend or time advance.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "minLength": 30,
+            "maxLength": 80,
+            "description": "Private run token from claim_run or new_run. Do not publish it."
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2055
+          },
+          "line": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 36
+              },
+              "stops": {
+                "minItems": 2,
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^S[0-9]{1,3}$"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 36
+                        },
+                        "at": {
+                          "type": "array",
+                          "items": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "additionalItems": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "[longitude, latitude]"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "description": "Ordered stops including at least two existing S labels. At least 250 m apart, 30 km total maximum."
+              },
+              "trains_per_hour": {
+                "description": "Each direction, default 12",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 6
+                  },
+                  {
+                    "type": "number",
+                    "const": 10
+                  },
+                  {
+                    "type": "number",
+                    "const": 12
+                  },
+                  {
+                    "type": "number",
+                    "const": 15
+                  },
+                  {
+                    "type": "number",
+                    "const": 20
+                  }
+                ]
+              },
+              "track_type": {
+                "type": "string",
+                "enum": [
+                  "heavy-metro",
+                  "light-metro"
+                ]
+              },
+              "depth_m": {
+                "description": "Metres relative to the surface, default -16",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": -8
+                  },
+                  {
+                    "type": "number",
+                    "const": -16
+                  },
+                  {
+                    "type": "number",
+                    "const": -25
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "stops"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "access",
+          "year",
+          "line"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "build_line",
+      "description": "Save one private design, replacing your previous draft. No spending. A draft expires on decide.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "minLength": 30,
+            "maxLength": 80,
+            "description": "Private run token from claim_run or new_run. Do not publish it."
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2055
+          },
+          "line": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 36
+              },
+              "stops": {
+                "minItems": 2,
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^S[0-9]{1,3}$"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 36
+                        },
+                        "at": {
+                          "type": "array",
+                          "items": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "additionalItems": false,
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "description": "[longitude, latitude]"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "description": "Ordered stops including at least two existing S labels. At least 250 m apart, 30 km total maximum."
+              },
+              "trains_per_hour": {
+                "description": "Each direction, default 12",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 6
+                  },
+                  {
+                    "type": "number",
+                    "const": 10
+                  },
+                  {
+                    "type": "number",
+                    "const": 12
+                  },
+                  {
+                    "type": "number",
+                    "const": 15
+                  },
+                  {
+                    "type": "number",
+                    "const": 20
+                  }
+                ]
+              },
+              "track_type": {
+                "type": "string",
+                "enum": [
+                  "heavy-metro",
+                  "light-metro"
+                ]
+              },
+              "depth_m": {
+                "description": "Metres relative to the surface, default -16",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": -8
+                  },
+                  {
+                    "type": "number",
+                    "const": -16
+                  },
+                  {
+                    "type": "number",
+                    "const": -25
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "stops"
+            ],
+            "additionalProperties": false
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Short operational justification for the project. Private."
+          },
+          "expected_effect": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "A measurable prediction to check on opening, such as daily boardings. Private."
+          }
+        },
+        "required": [
+          "access",
+          "year",
+          "line",
+          "reason",
+          "expected_effect"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "commit_works",
+      "description": "Lock a build_line project ID for this annual budget. Its first installment is charged by decide. Leaves one start slot.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "minLength": 30,
+            "maxLength": 80,
+            "description": "Private run token from claim_run or new_run. Do not publish it."
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2026,
+            "maximum": 2055
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Short operational justification for the project. Private."
+          },
+          "expected_effect": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "A measurable prediction to check on opening, such as daily boardings. Private."
+          },
+          "project": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          }
+        },
+        "required": [
+          "access",
+          "year",
+          "reason",
+          "expected_effect",
+          "project"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}

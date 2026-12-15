@@ -1,0 +1,245 @@
+{
+  "scenario": 11,
+  "comparison": [
+    {
+      "year": 2026,
+      "boardings": 0,
+      "withLine": 7450523,
+      "withoutLine": 7450523,
+      "difference": 0
+    },
+    {
+      "year": 2027,
+      "boardings": 0,
+      "withLine": 7421855,
+      "withoutLine": 7421855,
+      "difference": 0
+    },
+    {
+      "year": 2028,
+      "boardings": 0,
+      "withLine": 7393073,
+      "withoutLine": 7393073,
+      "difference": 0
+    },
+    {
+      "year": 2029,
+      "boardings": 0,
+      "withLine": 7429432,
+      "withoutLine": 7429432,
+      "difference": 0
+    },
+    {
+      "year": 2030,
+      "boardings": 0,
+      "withLine": 7465870,
+      "withoutLine": 7465870,
+      "difference": 0
+    },
+    {
+      "year": 2031,
+      "boardings": 39653,
+      "withLine": 7502367,
+      "withoutLine": 7502203,
+      "difference": 164
+    },
+    {
+      "year": 2032,
+      "boardings": 39850,
+      "withLine": 7538768,
+      "withoutLine": 7538604,
+      "difference": 164
+    },
+    {
+      "year": 2033,
+      "boardings": 40034,
+      "withLine": 7575196,
+      "withoutLine": 7575030,
+      "difference": 166
+    },
+    {
+      "year": 2034,
+      "boardings": 40261,
+      "withLine": 7611582,
+      "withoutLine": 7611439,
+      "difference": 143
+    },
+    {
+      "year": 2035,
+      "boardings": 40457,
+      "withLine": 7647877,
+      "withoutLine": 7647732,
+      "difference": 145
+    },
+    {
+      "year": 2036,
+      "boardings": 40624,
+      "withLine": 7684236,
+      "withoutLine": 7684092,
+      "difference": 144
+    },
+    {
+      "year": 2037,
+      "boardings": 40825,
+      "withLine": 7720463,
+      "withoutLine": 7720319,
+      "difference": 144
+    },
+    {
+      "year": 2038,
+      "boardings": 41030,
+      "withLine": 7756844,
+      "withoutLine": 7756700,
+      "difference": 144
+    },
+    {
+      "year": 2039,
+      "boardings": 41199,
+      "withLine": 7793133,
+      "withoutLine": 7792987,
+      "difference": 146
+    },
+    {
+      "year": 2040,
+      "boardings": 41404,
+      "withLine": 7829416,
+      "withoutLine": 7829270,
+      "difference": 146
+    },
+    {
+      "year": 2041,
+      "boardings": 41598,
+      "withLine": 7865704,
+      "withoutLine": 7865558,
+      "difference": 146
+    },
+    {
+      "year": 2042,
+      "boardings": 41788,
+      "withLine": 7902060,
+      "withoutLine": 7901913,
+      "difference": 147
+    },
+    {
+      "year": 2043,
+      "boardings": 41973,
+      "withLine": 7938245,
+      "withoutLine": 7938097,
+      "difference": 148
+    },
+    {
+      "year": 2044,
+      "boardings": 42213,
+      "withLine": 7974447,
+      "withoutLine": 7974300,
+      "difference": 147
+    },
+    {
+      "year": 2045,
+      "boardings": 42346,
+      "withLine": 8010794,
+      "withoutLine": 8010644,
+      "difference": 150
+    },
+    {
+      "year": 2046,
+      "boardings": 42600,
+      "withLine": 8047094,
+      "withoutLine": 8046945,
+      "difference": 149
+    },
+    {
+      "year": 2047,
+      "boardings": 42752,
+      "withLine": 8083406,
+      "withoutLine": 8083250,
+      "difference": 156
+    },
+    {
+      "year": 2048,
+      "boardings": 42949,
+      "withLine": 8119783,
+      "withoutLine": 8119615,
+      "difference": 168
+    },
+    {
+      "year": 2049,
+      "boardings": 43148,
+      "withLine": 8156064,
+      "withoutLine": 8155888,
+      "difference": 176
+    },
+    {
+      "year": 2050,
+      "boardings": 43317,
+      "withLine": 8192233,
+      "withoutLine": 8192053,
+      "difference": 180
+    },
+    {
+      "year": 2051,
+      "boardings": 43537,
+      "withLine": 8228329,
+      "withoutLine": 8228150,
+      "difference": 179
+    },
+    {
+      "year": 2052,
+      "boardings": 43718,
+      "withLine": 8264465,
+      "withoutLine": 8264285,
+      "difference": 180
+    },
+    {
+      "year": 2053,
+      "boardings": 43915,
+      "withLine": 8300631,
+      "withoutLine": 8300450,
+      "difference": 181
+    },
+    {
+      "year": 2054,
+      "boardings": 44131,
+      "withLine": 8336847,
+      "withoutLine": 8336663,
+      "difference": 184
+    },
+    {
+      "year": 2055,
+      "boardings": 44307,
+      "withLine": 8372991,
+      "withoutLine": 8372808,
+      "difference": 183
+    }
+  ],
+  "withLine": {
+    "loanGap": 0,
+    "liquidity": 0,
+    "serviceGap": 0,
+    "repairs": 0,
+    "penalty": 0,
+    "years": 30,
+    "meanCompleted": 7853790.933,
+    "meanDenied": 164567.2,
+    "meanQueueHours": 811173.848,
+    "score": 7853790.933,
+    "penaltyPerDay": 0,
+    "endDebt": 3824.264,
+    "endCash": 22958.679
+  },
+  "withoutLine": {
+    "loanGap": 0,
+    "liquidity": 0,
+    "serviceGap": 0,
+    "repairs": 0,
+    "penalty": 0,
+    "years": 30,
+    "meanCompleted": 7853658.267,
+    "meanDenied": 177170.7,
+    "meanQueueHours": 812233.257,
+    "score": 7853658.267,
+    "penaltyPerDay": 0,
+    "endDebt": 3823.1,
+    "endCash": 27304.842
+  }
+}

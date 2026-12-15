@@ -1,0 +1,376 @@
+.summary12,
+.cash12 {
+  font-variant-numeric: tabular-nums;
+  margin: 16px 0;
+  font-size: 15px;
+}
+.summary12 small,
+.routes12 small,
+.cash12 p {
+  display: block;
+  color: #4a5973;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+.summary12 .tabs12,
+.settings12 > div,
+.filters12,
+.freq12 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tabs12 {
+  border-bottom: 1px solid #bac2c5;
+}
+.summary12 .tabs12 button,
+.settings12 > div button {
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+  font-size: 15px;
+  padding: 5px 3px;
+  color: #45516b;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+.summary12 .tabs12 button[aria-pressed='true'] {
+  border-color: #007369;
+  color: #006559;
+}
+.hero12 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #e3f2e9;
+  margin: 14px 0;
+  padding: 13px 0;
+  border-radius: 6px;
+}
+.hero12 > div {
+  padding-inline: 12px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.hero12 > div + div {
+  border-left: 1px solid #b9d4c9;
+}
+.hero12 b {
+  display: block;
+  font-size: clamp(21px, 1.8vw, 26px);
+  letter-spacing: -0.03em;
+}
+.summary12 h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+.summary12 h3 svg {
+  color: #007366;
+}
+.stat12,
+.cash12 > div,
+.settings12 label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid #d8d9cf;
+}
+.stat12 b {
+  white-space: nowrap;
+}
+.summary12 .freq12,
+.filters12 {
+  margin: 12px 0 6px;
+  flex-wrap: wrap;
+}
+.summary12 .freq12 button,
+.summary12 .filters12 button,
+.summary12 .projects12 {
+  color: #005e56;
+  background: #e1eee7;
+  min-height: 31px;
+  padding: 5px 9px;
+  font-size: 14px;
+}
+.summary12 .projects12 {
+  width: 100%;
+  justify-content: flex-start;
+  margin-top: 12px;
+  color: var(--night);
+  padding: 10px;
+  background: #f4efdc;
+}
+.projects12 svg:last-child {
+  margin-left: auto;
+}
+.summary12 .asset12 {
+  border-bottom: 1px solid var(--rule);
+  padding: 9px 0;
+  line-height: 1.25;
+}
+.summary12 .asset12 button {
+  color: #00645c;
+  text-align: left;
+  min-height: 27px;
+  padding: 2px 0;
+  justify-content: space-between;
+  width: 100%;
+}
+.summary12 svg,
+.routes12 i,
+.changes12 svg {
+  flex: none;
+}
+.summary12 .log12 button {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 37px 30px 1fr;
+  gap: 9px;
+  padding: 9px 4px;
+  border-bottom: 1px solid #dadad2;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.log12 time {
+  font-size: 14px;
+  font-weight: 650;
+  color: #45516b;
+}
+.log12 i {
+  display: grid;
+  place-items: center;
+  color: #173e72;
+  background: #e2ebfc;
+  border-radius: 50%;
+  height: 30px;
+}
+.log12 .open {
+  color: #00594c;
+  background: #c5f0e2;
+}
+.log12 .start {
+  color: #794808;
+  background: #ffebac;
+}
+.log12 .fare {
+  color: #872d66;
+  background: #fae1ec;
+}
+.log12 button[aria-current],
+.log12 button:hover,
+.tabs12 button:hover,
+.asset12 button:hover,
+.asset12 button[aria-pressed='true'] {
+  background: #e6f3eb;
+}
+.summary12 :is(.freq12, .filters12) button:is(:hover, [aria-pressed='true']),
+.summary12 button.projects12:hover {
+  background: var(--night);
+  color: white;
+}
+.log12:not(:empty) + .empty12 {
+  display: none;
+}
+.cash12 {
+  background: #f1f0e6;
+  border-radius: 5px;
+  padding: 6px 13px;
+  font-size: 14px;
+}
+.cash12 > div:first-child {
+  font-size: 13px;
+  color: #42536d;
+}
+.cash12 button {
+  color: #006254;
+  font-size: 14px;
+  padding: 0;
+}
+.changes12 {
+  position: absolute;
+  left: calc(var(--side) + 15px);
+  bottom: calc(var(--dock) + var(--lower) + 35px);
+  max-width: min(315px, 100% - var(--side) - 85px);
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  z-index: 1;
+}
+.changes12 section,
+.changes12 .clear12 {
+  background: var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 3px 14px #12204838;
+  max-width: 100%;
+  min-width: 0;
+}
+.changes12 button {
+  padding: 9px 12px;
+  font-weight: 700;
+  font-size: 15px;
+  text-align: left;
+  gap: 8px;
+}
+.changes12 .changeHead12 {
+  width: 100%;
+  justify-content: flex-start;
+}
+.changeHead12 b {
+  background: #ddeee8;
+  font-size: 13px;
+  padding: 1px 6px;
+  border-radius: 12px;
+}
+.changeHead12 svg:last-child {
+  margin-left: auto;
+}
+.changes12 .clear12,
+.changes12 button[aria-pressed='true'] {
+  background: var(--night);
+  color: white;
+}
+.routes12 {
+  max-height: min(37vh, 330px);
+  overflow: auto;
+  scrollbar-width: thin;
+  border-top: 1px solid #bdc8c2;
+  padding: 0 5px 5px;
+  overscroll-behavior: contain;
+}
+.routes12 > small {
+  padding: 9px 8px;
+}
+.routes12 button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 7px 8px;
+  line-height: 1.2;
+}
+.routes12 i {
+  width: 24px;
+  border-width: 4px 0 0;
+}
+.routes12 button[aria-pressed='true'] small {
+  color: white;
+}
+.routes12 button:hover:not([aria-pressed='true']),
+.changeHead12:hover {
+  background: #e1eee7;
+}
+.settings12 > div {
+  background: #ecece3;
+  border-radius: 6px;
+  padding: 3px;
+}
+.settings12 > div button {
+  min-height: 34px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.settings12 > div button[aria-pressed='true'] {
+  background: var(--night);
+  color: white;
+}
+.settings12 label {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+.settings12 input[role='switch'] {
+  appearance: none;
+  border-radius: 20px;
+  width: 36px;
+  height: 21px;
+  background: #838d9d;
+  margin: 0;
+  cursor: pointer;
+  padding: 3px;
+  border: none;
+}
+.settings12 input[role='switch']:checked {
+  background: #007267;
+}
+.settings12 input[role='switch']:before {
+  display: block;
+  content: '';
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+}
+.settings12 input[role='switch']:checked:before {
+  transform: translateX(15px);
+}
+main aside.lines {
+  z-index: 5;
+}
+@media (max-width: 810px) {
+  .changes12 {
+    left: 9px;
+    bottom: calc(var(--dock) + var(--lower) + 26px);
+    max-width: min(300px, 100% - 63px);
+  }
+  .changes12 button {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .withBoard .routes12 {
+    max-height: clamp(
+      85px,
+      calc(100dvh - var(--bar) - var(--dock) - 42dvh - 115px),
+      240px
+    );
+  }
+  main:has(aside) .changes12 {
+    display: none;
+  }
+  main .mapRun {
+    max-width: calc(100% - 72px);
+  }
+  .summary12 .tabs12 button {
+    font-size: 14px;
+  }
+}
+
+.zero12 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  background: #e5f1eb;
+  color: #045e56;
+  padding: 6px 9px;
+  margin: 9px 0 6px;
+  border-radius: 4px;
+}
+.summary12 .tabs12 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+}
+.summary12 .log12 button {
+  scroll-margin-block: 55px;
+}
+.summary12 .log12 button[aria-current='date'] {
+  box-shadow: inset 3px 0 #007368;
+}
+@media (max-width: 480px) {
+  .hero12 > div {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .zero12 {
+    font-size: 13px;
+  }
+  .summary12 .tabs12 svg {
+    display: none;
+  }
+}

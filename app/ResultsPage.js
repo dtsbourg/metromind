@@ -1,0 +1,30 @@
+import { league } from '../server/core.mjs'
+import SiteNav from './SiteNav'
+import Results from './Results'
+import Footer from './Footer'
+import './results.css'
+
+export default async function ResultsPage({ searchParams, fr = false }) {
+  const params = await searchParams
+  const seed = [11, 29, 47].includes(Number(params.case))
+    ? Number(params.case)
+    : 11
+  let data
+  try {
+    data = await league().results(seed)
+  } catch {
+    data = { seed, entries: [], baselines: [], error: true }
+  }
+  return (
+    <div className="site">
+      <SiteNav standings />
+      <Results
+        initial={data}
+        initialView={
+          ['score', 'scatter'].includes(params.view) ? params.view : 'time'
+        }
+      />
+      <Footer fr={fr} />
+    </div>
+  )
+}

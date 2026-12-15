@@ -1,0 +1,355 @@
+header .brand .gate,
+.stationBrand .gate {
+  width: 85px;
+  height: 60px;
+}
+.lang5 {
+  color: var(--mint);
+  font-size: 15px;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-width: 30px;
+  text-align: center;
+}
+header .lang5 {
+  order: 6;
+  padding: 7px;
+}
+.switch5 {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0;
+  border-bottom: 1px solid #caccc2;
+}
+.switch5 button {
+  font-size: 16px;
+  font-weight: 680;
+  padding: 7px 10px;
+  min-height: 38px;
+  color: #4c5770;
+  border-bottom: 3px solid transparent;
+}
+.switch5 button[aria-pressed='true'] {
+  border-color: var(--night);
+  color: var(--night);
+}
+.players5 {
+  margin-top: 15px;
+  font-size: 16px;
+}
+.scores4 > .players5 {
+  display: block;
+  border: 0;
+  padding: 0;
+}
+.players5 select,
+.players5 label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  background: white;
+  border: 1px solid #a8aaab;
+  font: inherit;
+  width: 100%;
+  height: 42px;
+  margin-bottom: 9px;
+  color: inherit;
+  border-radius: 4px;
+}
+.players5 label input {
+  width: 100%;
+  background: transparent;
+  font: inherit;
+  border: 0;
+  color: inherit;
+}
+.players5 label:focus-within {
+  outline: 2px solid #164b86;
+}
+.columns5,
+.player5,
+.pager5,
+.share5,
+.share5 a,
+.watch5 a,
+.balance5,
+.year5,
+.signal5 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.columns5,
+.balance5 {
+  justify-content: space-between;
+}
+.columns5 {
+  font-weight: 680;
+  font-size: 14px;
+  padding: 9px 0 5px;
+  border-bottom: 2px solid var(--night);
+}
+.players5 .player5 {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid #c7c9bf;
+  min-height: 45px;
+  padding: 6px 0;
+  margin: 0;
+  font-size: 16px;
+}
+.players5 .player5:hover {
+  background: #dbefe5;
+}
+.player5 b,
+.balance5 b {
+  overflow-wrap: anywhere;
+}
+.player5 strong {
+  margin-left: auto;
+}
+.players5 .player5 i {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #101f48;
+  color: white;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 4px;
+  font-weight: 750;
+  font-style: normal;
+  font-size: 15px;
+  border-radius: 50%;
+}
+.players5 .player5 i.modelA {
+  background: #49d9bc;
+  color: var(--ink);
+}
+.players5 .player5 i.modelB {
+  background: #ffa1d0;
+  color: var(--ink);
+}
+.players5 p,
+.share5 p,
+.watch5 p {
+  font-size: 15px;
+  line-height: 1.36;
+  color: #46536c;
+  margin: 14px 0;
+}
+.pager5 {
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.pager5 button,
+.year5 button,
+.share5 button {
+  background: #e8eadf;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-weight: 650;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pager5 button:disabled,
+.year5 button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ticket5,
+.share5 a {
+  display: inline-flex;
+  background: var(--gold);
+  color: var(--ink);
+  padding: 10px 16px;
+  border-radius: 4px;
+  font-weight: 710;
+  text-decoration: none;
+}
+.share5 {
+  flex-wrap: wrap;
+  font-size: 16px;
+  margin-top: 18px;
+}
+.share5 button {
+  padding: 10px 13px;
+}
+.share5 p {
+  margin: 2px 0 9px;
+}
+.watch5 a {
+  color: #175387;
+  font-weight: 650;
+  margin-bottom: 14px;
+}
+.watch5 h1,
+.mapRun span {
+  overflow-wrap: anywhere;
+}
+.mapRun span {
+  max-width: 155px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.signal5 {
+  color: #076e65;
+  font-weight: 700;
+  margin: 9px 0 13px;
+}
+.value5 {
+  font-size: 33px;
+  font-weight: 740;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  border-top: 2px solid navy;
+  padding-top: 10px;
+}
+.value5 small {
+  font-size: 15px;
+  color: var(--shade);
+}
+.year5 {
+  margin: 10px 0;
+}
+.year5 b {
+  font-size: 22px;
+}
+.year5 .follow5 {
+  margin-left: auto;
+}
+.watch5 input {
+  width: 100%;
+  accent-color: #076e65;
+}
+.spark5 {
+  width: 100%;
+  display: block;
+  margin: 8px 0;
+}
+.balance5 {
+  padding: 8px 0;
+  border-bottom: 1px solid #ccc;
+}
+.balance5 b {
+  text-align: right;
+}
+.watch5 h3,
+.players5 h3 {
+  margin: 19px 0 6px;
+}
+@media (max-width: 1250px) {
+  header .right button.paper span {
+    display: none;
+  }
+  header .right button.paper {
+    width: 41px;
+    padding: 0;
+  }
+}
+@media (max-width: 810px) {
+  header .brand .gate,
+  .stationBrand .gate {
+    width: 61px;
+    height: 46px;
+  }
+  .stationLinks {
+    gap: 10px;
+  }
+  header .right button.paper,
+  header .right button.paper.info {
+    width: 32px;
+  }
+  header .lang5 {
+    padding: 5px;
+    font-size: 13px;
+  }
+  .stationBar .lang5 {
+    display: flex;
+  }
+  .switch5 {
+    margin: 6px 0;
+  }
+  .switch5 button {
+    font-size: 15px;
+    padding: 5px;
+    min-height: 31px;
+  }
+  .mapRun span {
+    max-width: 118px;
+  }
+}
+@media (max-width: 550px) {
+  header .brand span {
+    display: none;
+  }
+  .stationLinks {
+    gap: 8px;
+  }
+  .stationLinks a {
+    font-size: 14px;
+  }
+  .site .launch4 {
+    flex-wrap: wrap;
+  }
+  .site .launch4 select {
+    max-width: 205px;
+  }
+  .choices4 {
+    flex-wrap: wrap;
+  }
+  .site .choices4 {
+    gap: 10px;
+  }
+}
+@media (max-width: 380px) {
+  header .right .info.paper {
+    display: none;
+  }
+  header .right button.paper {
+    width: 29px;
+  }
+  header .brand .gate {
+    width: 50px;
+  }
+  .stationLinks a {
+    font-size: 13px;
+  }
+  .stationBrand .gate {
+    width: 48px;
+  }
+}
+.standings .players5 label svg {
+  position: static;
+  flex-shrink: 0;
+}
+.standings .players5 select {
+  appearance: auto;
+  field-sizing: fixed;
+}
+.standings .players5 label input {
+  min-width: 0;
+}
+@media (min-width: 741px) {
+  html:lang(fr) .cover4 h1 {
+    font-size: clamp(43px, 4.77vw, 83px);
+    text-wrap: balance;
+  }
+  html:lang(fr) .cover4 {
+    padding-top: 3.6vw;
+    padding-bottom: 3.6vw;
+  }
+}
+@media (max-width: 350px) {
+  .stationLinks a[href$='/map'] {
+    display: none;
+  }
+  .players5 .player5 {
+    font-size: 14px;
+    gap: 6px;
+  }
+}

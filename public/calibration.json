@@ -1,0 +1,56 @@
+{
+  "sourceHashes": {
+    "entries.csv": "2247bf54df6394ffa580d2442d6d4cc1922f1efb21d1686e469374f2f07976a8",
+    "profiles.csv": "5345904b389bb4b42b8e9f9456296bdc42b6359b479bdddcc51523c8a7da44c1",
+    "idfm.zip": "2596b0ca2295e2f23b41b9c6eab256317a5dd12080638636bd7dc0de18e741ed"
+  },
+  "railSHA256": "4a960669fa9fc72dba1ee6a6823db2ae63be7344403e8fd1a6a43a0d1229f4df",
+  "fitTuesdays2026": [
+    "04-07",
+    "04-14",
+    "05-05",
+    "05-12",
+    "05-19",
+    "05-26",
+    "06-02",
+    "06-09"
+  ],
+  "holdoutTuesdays2026": [
+    "06-16",
+    "06-23",
+    "06-30"
+  ],
+  "trainingValidations": 61263994,
+  "excluded": {
+    "tram/funicular": 219252,
+    "unmatched": 3896
+  },
+  "matchedPercent": 99.636,
+  "fallbackProfileEntriesOverTraining": 0,
+  "originGroups": 719,
+  "stationGroups": 770,
+  "targetEntries": 7630102,
+  "holdout": [
+    {
+      "date": "2026-06-16",
+      "observed": 7845062,
+      "stationWAPE": 4.999,
+      "networkBiasPct": -2.74
+    },
+    {
+      "date": "2026-06-23",
+      "observed": 6506621,
+      "stationWAPE": 17.756,
+      "networkBiasPct": 17.267
+    },
+    {
+      "date": "2026-06-30",
+      "observed": 7445374,
+      "stationWAPE": 7.812,
+      "networkBiasPct": 2.481
+    }
+  ],
+  "pooledStationWAPE": 9.768,
+  "gtfsTransferEdges": 431,
+  "betweenGroups": 81
+}

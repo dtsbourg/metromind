@@ -1,0 +1,6 @@
+# Preserve simulator source hashes across platforms.
+* text=auto eol=lf
+*.bin binary
+*.webp binary
+*.png binary
+*.csv -text whitespace=cr-at-eol

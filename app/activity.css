@@ -1,0 +1,254 @@
+.activity13 {
+  margin: 14px 0;
+  background: #f4f4e9;
+  border-radius: 8px;
+  border: 1px solid #d2dbcf;
+  color: var(--night);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-align: left;
+  line-height: 1.25;
+  font-size: 15px;
+}
+.activity13 .head13 {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  font: inherit;
+  font-weight: 760;
+  background: #e4ece4;
+  color: var(--night);
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+}
+.activity13 .head13:hover {
+  background: #d9e9df;
+}
+.head13 time {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 720;
+}
+.activity13[data-recent='true'] .head13 svg:first-child,
+.activity13[data-recent='true'] .head13 time {
+  color: #006a60;
+}
+.activity13 .head13[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.event13 {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 0;
+  font-size: 14px;
+  font-weight: 630;
+}
+.event13 i {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e0e4db;
+  color: var(--night);
+}
+.event13 small,
+.event13 time {
+  font-size: 13px;
+  font-weight: 550;
+  color: #465972;
+}
+.latest13 {
+  padding: 4px 12px;
+}
+.latest13 i {
+  background: var(--night);
+  color: var(--gold);
+}
+.latest13 .event13 {
+  font-weight: 730;
+}
+.activity13[data-recent='true'] .latest13 i {
+  background: #006d62;
+  color: white;
+}
+.body13 {
+  padding: 0 12px 10px;
+}
+.metrics13,
+.caption13,
+.phases13 {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+  color: #43526b;
+}
+.metrics13 {
+  border-block: 1px solid #d1d9cd;
+  padding: 10px 0;
+}
+.metrics13 > div {
+  flex: 1;
+  text-align: center;
+}
+.metrics13 > div + div {
+  border-left: 1px solid #cbd5cd;
+}
+.metrics13 strong {
+  display: block;
+  font-size: 18px;
+  color: var(--night);
+  letter-spacing: -0.02em;
+}
+.metrics13 > div:last-child {
+  flex: 1.3;
+}
+.recent13 {
+  margin-top: 7px;
+}
+.phases13 b {
+  display: block;
+  color: var(--night);
+  font-size: 15px;
+}
+.phases13 span:last-child {
+  text-align: right;
+}
+.split13 {
+  margin: 12px 0 5px;
+  background: #144a83;
+  border-radius: 4px;
+  height: 7px;
+  overflow: hidden;
+}
+.split13 i {
+  display: block;
+  height: 100%;
+  background: #008375;
+}
+.activity13 h4 {
+  font-size: 14px;
+  margin: 12px 0 6px;
+}
+.activity13 .bars13 {
+  display: grid;
+  grid-template-columns: repeat(30, 1fr);
+  gap: 1px;
+  align-items: end;
+  height: 53px;
+  border-bottom: 1px solid #a3b6ac;
+  margin: 0 0 6px;
+}
+.activity13 .bars13 button {
+  padding: 0 1px;
+  min-height: 0;
+  display: flex;
+  align-items: end;
+  height: 100%;
+  background: none;
+  border: 0;
+}
+.bars13 i {
+  display: block;
+  background: #00756b;
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+}
+.bars13 button[aria-pressed='true'] i,
+.bars13 button:hover i {
+  background: #11234c;
+  box-shadow: 0 -3px #ffcc26;
+}
+.activity13 .caption13 {
+  flex-wrap: wrap;
+}
+.activity13 p,
+.watch5 .activity13 p {
+  font-size: 13px;
+  margin: 8px 0 0;
+  color: #46546b;
+  line-height: 1.35;
+}
+.activity13 > p,
+.watch5 .activity13 > p {
+  margin: 0 12px 9px;
+}
+main .heat4 {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: start;
+  gap: 6px;
+  justify-items: end;
+}
+main .heat4 > div {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+}
+main .heat4 button.layers {
+  color: var(--night);
+  font-size: inherit;
+  border: 0;
+}
+main .heat4 button[aria-expanded='true'],
+main .heat4 button:hover {
+  background: var(--night);
+  color: white;
+}
+main .heat4 .layers svg {
+  width: 16px;
+  height: 16px;
+}
+main .mapRun {
+  max-width: calc(100% - var(--side) - 310px);
+}
+@media (max-width: 1000px) {
+  main .heat4 span {
+    display: none;
+  }
+  main .mapRun {
+    max-width: calc(100% - var(--side) - 132px);
+  }
+  main .mapRun small {
+    display: none;
+  }
+}
+@media (max-width: 810px) {
+  main .mapRun {
+    max-width: calc(100% - 103px);
+  }
+  main .heat4 button {
+    min-width: 36px;
+    min-height: 33px;
+  }
+}
+@media (max-width: 390px) {
+  .activity13 .head13 {
+    gap: 5px;
+    padding: 10px 7px;
+    font-size: 14px;
+  }
+  .head13 time {
+    font-size: 12px;
+  }
+  .metrics13 strong {
+    font-size: 15px;
+  }
+  .event13 time {
+    font-size: 12px;
+  }
+  .event13 {
+    font-size: 13px;
+    gap: 5px;
+  }
+}

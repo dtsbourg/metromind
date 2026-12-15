@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-15",
+  "railSHA256": "4a960669fa9fc72dba1ee6a6823db2ae63be7344403e8fd1a6a43a0d1229f4df",
+  "source": "Île-de-France Mobilités GTFS",
+  "timeZone": "Europe/Paris",
+  "scenario": "Calibrated station entries, modeled destinations. No interventions, scenario 11.",
+  "totals": {
+    "entered": 7630102,
+    "boardings": 15585361,
+    "alightings": 15585361,
+    "completed": 7516594,
+    "transfers": 8068767,
+    "transferBoardings": 8026780,
+    "deniedAttempts": 140035,
+    "peopleDenied": 116926,
+    "abandoned": 113508,
+    "noRoute": 0,
+    "queueSeconds": 2779167725,
+    "walkSeconds": 2385919691
+  },
+  "score": 6081847.495555555,
+  "summary": {
+    "Métro": {
+      "runs": 11818,
+      "stationGroups": 321,
+      "maxConcurrentTrains": 563,
+      "peakFirstOccurs": "08:40:40",
+      "alightingsIncludingTransfers": 10201609
+    },
+    "RER": {
+      "runs": 2617,
+      "stationGroups": 241,
+      "maxConcurrentTrains": 237,
+      "peakFirstOccurs": "08:12:50",
+      "alightingsIncludingTransfers": 4515564
+    },
+    "Transilien": {
+      "runs": 1971,
+      "stationGroups": 236,
+      "maxConcurrentTrains": 128,
+      "peakFirstOccurs": "18:09:20",
+      "alightingsIncludingTransfers": 847525
+    },
+    "TER": {
+      "runs": 447,
+      "stationGroups": 59,
+      "maxConcurrentTrains": 49,
+      "peakFirstOccurs": "07:41:00",
+      "alightingsIncludingTransfers": 20663
+    },
+    "All": {
+      "runs": 16853,
+      "stationGroups": 770,
+      "maxConcurrentTrains": 950,
+      "peakFirstOccurs": "08:17:20",
+      "alightingsIncludingTransfers": 15585361
+    }
+  }
+}
