@@ -34,9 +34,8 @@ function reported({ agent, model, reasoning }) {
     reasoning: reasoning || null,
   }
 }
-function ticketStory(history) {
+function ticketStory(history, stories = highlights(history)) {
   // Prefer a decision over a crowding outcome when the agent made a change.
-  const stories = highlights(history)
   return stories.find((s) => s.kind !== 'crowding') || stories[0] || null
 }
 function newJournal() {
@@ -569,6 +568,7 @@ export function makeLeague(dir, databaseUrl) {
         )
         check(g, 'This link is no longer active.')
         const { status, summary, history, scenario, revision } = state(g, true)
+        const stories = published ? highlights(history) : []
         const progress = {
           revision,
           status,
@@ -592,7 +592,8 @@ export function makeLeague(dir, databaseUrl) {
           ...(published
             ? {
                 traces: sharedNotes(JSON.parse(g.result).journal),
-                ticketStory: ticketStory(history),
+                stories,
+                ticketStory: ticketStory(history, stories),
               }
             : {}),
           summary,

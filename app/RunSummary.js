@@ -14,7 +14,7 @@ import {
   Route,
   ChartNoAxesCombined,
 } from 'lucide-react'
-import { projects } from '../sim/network.mjs'
+import Badge, { ProjectName } from './LineBadge'
 import { events } from '../lib/replay.mjs'
 import { useLocale } from './locale'
 const icons = {
@@ -35,10 +35,7 @@ export default function RunSummary({ history, i, jump, euro, spot }) {
   const open = ledger.delivered || []
   const network = ledger.network
   const building = Object.keys(ledger.bills || {})
-  const title = (k, h = ledger) =>
-    projects[k]
-      ? tr(projects[k].name)
-      : k + ' · ' + (h.network?.designs?.[k]?.name || k)
+  const title = (k, h = ledger) => <ProjectName id={k} network={h.network} />
   const changes = Object.entries(plan.frequency || {}).filter(([, v]) => v)
   const labels = {
     start: fr ? 'Travaux lancés' : 'Work started',
@@ -132,7 +129,7 @@ export default function RunSummary({ history, i, jump, euro, spot }) {
               <div className="freq12">
                 {changes.map(([key, v]) => (
                   <button key={key} {...spot('l:' + key)}>
-                    {key} {delta(v)}
+                    <Badge k={key} /> {delta(v)}
                   </button>
                 ))}
               </div>
@@ -151,7 +148,10 @@ export default function RunSummary({ history, i, jump, euro, spot }) {
               {expressLines(year).map((line) => (
                 <div className="asset12" key={line}>
                   <button {...spot('l:' + line)}>
-                    {line}
+                    <span className="projectName">
+                      <Badge k={line} /> {fr ? 'Métro' : 'Metro'}{' '}
+                      {line.slice(1)}
+                    </span>
                     <ArrowUpRight size={15} />
                   </button>
                   <small>
@@ -262,13 +262,21 @@ export default function RunSummary({ history, i, jump, euro, spot }) {
               .map(({ type, year, index, detail }, j) => {
                 const Icon = icons[type]
                 const caption =
-                  type === 'frequency'
-                    ? detail.map(([k, v]) => k + ' ' + delta(v)).join(' · ')
-                    : type === 'fare'
-                      ? money(detail)
-                      : type === 'care'
-                        ? detail.join('% / ') + '%'
-                        : title(detail, history[index].ledger)
+                  type === 'frequency' ? (
+                    <span className="serviceChanges">
+                      {detail.map(([k, v]) => (
+                        <span key={k}>
+                          <Badge k={k} /> {delta(v)}
+                        </span>
+                      ))}
+                    </span>
+                  ) : type === 'fare' ? (
+                    money(detail)
+                  ) : type === 'care' ? (
+                    detail.join('% / ') + '%'
+                  ) : (
+                    title(detail, history[index].ledger)
+                  )
                 return (
                   <button
                     key={year + '-' + j}

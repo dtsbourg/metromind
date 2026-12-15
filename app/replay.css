@@ -374,3 +374,392 @@ main aside.lines {
     display: none;
   }
 }
+.projectName,
+.routeBadges,
+.serviceChanges,
+.serviceChanges > span,
+.summary12 .freq12 button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.projectName,
+.serviceChanges {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.serviceChanges {
+  flex-wrap: wrap;
+}
+.routeBadges {
+  gap: 3px;
+  flex: none;
+}
+.summary12 .badge,
+.changes12 .badge {
+  width: 25px;
+  height: 25px;
+  font-size: 14px;
+  box-shadow: 0 0 0 1px #fff9;
+}
+.routes12 .routeBadges {
+  min-width: 53px;
+  justify-content: center;
+}
+.routes12 .projectName {
+  align-items: flex-start;
+}
+.routes12 .projectName > span:last-child {
+  padding-top: 2px;
+}
+.routes12 .projectName small {
+  margin-top: 2px;
+}
+.watch5[data-tour='true'] .value5 {
+  border: 0;
+  margin: 4px 0 12px;
+  padding: 0;
+  font-size: 20px;
+  gap: 7px;
+}
+.watch5[data-tour='true'] .signal5 {
+  margin: 5px 0 1px;
+  font-size: 14px;
+}
+.watch5[data-tour='true'] h1 {
+  font-size: 26px;
+}
+.replayHighlights {
+  border-top: 2px solid var(--night);
+  border-bottom: 1px solid #b9c5c1;
+  padding-bottom: 13px;
+}
+.storyNav,
+.storyTitle,
+.storyStats,
+.storyYears {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.storyNav {
+  padding: 8px 0;
+  gap: 2px;
+}
+.watch5 .storyNav button {
+  min-width: 32px;
+  min-height: 34px;
+  padding: 3px;
+  color: var(--green);
+  border-radius: 4px;
+}
+.watch5 .storyNav button:first-child {
+  margin-left: -7px;
+}
+.storyNav button:hover {
+  background: #deeee9;
+}
+.storyNav strong {
+  font-size: 15px;
+}
+.watch5 .storyNav a {
+  margin: 0 0 0 auto;
+  padding: 7px 11px;
+  font-size: 14px;
+  font-weight: 730;
+  gap: 6px;
+  color: var(--night);
+  background: var(--gold);
+  border-radius: 4px;
+  text-decoration: none;
+}
+.storyNav a:hover {
+  text-decoration: underline;
+}
+.storyTitle {
+  gap: 11px;
+  overflow-wrap: anywhere;
+}
+.storyTitle .badge {
+  width: 36px;
+  height: 36px;
+  font-size: 19px;
+}
+.storyTitle strong {
+  display: block;
+  font-size: 24px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.storyTitle small {
+  color: #455471;
+  font-size: 14px;
+  font-weight: 630;
+}
+.storyStats {
+  font-size: 14px;
+  color: #415372;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.storyStats strong {
+  color: var(--night);
+  font-size: 18px;
+}
+.routeStrip {
+  margin-top: 14px;
+  display: flex;
+  color: var(--night);
+  font-weight: 650;
+  font-size: 14px;
+  line-height: 1.16;
+}
+.routeStrip span {
+  flex: 1;
+  position: relative;
+  padding: 20px 3px 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.routeStrip span:before,
+.routeStrip span:after {
+  content: '';
+  position: absolute;
+}
+.routeStrip span:before {
+  left: 0;
+  right: 0;
+  top: 5px;
+  height: 5px;
+  background: var(--route);
+}
+.routeStrip span:first-child:before {
+  left: 50%;
+}
+.routeStrip span:last-child:before {
+  right: 50%;
+}
+.routeStrip span:after {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--night);
+  background: var(--paper);
+  top: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+}
+.storyYears {
+  gap: 2px;
+}
+.watch5 .storyYears button {
+  display: grid;
+  place-items: center;
+  gap: 1px;
+  flex: 1;
+  padding: 5px 1px;
+  border-radius: 0;
+  background: #e5eee9;
+  color: #124d4b;
+  line-height: 1.1;
+}
+.storyYears button:first-child {
+  border-radius: 5px 0 0 5px;
+}
+.storyYears button:last-child {
+  border-radius: 0 5px 5px 0;
+}
+.storyYears button span {
+  font-size: 13px;
+  font-weight: 550;
+}
+.storyYears button b {
+  font-size: 17px;
+}
+.watch5 .storyYears button:hover {
+  background: #c8e6dc;
+}
+.watch5 .storyYears button[aria-pressed='true'] {
+  background: var(--night);
+  color: white;
+}
+.storyYears button[aria-pressed='true'] b {
+  color: var(--gold);
+}
+@media (max-width: 810px) {
+  .watch5[data-tour='true'] {
+    padding: 9px 15px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .watch5[data-tour='true'] > * {
+    flex-shrink: 0;
+  }
+  .watch5[data-tour='true'] .rankTop {
+    order: -2;
+  }
+  .watch5[data-tour='true'] .replayHighlights {
+    order: -1;
+    border-top: none;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  .storyNav {
+    padding: 0 0 6px;
+  }
+  .routeStrip {
+    margin-top: 9px;
+    font-size: 13px;
+  }
+  .storyStats {
+    margin: 8px 0;
+  }
+  .storyTitle strong {
+    font-size: 21px;
+  }
+}
+
+/* The same camera projects both timetables. Dragging only moves the clip. */
+.atlas [data-before] {
+  display: none;
+}
+.atlas.comparing [data-before] {
+  display: block;
+  clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
+}
+.atlas.comparing [data-after] {
+  clip-path: inset(0 0 0 var(--split, 50%));
+}
+main .heat4[data-replay='true'] {
+  grid-template-columns: repeat(3, auto);
+}
+main .heat4 button.compareMap[aria-pressed='true'] {
+  color: var(--night);
+  background: var(--gold);
+}
+main:has(.compareMap) .mapRun {
+  max-width: calc(100% - var(--side) - 420px);
+}
+.mapSplit {
+  position: fixed;
+  inset: var(--bar) 0 calc(var(--lower) + var(--dock)) var(--side);
+  pointer-events: none;
+  overflow: hidden;
+  --grip: 32%;
+  container-type: inline-size;
+}
+.mapSplit [role='status'] {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--paper);
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+.mapSplit [role='slider'] {
+  position: absolute;
+  inset: 0 auto 0 var(--split);
+  width: 44px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: ew-resize;
+  outline: none;
+  user-select: none;
+}
+.mapSplit [role='slider']:before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--night),
+    0 0 8px #101f4866;
+}
+.splitGrip,
+.splitYear {
+  position: absolute;
+  top: var(--grip);
+  transform: translateY(-50%);
+  background: var(--night);
+  color: var(--paper);
+  box-shadow: 0 2px 8px #101f4844;
+  pointer-events: none;
+}
+.splitGrip {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+}
+.mapSplit [role='slider']:is(:hover, :active, :focus-visible) .splitGrip {
+  background: var(--gold);
+  color: var(--night);
+}
+.mapSplit [role='slider']:focus-visible .splitGrip {
+  outline: 3px solid var(--night);
+}
+.splitYear {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 4px;
+}
+.splitYear b {
+  font-size: 16px;
+  font-weight: 850;
+}
+.splitYear.original {
+  right: calc(100% + 6px);
+}
+.splitYear.result {
+  left: calc(100% + 6px);
+  background: var(--gold);
+  color: var(--night);
+}
+@media (max-width: 1150px) {
+  main .heat4[data-replay='true'] span {
+    display: none;
+  }
+  main:has(.compareMap) .mapRun {
+    max-width: calc(100% - var(--side) - 178px);
+  }
+}
+@media (max-width: 810px) {
+  main:has(.compareMap) .mapRun {
+    max-width: calc(100% - 150px);
+  }
+  .mapSplit {
+    --grip: 29%;
+  }
+  .splitYear {
+    font-size: 12px;
+    padding: 3px 6px;
+    gap: 4px;
+  }
+  .splitYear b {
+    font-size: 14px;
+  }
+}
+@container (max-width: 1000px) {
+  .splitYear[data-narrow='true'] {
+    display: none;
+  }
+}
+@container (max-width: 460px) {
+  .splitYear[data-edge='true'] {
+    font-size: 0;
+    gap: 0;
+  }
+}

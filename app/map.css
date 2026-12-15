@@ -765,7 +765,8 @@ time {
 .atlas canvas:nth-child(2) {
   filter: contrast(1.14) saturate(1.13);
 }
-.atlas canvas:nth-child(6) {
+.atlas canvas:last-child,
+.atlas canvas[data-before='names'] {
   z-index: 1;
 }
 .status {

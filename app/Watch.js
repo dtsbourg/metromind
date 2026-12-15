@@ -18,6 +18,8 @@ import {
 } from 'lucide-react'
 import { useLocale } from './locale'
 import RunSummary from './RunSummary'
+import ReplayHighlights from './ReplayHighlights'
+import { replayStart, storyMetric } from '../lib/replay.mjs'
 async function post(route, body, signal) {
   const res = await fetch('/api/' + route, {
     method: 'POST',
@@ -30,6 +32,7 @@ async function post(route, body, signal) {
 }
 export default function Watch({ target, apply, visible, exit, spot }) {
   const { fr, tr, href, number } = useLocale()
+  const [storyKey, spotlight] = useState(null)
   const [auto, replay] = useState(false)
   const [metric, plot] = useState('trips')
   const [run, set] = useState(null),
@@ -55,6 +58,8 @@ export default function Watch({ target, apply, visible, exit, spot }) {
           : 'Live run')
   const status = run?.status
   const final = status === 'complete'
+  const stories = target.entry && final ? run.stories || [] : []
+  const story = stories.find((s) => s.key === storyKey)
   const euro = (value) =>
     new Intl.NumberFormat(fr ? 'fr-FR' : 'en-GB', {
       style: 'currency',
@@ -83,14 +88,14 @@ export default function Watch({ target, apply, visible, exit, spot }) {
           if (!data.unchanged) {
             if (!revision && (target.entry || target.demo)) {
               const params = new URLSearchParams(location.search)
-              const start = Number(params.get('year')) - 2026
-              if (
-                Number.isInteger(start) &&
-                start >= 0 &&
-                start < data.history.length
+              const start = replayStart(
+                data.history,
+                data.stories || [],
+                params,
               )
-                select(start)
-              const chart = params.get('metric')
+              select(start.index)
+              spotlight(start.story)
+              const chart = start.metric
               if (
                 [
                   'departures',
@@ -156,7 +161,9 @@ export default function Watch({ target, apply, visible, exit, spot }) {
             throw Error('Replay mismatch')
           apply({
             ...game,
+            scenario: run.scenario,
             model: title,
+            story,
             caseName: caseName(run.scenario, fr),
           })
           change('')
@@ -169,16 +176,18 @@ export default function Watch({ target, apply, visible, exit, spot }) {
       clearTimeout(t)
       c.abort()
     }
-  }, [i, retry])
+  }, [i, retry, storyKey])
   useEffect(() => {
     if (!(target.entry || target.demo) || !frame) return
     const url = new URL(location.href)
-    if (i === n - 1) url.searchParams.delete('year')
+    if (i === n - 1 && !story) url.searchParams.delete('year')
     else url.searchParams.set('year', frame.year)
-    if (metric === 'trips') url.searchParams.delete('metric')
+    if (story) url.searchParams.set('story', story.key)
+    if (metric === (storyMetric[story?.kind] || 'trips'))
+      url.searchParams.delete('metric')
     else url.searchParams.set('metric', metric)
     history.replaceState(history.state, '', url)
-  }, [target, frame, metric, i, n])
+  }, [target, frame, metric, i, n, story])
   useEffect(() => {
     if (!auto) return
     if (!visible || i === n - 1 || mapState === 'failed') {
@@ -196,6 +205,14 @@ export default function Watch({ target, apply, visible, exit, spot }) {
   function jump(index) {
     replay(false)
     select(index)
+  }
+  function chooseStory(next) {
+    jump(run.history.findIndex((h) => h.year === next.year))
+    spotlight(next.key)
+    plot(storyMetric[next.kind])
+    const url = new URL(location.href)
+    url.searchParams.delete('focus')
+    history.replaceState(history.state, '', url)
   }
   const charts = {
     departures: [tr('Departures'), (h) => h.day.departures || 16853, number],
@@ -224,7 +241,7 @@ export default function Watch({ target, apply, visible, exit, spot }) {
   const x = (j) => 6 + (j * 318) / Math.max(1, n - 1),
     y = (v) => (hi === lo ? 46 : 7 + (78 * (hi - v)) / (hi - lo))
   return (
-    <section className="standings watch5">
+    <section className="standings watch5" data-tour={!!story}>
       <div className="rankTop">
         <a href={href('/leaderboard?case=' + (run?.scenario || 11))}>
           <ArrowLeft size={16} />
@@ -279,7 +296,7 @@ export default function Watch({ target, apply, visible, exit, spot }) {
                       : 'Live'}{' '}
             · {n} / 30 {fr ? 'ans' : 'years'}
           </div>
-          <AgentActivity run={run} year={frame?.year} jump={jump} />
+          {!story && <AgentActivity run={run} year={frame?.year} jump={jump} />}
           {!n ? (
             <p>
               {run.paired
@@ -304,7 +321,16 @@ export default function Watch({ target, apply, visible, exit, spot }) {
                       : 'Provisional score'}
                 </small>
               </div>
-              {final && target.entry && (
+              {story && (
+                <ReplayHighlights
+                  entry={target.entry}
+                  history={run.history}
+                  index={i}
+                  choose={chooseStory}
+                  {...{ stories, story, jump }}
+                />
+              )}
+              {!story && final && target.entry && (
                 <a
                   className="ownerResult"
                   href={href('/gallery?entry=' + target.entry)}
@@ -313,7 +339,6 @@ export default function Watch({ target, apply, visible, exit, spot }) {
                   <ArrowUpRight size={17} />
                 </a>
               )}
-              {final && target.entry && <Souvenir compact run={run} />}
               {final && run.ownerRun && (
                 <a
                   className="ownerResult"
@@ -523,6 +548,10 @@ export default function Watch({ target, apply, visible, exit, spot }) {
                 </div>
               )}
               <RunSummary history={run.history} {...{ i, jump, euro, spot }} />
+              {story && (
+                <AgentActivity run={run} year={frame.year} jump={jump} />
+              )}
+              {final && target.entry && <Souvenir compact run={run} />}
               {run.traces?.length > 0 && (
                 <div className="shared10">
                   <h3>{fr ? 'Journal de stratégie' : 'Strategy journal'}</h3>

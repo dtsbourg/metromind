@@ -4,9 +4,11 @@ import { phases, expressColors } from '../sim/gpe.mjs'
 import { useLocale } from './locale'
 import { Languages } from './locale'
 import Watch from './Watch'
+import MapComparison from './MapComparison'
 import Gate from './Gate'
 import PlayTicket from './PlayTicket'
-import { metroInk } from '../lib/metro.mjs'
+import Badge, { ProjectName } from './LineBadge'
+import { routeLabel } from '../lib/planned.mjs'
 import Tournament from './Tournament'
 import Strategy from './Strategy'
 import Operator from './Operator'
@@ -18,6 +20,7 @@ import {
   Search,
   X,
   Layers3,
+  Columns2,
   Info,
   Play,
   Pause,
@@ -50,28 +53,12 @@ import {
   pad,
 } from '../lib/engine.mjs'
 import { atlas } from '../lib/atlas'
-import { colors, ids } from '../lib/planned.mjs'
+import { ids } from '../lib/planned.mjs'
 import { timetable } from '../sim/timetable.mjs'
 import { works } from '../sim/network.mjs'
 
 const footprint = phases.flatMap((section) => section.points)
 const fmt = (n) => n.toLocaleString('en-US')
-function Badge({ k }) {
-  const { tr } = useLocale()
-  return (
-    <b
-      className={'badge kind' + mode(k)}
-      style={{
-        background: colors[k],
-        color:
-          metroInk(k) ??
-          (['C', 'R', 'L', 'J'].includes(k) ? '#222116' : 'white'),
-      }}
-    >
-      {tr(k.replace(/^M/, '').replace(/(\d)B/, '$1ᵇ'))}
-    </b>
-  )
-}
 function Button({ text, children, ...props }) {
   const { tr, href } = useLocale()
 
@@ -159,7 +146,8 @@ function Detail({ v, net, sub, time, select, go }) {
           {tr(t.dest)}
         </h2>
         <p>
-          {tr(label(t.line))} {tr('from')} {net.places[t.st[0]].name}
+          {tr(routeLabel(t.line, net.network))} {tr('from')}{' '}
+          {net.places[t.st[0]].name}
         </p>
         <div className="stat">
           {tr(
@@ -326,6 +314,16 @@ export default function Page() {
     world.current?.crowd(crowded)
   }, [layers, crowded])
   const [personal, watch] = useState(null)
+  const [comparison, setComparison] = useState(false)
+  const canCompare = !!(personal?.entry && mapped?.scenario)
+  const compareLabel = fr ? 'Avant / après' : 'Before / after'
+  function toggleComparison() {
+    const url = new URL(location.href)
+    if (comparison) url.searchParams.delete('compare')
+    else url.searchParams.set('compare', '1')
+    history.replaceState(history.state, '', url)
+    setComparison(!comparison)
+  }
   const pending = !!personal?.spectator && !mapped
   const baseline = useRef(null)
   useEffect(() => {
@@ -340,33 +338,59 @@ export default function Page() {
     if (!mapped || !baseline.current) return
     apply('hold', baseline.current)
   }
-  function applyYear({ snapshot, ledger, metrics, model, caseName }) {
+  function applyYear({
+    snapshot,
+    ledger,
+    metrics,
+    model,
+    caseName,
+    story,
+    scenario,
+  }) {
+    const focusStory =
+      story && (story.key !== engine.current.focused || !!pinRef.current)
     apply('annual', snapshot, ledger.network)
-    const project =
-      ledger.network &&
-      [...ledger.network.open, ...ledger.network.building].find(
-        (k) => (works[k] || ledger.network.designs[k]).stock,
-      )
-    if (project && engine.current.focused !== project) {
-      const corridor = works[project] || ledger.network.designs[project]
-      world.current.line(
-        corridor.points ||
-          corridor.stops.map((id) => engine.current.net.places[id]),
-        panel === 'ops' && window.innerWidth > 810 ? 420 : 0,
-      )
-      engine.current.focused = project
-    } else if (!project && ledger.network?.gpe) {
-      if (engine.current.focused !== 'gpe') world.current.line(footprint)
-      engine.current.focused = 'gpe'
-    } else if (!project) engine.current.focused = null
+    if (story) {
+      if (engine.current.focused !== story.key) {
+        if (story.kind === 'line') world.current.line(story.points)
+        else if (story.kind === 'service') {
+          const stops = engine.current.net.places.filter((p) =>
+            p.lines.includes(story.line),
+          )
+          if (stops.length) world.current.line(stops)
+        } else if (ledger.network?.gpe) world.current.line(footprint)
+        else world.current.home()
+        engine.current.focused = story.key
+      }
+    } else {
+      const project =
+        ledger.network &&
+        [...ledger.network.open, ...ledger.network.building].find(
+          (k) => (works[k] || ledger.network.designs[k]).stock,
+        )
+      if (project && engine.current.focused !== project) {
+        const corridor = works[project] || ledger.network.designs[project]
+        world.current.line(
+          corridor.points ||
+            corridor.stops.map((id) => engine.current.net.places[id]),
+          panel === 'ops' && window.innerWidth > 810 ? 420 : 0,
+        )
+        engine.current.focused = project
+      } else if (!project && ledger.network?.gpe) {
+        if (engine.current.focused !== 'gpe') world.current.line(footprint)
+        engine.current.focused = 'gpe'
+      } else if (!project) engine.current.focused = null
+    }
     setMapped({
       year: ledger.year,
+      scenario,
       entries: metrics.entered,
       model,
       caseName,
       changes: metrics.changes,
       network: ledger.network,
       lineTrips: snapshot.lineTrips,
+      focus: focusStory && (story.line || (story.kind === 'line' && story.key)),
     })
   }
   async function horizon(years) {
@@ -419,17 +443,24 @@ export default function Page() {
   useEffect(() => {
     const params = new URLSearchParams(location.search)
     const entry = params.get('entry')
+    setComparison(!!entry && params.get('compare') === '1')
     const spectator = new URLSearchParams(location.hash.slice(1)).get('watch')
     if (entry || spectator) watch(entry ? { entry } : { spectator })
     else if (params.get('demo') === 'x2') watch({ demo: true })
   }, [])
   const focusedShare = useRef(false)
   useEffect(() => {
-    if (!mapped || !personal?.entry || !net || focusedShare.current) return
+    if (!mapped || !personal?.entry || !net) return
+    const explicit =
+      !focusedShare.current && new URLSearchParams(location.search).get('focus')
     focusedShare.current = true
-    const line = new URLSearchParams(location.search).get('focus')
+    const line = explicit || mapped.focus
     if (!line) return
-    if (/^[CX][1-3]$/.test(line) && mapped.network?.open.includes(line))
+    if (
+      /^[CX][1-3]$/.test(line) &&
+      (mapped.network?.open.includes(line) ||
+        mapped.network?.building.includes(line))
+    )
       frameRoute('p:' + line)
     else if (/^M[0-9]{1,2}B?$/.test(line)) frameRoute('l:' + line)
   }, [mapped, personal, net])
@@ -628,7 +659,11 @@ export default function Page() {
     }
   }
   const projects = mapped?.network
-    ? [...mapped.network.open, ...mapped.network.building]
+    ? [...mapped.network.open, ...mapped.network.building].sort(
+        (a, b) =>
+          Number(!!mapped.network.designs[b]) -
+          Number(!!mapped.network.designs[a]),
+      )
     : []
   const edits = Object.entries(mapped?.changes || {}).filter(
     ([k, v]) => v && !/^M[CX]/.test(k),
@@ -645,7 +680,12 @@ export default function Page() {
         )
         .slice(0, 14) || []
   const matched = key
-    ? all.filter((k) => normalize(label(k)) === key || normalize(k) === key)
+    ? all.filter(
+        (k) =>
+          normalize(label(k)) === key ||
+          normalize(k) === key ||
+          normalize(routeLabel(k, net.network)) === key,
+      )
     : []
   function goto(region) {
     clearPin()
@@ -670,14 +710,27 @@ export default function Page() {
       >
         <canvas />
         <canvas />
+        <canvas data-before="rail" width="0" height="0" />
+        <canvas data-after="rail" />
+        <canvas data-before="moving" width="0" height="0" />
+        <canvas data-after="moving" />
         <canvas />
-        <canvas />
-        <canvas />
-        <canvas />
+        <canvas data-before="names" width="0" height="0" />
+        <canvas data-after="names" />
       </div>
       {!net && <div className="loading">{tr(error || 'Building Paris…')}</div>}
       {net && (
         <>
+          {canCompare && comparison && (
+            <MapComparison
+              map={map}
+              data={engine.current.data}
+              baseline={baseline.current}
+              scenario={mapped.scenario}
+              year={mapped.year}
+              onClose={toggleComparison}
+            />
+          )}
           <header>
             <div className="left">
               <a
@@ -817,12 +870,15 @@ export default function Page() {
             <div className="changes12">
               {pin ? (
                 <button className="clear12" onClick={clearPin}>
-                  {pin.startsWith('p:')
-                    ? works[pin.slice(2)]?.name ||
-                      pin.slice(2) +
-                        ' · ' +
-                        net.network?.designs[pin.slice(2)]?.name
-                    : tr(label(pin.slice(2)))}{' '}
+                  {pin.startsWith('p:') ? (
+                    <ProjectName
+                      id={pin.slice(2)}
+                      network={net.network}
+                      explain={false}
+                    />
+                  ) : (
+                    tr(routeLabel(pin.slice(2), net.network))
+                  )}{' '}
                   <X size={16} /> {fr ? 'Effacer' : 'Clear'}
                 </button>
               ) : enabled.size < all.length ? (
@@ -861,15 +917,7 @@ export default function Page() {
                           open = mapped.network.open.includes(k)
                         return (
                           <button key={k} {...spot('p:' + k)}>
-                            <i
-                              style={{
-                                borderColor:
-                                  p.color || (open ? '#03715b' : '#bd5012'),
-                                borderStyle: open ? 'solid' : 'dashed',
-                              }}
-                            />
-                            <span>
-                              {p.points ? k + ' · ' + p.name : p.name}
+                            <ProjectName id={k} network={mapped.network}>
                               <small>
                                 {tr(
                                   open
@@ -882,10 +930,10 @@ export default function Page() {
                                   ? ' · ' +
                                     tr(fmt(mapped.lineTrips?.[k] || 0)) +
                                     ' ' +
-                                    tr('boardings')
+                                    (fr ? 'montées / jour' : 'boardings / day')
                                   : ''}
                               </small>
-                            </span>
+                            </ProjectName>
                           </button>
                         )
                       })}
@@ -916,8 +964,19 @@ export default function Page() {
               <small>{tr(mapped.caseName)}</small>
             </div>
           )}
-          <div className="heat4">
-            {' '}
+          <div className="heat4" data-replay={canCompare}>
+            {canCompare && (
+              <button
+                className="compareMap"
+                aria-pressed={comparison}
+                title={compareLabel}
+                aria-label={compareLabel}
+                onClick={toggleComparison}
+              >
+                <Columns2 size={16} />
+                <span>{compareLabel}</span>
+              </button>
+            )}
             <button
               className="layers"
               aria-expanded={panel === 'lines'}
@@ -928,7 +987,7 @@ export default function Page() {
               <Layers3 />
               <span>
                 {enabled.size === 1
-                  ? label([...enabled][0])
+                  ? routeLabel([...enabled][0], net.network)
                   : enabled.size < all.length &&
                       new Set([...enabled].map(mode)).size === 1
                     ? modes[mode([...enabled][0])]
@@ -1014,7 +1073,7 @@ export default function Page() {
                       className="row"
                       onClick={() => change([k], true)}
                     >
-                      {tr(label(k))}
+                      {tr(routeLabel(k, net.network))}
                       <Badge k={k} />
                     </button>
                   ))}
@@ -1159,7 +1218,7 @@ export default function Page() {
                         <div className="badges">
                           {lines.map((k) => (
                             <button
-                              aria-label={tr(label(k))}
+                              aria-label={tr(routeLabel(k, net.network))}
                               aria-pressed={enabled.has(k)}
                               onMouseEnter={() => highlight('l:' + k)}
                               onMouseLeave={() => highlight(null)}
