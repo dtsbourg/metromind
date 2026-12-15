@@ -1,27 +1,3 @@
-.stationBar .stationLinks .commuteNav[aria-current='page'] {
-  color: var(--gold);
-}
-@media (max-width: 1180px) {
-  .stationLinks .commuteNav span {
-    display: none;
-  }
-  .stationLinks .commuteNav svg {
-    display: block;
-  }
-}
-@media (max-width: 590px) {
-  .stationBar .stationLinks a.galleryNav {
-    display: none;
-  }
-  .stationBar .stationLinks a.commuteNav svg {
-    display: block;
-  }
-}
-@media (max-width: 385px) {
-  .stationBar .stationLinks a.commuteNav {
-    display: none;
-  }
-}
 .rideLink {
   display: inline-flex;
   align-items: center;
@@ -38,9 +14,6 @@
   flex-direction: column;
   overflow: hidden;
   font-size: 16px;
-}
-.journey19 .stationBar {
-  flex: none;
 }
 .rideBody {
   display: grid;

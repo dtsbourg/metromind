@@ -181,41 +181,10 @@
 .watch5 .activity13 > p {
   margin: 0 12px 9px;
 }
-main .heat4 {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: start;
-  gap: 6px;
-  justify-items: end;
-}
-main .heat4 > div {
-  position: absolute;
-  top: calc(100% + 5px);
-  right: 0;
-  width: max-content;
-  max-width: calc(100vw - 20px);
-}
-main .heat4 button.layers {
-  color: var(--night);
-  font-size: inherit;
-  border: 0;
-}
-main .heat4 button[aria-expanded='true'],
-main .heat4 button:hover {
-  background: var(--night);
-  color: white;
-}
-main .heat4 .layers svg {
-  width: 16px;
-  height: 16px;
-}
 main .mapRun {
   max-width: calc(100% - var(--side) - 310px);
 }
 @media (max-width: 1000px) {
-  main .heat4 span {
-    display: none;
-  }
   main .mapRun {
     max-width: calc(100% - var(--side) - 132px);
   }
@@ -226,10 +195,6 @@ main .mapRun {
 @media (max-width: 810px) {
   main .mapRun {
     max-width: calc(100% - 103px);
-  }
-  main .heat4 button {
-    min-width: 36px;
-    min-height: 33px;
   }
 }
 @media (max-width: 390px) {

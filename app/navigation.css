@@ -1,0 +1,410 @@
+/* Page destinations stay in the same place when the map changes mode. */
+:root {
+  --site-height: 74px;
+}
+nav.stationBar {
+  position: relative;
+  inset: auto;
+  z-index: 10;
+  flex: none;
+  flex-direction: row;
+  height: var(--site-height);
+  padding: 0 max(5.6vw, calc((100vw - 1340px) / 2));
+  gap: 26px;
+  background: var(--night);
+  color: white;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.stationBar a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 700;
+}
+.stationBar .stationBrand {
+  margin-right: auto;
+  font-size: 24px;
+  letter-spacing: -0.025em;
+}
+.stationBar .stationBrand .gate {
+  width: 68px;
+  height: 52px;
+}
+.stationBar .stationBrand span {
+  max-width: none;
+  display: inline;
+  font-size: inherit;
+}
+.stationBar .lang5,
+.siteMenu > button {
+  border: 1px solid #ffffff80;
+  border-radius: 5px;
+  font-size: 14px;
+  min-width: 40px;
+  height: 38px;
+  justify-content: center;
+}
+.stationBar .lang5:hover,
+.siteMenu > button:is(:hover, [aria-expanded='true']) {
+  background: #ffffff18;
+}
+.siteMenu > button {
+  display: none;
+}
+.siteMenu,
+.sitePages,
+.sitePages a {
+  height: 100%;
+}
+.sitePages {
+  display: flex;
+  gap: 26px;
+}
+.sitePages a:is(:hover, [aria-current]) {
+  color: var(--gold);
+}
+.sitePages a[aria-current] {
+  box-shadow: inset 0 -4px var(--gold);
+}
+nav.stationBar :is(a, button):focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: -2px;
+}
+nav.stationBar .playTicket:focus-visible {
+  outline-offset: 3px;
+}
+.stationBar .playTicket[aria-current] {
+  pointer-events: none;
+}
+@media (max-width: 1240px) {
+  nav.stationBar {
+    padding-inline: 3vw;
+    gap: 18px;
+  }
+  .sitePages {
+    gap: 18px;
+  }
+}
+@media (max-width: 1090px) {
+  nav.stationBar {
+    padding-inline: 16px;
+    gap: 14px;
+  }
+  .siteMenu {
+    display: flex;
+    align-items: center;
+  }
+  .siteMenu > button {
+    display: flex;
+    padding: 0 12px;
+  }
+  .sitePages {
+    display: none;
+    position: absolute;
+    top: 100%;
+    max-height: calc(100dvh - var(--site-height));
+    overflow: auto;
+    right: 16px;
+    height: auto;
+    width: min(290px, calc(100% - 32px));
+    padding: 6px;
+    background: var(--night);
+    box-shadow: 0 9px 20px #101f4833;
+    border-radius: 0 0 8px 8px;
+    border-top: 1px solid #ffffff42;
+  }
+  .siteMenu button[aria-expanded='true'] + .sitePages {
+    display: block;
+  }
+  .sitePages a {
+    height: 45px;
+    padding: 0 13px;
+    gap: 12px;
+    border-radius: 4px;
+  }
+  .sitePages a[aria-current] {
+    box-shadow: none;
+    background: #ffffff14;
+  }
+}
+@media (max-width: 810px) {
+  :root {
+    --site-height: 60px;
+  }
+  nav.stationBar {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .stationBar .stationBrand {
+    font-size: 20px;
+    gap: 5px;
+  }
+  .stationBar .stationBrand .gate {
+    width: 46px;
+    height: 38px;
+  }
+}
+@media (max-width: 520px) {
+  .siteMenu > button {
+    padding: 0;
+  }
+  .siteMenu > button span {
+    display: none;
+  }
+  .sitePages {
+    right: 10px;
+    width: calc(100% - 20px);
+  }
+}
+@media (max-width: 375px) {
+  .stationBar .stationBrand span {
+    display: none;
+  }
+}
+
+/* The toolbar occupies its own row above both map and sidebar. */
+main.explorer {
+  --tools-height: 54px;
+  --bar: calc(var(--site-height) + var(--tools-height));
+}
+.mapTools,
+.mapViews,
+.mapTools .search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mapTools {
+  position: relative;
+  z-index: 6;
+  background: var(--paper);
+  height: var(--tools-height);
+  padding: 0 16px;
+  border-bottom: 1px solid #101f4833;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.mapTools button {
+  height: 38px;
+  min-width: 38px;
+  border-radius: 5px;
+  padding: 0 10px;
+  gap: 7px;
+  font-weight: 700;
+}
+.mapTools button:hover,
+.mapTools .panelToggle[aria-expanded='true'] {
+  color: #00695c;
+  background: #deeee8;
+}
+.mapTools
+  button:is([aria-pressed='true'], [aria-expanded='true']:not(.panelToggle)) {
+  background: var(--night);
+  color: white;
+}
+.mapTools button.compareMap[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--night);
+}
+.mapTools .search {
+  flex: 0 1 305px;
+  min-width: 0;
+  height: 38px;
+  border: 1px solid #96a1b4;
+  padding: 0 7px 0 12px;
+  background: white;
+  border-radius: 5px;
+  color: var(--ink);
+}
+.mapTools .search button {
+  height: 32px;
+  width: 32px;
+  min-width: 32px;
+}
+.mapTools .search:focus-within {
+  outline: 2px solid var(--accent);
+}
+.mapTools .search svg {
+  flex: none;
+}
+.mapTools .search input {
+  width: 100%;
+}
+main.explorer aside.search {
+  left: 16px;
+}
+.mapTools .mapViews {
+  margin-left: auto;
+  position: relative;
+}
+.mapViews .layers span {
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mapViews > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 14px);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 11px;
+  border-radius: 5px;
+  background: var(--paper);
+  box-shadow: 0 2px 9px #12265626;
+  font-size: 13px;
+}
+.mapViews i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--night);
+  border-radius: 50%;
+  background: #64d7c1;
+}
+.mapViews i:nth-child(2) {
+  background: #ffcf21;
+}
+.mapViews i:nth-child(3) {
+  background: #ee3755;
+}
+.explorer .attribution {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 0;
+}
+.mapInfo {
+  height: 26px;
+  margin-right: 5px;
+  gap: 4px;
+  font-size: 12px;
+}
+.mapInfo svg {
+  width: 15px;
+  height: 15px;
+}
+.mapInfo[aria-expanded='true'] {
+  color: #00695c;
+}
+main.explorer .mapRun {
+  max-width: calc(100% - var(--side) - 40px);
+}
+.explorer .changes12 {
+  bottom: calc(var(--dock) + var(--lower) + 40px);
+}
+@media (max-width: 1090px) {
+  .mapTools button span,
+  .mapTools kbd {
+    display: none;
+  }
+  .mapTools .simulator span,
+  .mapTools .region span {
+    display: inline;
+  }
+}
+@media (max-width: 810px) {
+  main.explorer {
+    --tools-height: 46px;
+  }
+  .mapTools {
+    padding-inline: 6px;
+  }
+  .mapTools,
+  .mapTools .mapViews {
+    gap: 2px;
+  }
+  .mapTools button {
+    padding: 0 7px;
+    min-width: 37px;
+  }
+  .mapTools .simulator span,
+  .mapTools .region span {
+    display: none;
+  }
+  .mapTools .search {
+    height: 36px;
+  }
+  main.explorer aside.search {
+    left: 10px;
+  }
+  .explorer .changes12 {
+    bottom: calc(var(--dock) + var(--lower) + 33px);
+  }
+  main.explorer .mapRun {
+    max-width: calc(100% - 65px);
+  }
+  .mapViews > div {
+    top: calc(100% + 42px);
+  }
+}
+@media (max-width: 510px) {
+  .mapTools .search {
+    position: relative;
+    padding-inline: 8px;
+  }
+  .mapTools .search:not(.searching) input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: text;
+  }
+  .mapTools .search:not(.searching) {
+    flex: 0 0 37px;
+    justify-content: center;
+    border-color: transparent;
+    background: transparent;
+  }
+  .mapTools .search.searching {
+    position: absolute;
+    inset: 4px 8px;
+    width: auto;
+    height: auto;
+    z-index: 1;
+  }
+  .mapTools:has(.searching) > :not(.search) {
+    visibility: hidden;
+  }
+  .mapInfo {
+    font-size: 0;
+    gap: 0;
+    width: 26px;
+    margin: 0;
+  }
+}
+@media (max-width: 365px) {
+  .explorer .attribution span {
+    display: none;
+  }
+}
+
+/* Keep the comparison handle clear of the route details on short screens. */
+@media (max-width: 810px) and (max-height: 720px) {
+  .explorer.withBoard:has(.mapSplit) .mapRun {
+    display: none;
+  }
+  .explorer.withBoard .mapSplit {
+    --grip: 24%;
+  }
+  .explorer.withBoard .changes12 {
+    gap: 2px;
+  }
+  .explorer.withBoard .changes12 button {
+    min-height: 32px;
+    padding-block: 4px;
+  }
+}
+@media (max-height: 540px) {
+  main.explorer.withBoard {
+    --lower: 30%;
+  }
+  .explorer nav.paper .icon:nth-child(-n + 3) {
+    display: none;
+  }
+  .explorer .changes12:has(.clear12) section {
+    display: none;
+  }
+}

@@ -493,7 +493,7 @@ export default function Commute() {
     tab === 'reach' ? [...ordered].sort((a, b) => count(b) - count(a)) : ordered
   return (
     <div className="site journey19">
-      <SiteNav commute />
+      <SiteNav />
       <div className="rideBody">
         <section className="ridePanel">
           <div className="rideHeading">

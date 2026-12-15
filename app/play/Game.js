@@ -472,7 +472,7 @@ export default function PlayPage() {
   )
   return (
     <div className="site">
-      <SiteNav play />
+      <SiteNav />
       <div className="lobby4">
         <div className="playArea">
           <ol className="stops6" aria-label={t('Run progress', 'Progression')}>

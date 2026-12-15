@@ -906,9 +906,6 @@ main footer.paper.pending9 {
     font-size: 16px;
   }
 }
-.stationLinks a[aria-current='page'] {
-  color: var(--gold);
-}
 .site label.opt10 {
   display: flex;
   gap: 10px;

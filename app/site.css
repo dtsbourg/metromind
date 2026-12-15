@@ -28,10 +28,7 @@
 .site svg {
   flex-shrink: 0;
 }
-.stationBar,
-.stationLinks,
 .stationBrand,
-.stationLinks a,
 .site .ticket,
 .choices4,
 .more4,
@@ -44,37 +41,14 @@
   align-items: center;
   gap: 12px;
 }
-.stationBar {
-  background: var(--night);
-  color: white;
-  justify-content: space-between;
-  height: 76px;
-  border-bottom: 4px solid var(--mint);
-  padding: 0 max(3%, calc((100% - 1490px) / 2));
-}
-.stationBar a,
 .site .ticket,
 .expandMap {
   text-decoration: none;
   font-weight: 680;
 }
-.stationBar .stationBrand {
-  letter-spacing: -0.025em;
-  font-size: 24px;
-}
 .stationBrand svg {
   width: 113px;
   height: 67px;
-}
-.stationLinks {
-  gap: 30px;
-  font-size: 16px;
-}
-.stationLinks a {
-  gap: 7px;
-}
-.stationLinks a:hover {
-  color: var(--mint);
 }
 .site .ticket {
   padding: 12px 20px;
@@ -494,13 +468,6 @@
   color: #9a233b;
 }
 @media (max-width: 970px) {
-  .stationLinks {
-    gap: 17px;
-  }
-  .stationLinks > a:first-child,
-  .stationLinks > a:nth-child(2) {
-    display: none;
-  }
   .intro4 {
     grid-template-columns: 1fr 1fr;
   }
@@ -519,22 +486,11 @@
   }
 }
 @media (max-width: 740px) {
-  .stationBar {
-    height: 65px;
-    padding: 0 13px 0 5px;
-  }
   .stationBrand svg {
     width: 86px;
     height: 56px;
   }
   .stationBrand span {
-    display: none;
-  }
-  .stationLinks {
-    font-size: 14px;
-    gap: 13px;
-  }
-  .stationLinks svg {
     display: none;
   }
   .intro4,

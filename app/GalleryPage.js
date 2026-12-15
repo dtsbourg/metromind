@@ -52,7 +52,7 @@ export default async function GalleryPage({ searchParams, fr = false }) {
   if (!result) notFound()
   return (
     <div className="site">
-      <SiteNav gallery />
+      <SiteNav />
       <Gallery
         entries={result.data.entries}
         focus={entry ? result.focus.key : null}

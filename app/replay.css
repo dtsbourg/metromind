@@ -633,16 +633,6 @@ main aside.lines {
 .atlas.comparing [data-after] {
   clip-path: inset(0 0 0 var(--split, 50%));
 }
-main .heat4[data-replay='true'] {
-  grid-template-columns: repeat(3, auto);
-}
-main .heat4 button.compareMap[aria-pressed='true'] {
-  color: var(--night);
-  background: var(--gold);
-}
-main:has(.compareMap) .mapRun {
-  max-width: calc(100% - var(--side) - 420px);
-}
 .mapSplit {
   position: fixed;
   inset: var(--bar) 0 calc(var(--lower) + var(--dock)) var(--side);
@@ -728,18 +718,7 @@ main:has(.compareMap) .mapRun {
   background: var(--gold);
   color: var(--night);
 }
-@media (max-width: 1150px) {
-  main .heat4[data-replay='true'] span {
-    display: none;
-  }
-  main:has(.compareMap) .mapRun {
-    max-width: calc(100% - var(--side) - 178px);
-  }
-}
 @media (max-width: 810px) {
-  main:has(.compareMap) .mapRun {
-    max-width: calc(100% - 150px);
-  }
   .mapSplit {
     --grip: 29%;
   }

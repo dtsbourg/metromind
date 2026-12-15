@@ -1,11 +1,16 @@
 'use client'
 import { useLocale } from './locale'
 
-export default function PlayTicket() {
+export default function PlayTicket({ current = false }) {
   const { fr, href, tr } = useLocale()
   const label = tr('Play')
   return (
-    <a className="playTicket" href={href('/play')} aria-label={label}>
+    <a
+      className="playTicket"
+      href={current ? undefined : href('/play')}
+      aria-current={current ? 'page' : undefined}
+      aria-label={label}
+    >
       <span className="ticketPaper" aria-hidden="true">
         <svg viewBox="0 0 136 56" className="ticketFace" fill="currentColor">
           <text

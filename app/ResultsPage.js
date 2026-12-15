@@ -18,7 +18,7 @@ export default async function ResultsPage({ searchParams, fr = false }) {
   }
   return (
     <div className="site">
-      <SiteNav standings />
+      <SiteNav />
       <Results
         initial={data}
         initialView={

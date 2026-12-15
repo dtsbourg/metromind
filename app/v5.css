@@ -1,20 +1,6 @@
-header .brand .gate,
 .stationBrand .gate {
   width: 85px;
   height: 60px;
-}
-.lang5 {
-  color: var(--mint);
-  font-size: 15px;
-  font-weight: 750;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  min-width: 30px;
-  text-align: center;
-}
-header .lang5 {
-  order: 6;
-  padding: 7px;
 }
 .switch5 {
   display: flex;
@@ -242,34 +228,10 @@ header .lang5 {
 .players5 h3 {
   margin: 19px 0 6px;
 }
-@media (max-width: 1250px) {
-  header .right button.paper span {
-    display: none;
-  }
-  header .right button.paper {
-    width: 41px;
-    padding: 0;
-  }
-}
 @media (max-width: 810px) {
-  header .brand .gate,
   .stationBrand .gate {
     width: 61px;
     height: 46px;
-  }
-  .stationLinks {
-    gap: 10px;
-  }
-  header .right button.paper,
-  header .right button.paper.info {
-    width: 32px;
-  }
-  header .lang5 {
-    padding: 5px;
-    font-size: 13px;
-  }
-  .stationBar .lang5 {
-    display: flex;
   }
   .switch5 {
     margin: 6px 0;
@@ -284,15 +246,6 @@ header .lang5 {
   }
 }
 @media (max-width: 550px) {
-  header .brand span {
-    display: none;
-  }
-  .stationLinks {
-    gap: 8px;
-  }
-  .stationLinks a {
-    font-size: 14px;
-  }
   .site .launch4 {
     flex-wrap: wrap;
   }
@@ -307,18 +260,6 @@ header .lang5 {
   }
 }
 @media (max-width: 380px) {
-  header .right .info.paper {
-    display: none;
-  }
-  header .right button.paper {
-    width: 29px;
-  }
-  header .brand .gate {
-    width: 50px;
-  }
-  .stationLinks a {
-    font-size: 13px;
-  }
   .stationBrand .gate {
     width: 48px;
   }
@@ -345,9 +286,6 @@ header .lang5 {
   }
 }
 @media (max-width: 350px) {
-  .stationLinks a[href$='/map'] {
-    display: none;
-  }
   .players5 .player5 {
     font-size: 14px;
     gap: 6px;

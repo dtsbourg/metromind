@@ -2,11 +2,9 @@
 import { Calendar } from './Express'
 import { phases, expressColors } from '../sim/gpe.mjs'
 import { useLocale } from './locale'
-import { Languages } from './locale'
+import SiteNav from './SiteNav'
 import Watch from './Watch'
 import MapComparison from './MapComparison'
-import Gate from './Gate'
-import PlayTicket from './PlayTicket'
 import Badge, { ProjectName } from './LineBadge'
 import { routeLabel } from '../lib/planned.mjs'
 import Tournament from './Tournament'
@@ -14,7 +12,7 @@ import Strategy from './Strategy'
 import Operator from './Operator'
 import { useEffect, useRef, useState } from 'react'
 import {
-  Trophy,
+  PanelLeft,
   Route,
   ChevronUp,
   Search,
@@ -250,7 +248,7 @@ export default function Page() {
   })
   const [longTerm, setLongTerm] = useState(true)
   const [mapped, setMapped] = useState(null)
-  const [board, setBoard] = useState(true)
+  const [board, setBoard] = useState(false)
   const [crowded, showCrowd] = useState(false)
   const [layers, setLayers] = useState({
     names: true,
@@ -325,6 +323,17 @@ export default function Page() {
     setComparison(!comparison)
   }
   const pending = !!personal?.spectator && !mapped
+  const panelLabel = personal
+    ? board
+      ? fr
+        ? 'Masquer la partie'
+        : 'Hide replay'
+      : tr('Show replay')
+    : board
+      ? tr('Hide standings')
+      : fr
+        ? 'Afficher le classement sur la carte'
+        : 'Show leaderboard on map'
   const baseline = useRef(null)
   useEffect(() => {
     const e = engine.current
@@ -445,6 +454,17 @@ export default function Page() {
     const entry = params.get('entry')
     setComparison(!!entry && params.get('compare') === '1')
     const spectator = new URLSearchParams(location.hash.slice(1)).get('watch')
+    // A direct map visit starts on the network. Linked runs and comparisons
+    // open with their corresponding panel already visible.
+    setBoard(
+      Boolean(
+        entry ||
+        spectator ||
+        ['case', 'compare', 'players', 'model', 'demo'].some((k) =>
+          params.has(k),
+        ),
+      ),
+    )
     if (entry || spectator) watch(entry ? { entry } : { spectator })
     else if (params.get('demo') === 'x2') watch({ demo: true })
   }, [])
@@ -701,7 +721,8 @@ export default function Page() {
     50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 25,
   ].find((x) => view.scale * x <= 112)
   return (
-    <main className={board ? 'withBoard' : ''}>
+    <main className={board ? 'explorer withBoard' : 'explorer'}>
+      <SiteNav />
       <div
         ref={viewport}
         className="atlas"
@@ -731,106 +752,90 @@ export default function Page() {
               onClose={toggleComparison}
             />
           )}
-          <header>
-            <div className="left">
-              <a
-                href={href('/')}
-                className="brand paper"
-                aria-label={tr('MetroMind home')}
-              >
-                <Gate />
-                <span>MetroMind</span>
-              </a>
-              <div
-                className={
-                  'search paper ' + (panel === 'search' ? 'searching' : '')
-                }
-              >
-                <Search size={18} />
-                <input
-                  ref={input}
-                  placeholder={tr('Find a station or line')}
-                  aria-label={tr('Find a station or line')}
-                  value={q}
-                  onFocus={() => {
-                    setPanel('search')
-                    setSel(null)
-                    map.choose(null)
-                  }}
-                  onChange={(e) => setQ(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      if (matched.length) change(matched, true)
-                      else if (found[0])
-                        select({ type: 'station', id: found[0].id }, true)
-                    }
-                  }}
-                />
-                {panel === 'search' ? (
-                  <Button text={tr('Close search')} onClick={close}>
-                    <X />
-                  </Button>
-                ) : (
-                  <kbd>/</kbd>
-                )}
-              </div>
+          <div
+            className="mapTools"
+            role="group"
+            aria-label={fr ? 'Outils de la carte' : 'Map tools'}
+          >
+            <button
+              className="panelToggle"
+              aria-expanded={board}
+              title={panelLabel}
+              aria-label={panelLabel}
+              onClick={() => {
+                close()
+                setBoard(!board)
+              }}
+            >
+              <PanelLeft />
+            </button>
+            <div className={panel === 'search' ? 'search searching' : 'search'}>
+              <Search size={18} />
+              <input
+                ref={input}
+                placeholder={tr('Find a station or line')}
+                aria-label={tr('Find a station or line')}
+                value={q}
+                onFocus={() => {
+                  setPanel('search')
+                  setSel(null)
+                  map.choose(null)
+                }}
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    if (matched.length) change(matched, true)
+                    else if (found[0])
+                      select({ type: 'station', id: found[0].id }, true)
+                  }
+                }}
+              />
+              {panel === 'search' ? (
+                <Button text={tr('Close search')} onClick={close}>
+                  <X />
+                </Button>
+              ) : (
+                <kbd>/</kbd>
+              )}
             </div>
-            <div className="right">
-              <Languages />
-              <PlayTicket />
-              <button
-                className="cup paper"
-                aria-label={tr(
-                  personal
-                    ? board
-                      ? 'Hide standings'
-                      : 'Show replay'
-                    : 'AI leaderboard',
-                )}
-                aria-pressed={board && panel !== 'ops'}
-                onClick={() => {
-                  if (!personal && board && panel !== 'ops') {
-                    location.assign(href('/leaderboard'))
-                    return
-                  }
-                  setBoard(panel === 'ops' || !board)
+            <button
+              className="simulator"
+              aria-label={tr('Simulator')}
+              title={tr('Simulator')}
+              disabled={!!campaign.busy}
+              aria-pressed={panel === 'ops'}
+              onClick={async () => {
+                if (panel === 'ops') {
                   close()
-                }}
-              >
-                <Trophy />
-                <span>
-                  {personal
-                    ? tr('Replay')
-                    : board && panel !== 'ops'
-                      ? tr('Leaderboard')
-                      : fr
-                        ? 'Parties'
-                        : 'Runs'}
-                </span>
-              </button>
+                  return
+                }
+                if (personal)
+                  history.replaceState(history.state, '', location.pathname)
+                watch(null)
+                setBoard(false)
+                if (!longTerm && mapped) await horizon(false)
+                open('ops')
+              }}
+            >
+              <SlidersHorizontal />
+              <span>{tr('Simulator')}</span>
+            </button>
+            <div className="mapViews">
+              {canCompare && (
+                <button
+                  className="compareMap"
+                  aria-pressed={comparison}
+                  title={compareLabel}
+                  aria-label={compareLabel}
+                  onClick={toggleComparison}
+                >
+                  <Columns2 size={16} />
+                  <span>{compareLabel}</span>
+                </button>
+              )}
               <button
-                className="ops paper"
-                aria-label={tr('Operations benchmark')}
-                disabled={!!campaign.busy}
-                aria-pressed={panel === 'ops'}
-                onClick={async () => {
-                  if (panel === 'ops') {
-                    close()
-                    return
-                  }
-                  if (personal)
-                    history.replaceState(history.state, '', location.pathname)
-                  watch(null)
-                  setBoard(false)
-                  if (!longTerm && mapped) await horizon(false)
-                  open('ops')
-                }}
-              >
-                <SlidersHorizontal />
-                <span>{tr('Simulator')}</span>
-              </button>
-              <button
-                className="region paper"
+                className="region"
+                title={tr(view.region ? 'Central Paris' : 'Full region')}
                 aria-label={tr(view.region ? 'Central Paris' : 'Full region')}
                 onClick={() => goto(!view.region)}
               >
@@ -839,14 +844,60 @@ export default function Page() {
               </button>
 
               <button
-                className="info paper"
-                aria-label={tr('About the simulation')}
-                onClick={() => (panel === 'about' ? close() : open('about'))}
+                className="layers"
+                aria-expanded={panel === 'lines'}
+                title={fr ? 'Calques' : 'Layers'}
+                aria-label={tr('Lines and layers')}
+                onClick={() => (panel === 'lines' ? close() : open('lines'))}
               >
-                <Info />
+                <Layers3 />
+                <span>
+                  {enabled.size === 1
+                    ? routeLabel([...enabled][0], net.network)
+                    : enabled.size < all.length &&
+                        new Set([...enabled].map(mode)).size === 1
+                      ? modes[mode([...enabled][0])]
+                      : fr
+                        ? 'Calques'
+                        : 'Layers'}
+                </span>
               </button>
+              <button
+                aria-pressed={!!crowded}
+                title={tr('Crowding')}
+                aria-label={tr('Train crowding')}
+                onClick={() => {
+                  traffic(!crowded)
+                }}
+              >
+                <Users size={16} />
+                <span>
+                  {crowded === 'hot'
+                    ? fr
+                      ? 'Saturation'
+                      : 'Hotspots'
+                    : tr('Crowding')}
+                </span>
+              </button>
+              {crowded && (
+                <div>
+                  {crowded === 'hot' ? (
+                    <>
+                      <i style={{ background: '#ee3755' }} />
+                      {fr ? 'Trains à 85 % ou plus' : 'Trains at 85% or more'}
+                    </>
+                  ) : (
+                    <>
+                      <i />
+                      {tr('Under 60%')} <i />
+                      60–84% <i />
+                      85%+
+                    </>
+                  )}
+                </div>
+              )}
             </div>
-          </header>
+          </div>
           {personal ? (
             <Watch
               spot={spot}
@@ -964,72 +1015,6 @@ export default function Page() {
               <small>{tr(mapped.caseName)}</small>
             </div>
           )}
-          <div className="heat4" data-replay={canCompare}>
-            {canCompare && (
-              <button
-                className="compareMap"
-                aria-pressed={comparison}
-                title={compareLabel}
-                aria-label={compareLabel}
-                onClick={toggleComparison}
-              >
-                <Columns2 size={16} />
-                <span>{compareLabel}</span>
-              </button>
-            )}
-            <button
-              className="layers"
-              aria-expanded={panel === 'lines'}
-              title={fr ? 'Calques' : 'Layers'}
-              aria-label={tr('Lines and layers')}
-              onClick={() => (panel === 'lines' ? close() : open('lines'))}
-            >
-              <Layers3 />
-              <span>
-                {enabled.size === 1
-                  ? routeLabel([...enabled][0], net.network)
-                  : enabled.size < all.length &&
-                      new Set([...enabled].map(mode)).size === 1
-                    ? modes[mode([...enabled][0])]
-                    : fr
-                      ? 'Calques'
-                      : 'Layers'}
-              </span>
-            </button>
-            <button
-              aria-pressed={!!crowded}
-              aria-label={tr('Train crowding')}
-              onClick={() => {
-                traffic(!crowded)
-              }}
-            >
-              <Users size={16} />
-              <span>
-                {crowded === 'hot'
-                  ? fr
-                    ? 'Saturation'
-                    : 'Hotspots'
-                  : tr('Crowding')}
-              </span>
-            </button>
-            {crowded && (
-              <div>
-                {crowded === 'hot' ? (
-                  <>
-                    <i style={{ background: '#ee3755' }} />
-                    {fr ? 'Trains à 85 % ou plus' : 'Trains at 85% or more'}
-                  </>
-                ) : (
-                  <>
-                    <i />
-                    {tr('Under 60%')} <i />
-                    60–84% <i />
-                    85%+
-                  </>
-                )}
-              </div>
-            )}
-          </div>
           {panel && (
             <aside className={'paper ' + panel} key={panel + (sel?.id ?? '')}>
               {panel !== 'search' && (
@@ -1368,6 +1353,16 @@ export default function Page() {
             </Button>
           </nav>
           <div className="attribution">
+            <button
+              className="mapInfo"
+              aria-label={tr('About the simulation')}
+              title={tr('About the simulation')}
+              aria-expanded={panel === 'about'}
+              onClick={() => (panel === 'about' ? close() : open('about'))}
+            >
+              <Info />
+              {fr ? 'À propos' : 'About'}
+            </button>
             <span style={{ width: Math.min(130, scale * view.scale) }}>
               {tr(scale >= 1000 ? scale / 1000 + ' km' : scale + ' m')}
             </span>

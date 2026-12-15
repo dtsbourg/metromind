@@ -9,10 +9,6 @@ a.playTicket {
   --turn: 23px;
   --paper-ease: 240ms cubic-bezier(0.19, 1, 0.22, 1);
 }
-header .playTicket {
-  order: 5;
-  margin-left: 6px;
-}
 a.playTicket:focus-visible {
   outline: 3px solid var(--mint);
   outline-offset: 3px;
@@ -107,9 +103,6 @@ a.playTicket:active {
     height: 44px;
     --turn: 16px;
   }
-  header .playTicket {
-    margin-left: 0;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .playTicket .ticketPaper,
@@ -119,38 +112,6 @@ a.playTicket:active {
   }
   .playTicket:is(:active, :hover) .ticketPaper {
     transform: none;
-  }
-}
-@media (max-width: 1050px) {
-  .stationLinks .galleryNav span {
-    display: none;
-  }
-  .stationLinks .galleryNav svg {
-    display: block;
-  }
-  .stationLinks .galleryNav {
-    padding: 5px;
-  }
-}
-@media (max-width: 760px) {
-  .stationBar .stationLinks > a:first-child {
-    display: none;
-  }
-}
-@media (max-width: 520px) {
-  .stationBar .stationLinks {
-    gap: 8px;
-  }
-  .stationBar .galleryNav {
-    padding: 4px;
-  }
-  .stationBar .stationBrand span {
-    max-width: none;
-  }
-}
-@media (max-width: 420px) {
-  .stationBar .stationBrand span {
-    display: none;
   }
 }
 
