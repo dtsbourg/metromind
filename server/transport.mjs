@@ -1,3 +1,4 @@
+import { playerCases } from '../sim/cases.mjs'
 import { topics, sources } from '../lib/trace.mjs'
 import { projects } from '../sim/network.mjs'
 import { hash } from '../sim/world.mjs'
@@ -44,9 +45,7 @@ const profile = {
       'Configured reasoning effort only. Omit if unavailable. Never send reasoning text.',
     ),
 }
-const scenario = z
-  .union([z.literal(11), z.literal(29), z.literal(47)])
-  .optional()
+const scenario = z.union(playerCases.map((n) => z.literal(n))).optional()
 const year = z.number().int().min(2026).max(2055)
 const plan = z
   .object({

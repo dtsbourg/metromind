@@ -1,4 +1,6 @@
 'use client'
+import { Calendar } from './Express'
+import { phases, expressColors } from '../sim/gpe.mjs'
 import { useLocale } from './locale'
 import { Languages } from './locale'
 import Watch from './Watch'
@@ -52,6 +54,7 @@ import { colors, ids } from '../lib/planned.mjs'
 import { timetable } from '../sim/timetable.mjs'
 import { works } from '../sim/network.mjs'
 
+const footprint = phases.flatMap((section) => section.points)
 const fmt = (n) => n.toLocaleString('en-US')
 function Badge({ k }) {
   const { tr } = useLocale()
@@ -267,6 +270,7 @@ export default function Page() {
     trains: true,
     city: true,
     works: true,
+    plan: false,
   })
   const [pin, setPin] = useState(null)
   const [expanded, expand] = useState(false)
@@ -351,6 +355,9 @@ export default function Page() {
         panel === 'ops' && window.innerWidth > 810 ? 420 : 0,
       )
       engine.current.focused = project
+    } else if (!project && ledger.network?.gpe) {
+      if (engine.current.focused !== 'gpe') world.current.line(footprint)
+      engine.current.focused = 'gpe'
     } else if (!project) engine.current.focused = null
     setMapped({
       year: ledger.year,
@@ -511,6 +518,10 @@ export default function Page() {
         error: setError,
       }))
       change(ids(n))
+      if (new URLSearchParams(location.search).get('gpe') === '1') {
+        setLayers((v) => ({ ...v, plan: true }))
+        map.line(footprint)
+      }
       setNet(n)
       setPlaying(e.playing)
       let last = performance.now(),
@@ -590,6 +601,32 @@ export default function Page() {
   const all = ids(net)
   const map = world.current,
     enabled = sub?.enabled || new Set()
+  const expressYear = net?.network?.gpe
+  const showExpress = expressYear
+    ? all.some((k) => expressColors[k] && enabled.has(k))
+    : layers.plan
+  function toggleExpress(on) {
+    if (expressYear) {
+      const rest = [...enabled].filter((k) => !expressColors[k])
+      change(
+        on
+          ? [...rest, ...all.filter((k) => expressColors[k])]
+          : rest.length
+            ? rest
+            : all.filter((k) => !expressColors[k]),
+      )
+    } else {
+      setLayers({ ...layers, plan: on })
+      const url = new URL(location.href)
+      if (on) url.searchParams.set('gpe', '1')
+      else url.searchParams.delete('gpe')
+      history.replaceState(history.state, '', url)
+    }
+    if (on) {
+      map.line(footprint)
+      close()
+    }
+  }
   const projects = mapped?.network
     ? [...mapped.network.open, ...mapped.network.building]
     : []
@@ -892,7 +929,8 @@ export default function Page() {
               <span>
                 {enabled.size === 1
                   ? label([...enabled][0])
-                  : enabled.size < all.length
+                  : enabled.size < all.length &&
+                      new Set([...enabled].map(mode)).size === 1
                     ? modes[mode([...enabled][0])]
                     : fr
                       ? 'Calques'
@@ -1035,6 +1073,44 @@ export default function Page() {
                             ? 'Couleurs des lignes et circulation simulée.'
                             : 'Line colours and simulated service.'}
                     </p>
+                    <label>
+                      Grand Paris Express
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        checked={showExpress}
+                        onChange={(e) => toggleExpress(e.target.checked)}
+                      />
+                    </label>
+                    {showExpress && (
+                      <>
+                        <p>
+                          {expressYear
+                            ? fr
+                              ? 'En service en ' +
+                                expressYear +
+                                ' en trait plein, futures sections en pointillés.'
+                              : 'Solid lines run in ' +
+                                expressYear +
+                                '. Dashed sections open later.'
+                            : fr
+                              ? 'Tracé indicatif en pointillés. Le trafic reste inchangé.'
+                              : 'Dashed lines preview the network. Traffic stays unchanged.'}
+                        </p>
+                        <Calendar year={expressYear} />
+                        {!expressYear && (
+                          <a
+                            className="demoLink7"
+                            href={href('/play?case=111')}
+                          >
+                            {fr
+                              ? 'Jouer avec le Grand Paris Express'
+                              : 'Play with Grand Paris Express'}{' '}
+                            ↗
+                          </a>
+                        )}
+                      </>
+                    )}
                     {[
                       ['names', fr ? 'Noms des stations' : 'Station names'],
                       ['badges', fr ? 'Numéros de ligne' : 'Line badges'],

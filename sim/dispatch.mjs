@@ -5,10 +5,12 @@ import {
   contract as baseContract,
 } from './annual.mjs'
 import { timetable } from './timetable.mjs'
-import { works, projects, frequencyCosts, networkRules } from './network.mjs'
+import { projects, frequencyCosts, networkRules } from './network.mjs'
 
 export const contract = {
   ...baseContract,
+  grandParisExpress:
+    'Cases 111, 129, 147 mirror 11, 29, 47 with separate rankings. Only when current.grandParisExpress is present, M15–18 open automatically by year with outside funding. No project slot or frequency control. See inService, openings and day.lineTrips keyed by number. Modelled service every 6 min per direction on each arc, M14 capacity, existing transfer demand only.',
   projects,
   frequencyCosts,
   customLines: {
@@ -35,7 +37,10 @@ export const contract = {
 }
 
 function reindex(world, network) {
-  const { data, sources, changes } = timetable(world.data, network)
+  const { data, sources, changes, routesByPath, catalog } = timetable(
+    world.data,
+    network,
+  )
   const legs = world.legs.slice(),
     routes = world.routes.slice()
   const noDrop = {}
@@ -43,28 +48,25 @@ function reindex(world, network) {
     if (source !== undefined && world.noDrop[source])
       noDrop[i] = world.noDrop[source]
   })
-  const added = new Map(),
-    catalog = { ...works, ...network.designs }
+  const added = new Map()
   // Dedicated dispatch platforms keep the virtual service separate even if
   // an existing line of the same vehicle class already connects both hubs.
   const stations = data.stations.slice(),
-    patterns = data.patterns.slice(),
-    routesByPath = {}
-  for (const key of network.open) {
+    patterns = data.patterns.slice()
+  for (const key of new Set(Object.values(routesByPath))) {
     const { stock, stops, points } = catalog[key]
     if (!stock) continue
     const access = points
       ? points.map((p) => p.access)
       : stops.map((id) => [id])
-    const paths = data.paths.flatMap(([line], i) =>
-      line === 'M' + key ? [i] : [],
-    )
+    const paths = Object.keys(routesByPath)
+      .filter((i) => routesByPath[i] === key)
+      .map(Number)
     const halts = patterns.find(([id]) => id === paths[0])[1]
     const virtual = halts.map((id) => stations.push(data.stations[id]) - 1)
     for (let i = world.data.patterns.length; i < patterns.length; i++) {
       const [path, st, d] = patterns[i]
       if (!paths.includes(path)) continue
-      routesByPath[path] = key
       patterns[i] = [path, st.map((v) => virtual[halts.indexOf(v)]), d]
     }
     for (const [a, origins] of access.entries())
@@ -73,8 +75,15 @@ function reindex(world, network) {
         const leg = legs.push([stock, virtual[a], virtual[b]]) - 1
         for (const from of origins)
           for (const to of ends)
-            if (from !== to)
-              added.set(from * world.data.stations.length + to, leg)
+            if (from !== to) {
+              const pair = from * world.data.stations.length + to
+              // Shared express tracks can serve the same journey. Split demand
+              // deterministically by route, retaining player project precedence.
+              if (catalog[key].line) {
+                if (!added.has(pair)) added.set(pair, [])
+                added.get(pair).push(leg)
+              } else added.set(pair, leg)
+            }
       }
   }
   const diverted = new Set()
@@ -86,8 +95,11 @@ function reindex(world, network) {
         for (let j = 0; j + len < path.length; j += 2) {
           const from = legs[path[j]][1],
             to = legs[path[j + len]][2]
-          const replacement = added.get(from * world.data.stations.length + to)
-          if (replacement === undefined) continue
+          const choices = added.get(from * world.data.stations.length + to)
+          if (choices === undefined) continue
+          const replacement = Array.isArray(choices)
+            ? choices[i % choices.length]
+            : choices
           routes[i] = [
             ...path.slice(0, j),
             replacement,
@@ -112,14 +124,16 @@ function reindex(world, network) {
       expected: world.expected,
     }),
     changes,
-    routesByPath,
+    lineKeys: Object.fromEntries(
+      Object.keys(routesByPath).map((i) => [i, data.paths[i][0].slice(1)]),
+    ),
   }
 }
 export function simulate(world, day, ledger, index, snapshot = false) {
   const network = ledger.network
   if (!network) return baseSimulate(world, day, ledger, index, snapshot)
   const rebuilt = reindex(world, network)
-  const withLoads = snapshot || Object.keys(rebuilt.routesByPath).length > 0
+  const withLoads = snapshot || Object.keys(rebuilt.lineKeys).length > 0
   const result = baseSimulate(rebuilt.world, day, ledger, index, withLoads)
   const changes = rebuilt.changes
   const lineTrips = {}
@@ -128,7 +142,7 @@ export function simulate(world, day, ledger, index, snapshot = false) {
     if (p < world.data.paths.length) continue
     const { offset, st } = rebuilt.world.runs[j]
     if (result.snapshot) {
-      const k = rebuilt.routesByPath[p]
+      const k = rebuilt.lineKeys[p]
       lineTrips[k] =
         (lineTrips[k] || 0) +
         result.snapshot.boards

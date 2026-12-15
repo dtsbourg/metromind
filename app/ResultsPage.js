@@ -1,3 +1,4 @@
+import { playerCases } from '../sim/cases.mjs'
 import { league } from '../server/core.mjs'
 import SiteNav from './SiteNav'
 import Results from './Results'
@@ -6,7 +7,7 @@ import './results.css'
 
 export default async function ResultsPage({ searchParams, fr = false }) {
   const params = await searchParams
-  const seed = [11, 29, 47].includes(Number(params.case))
+  const seed = playerCases.includes(Number(params.case))
     ? Number(params.case)
     : 11
   let data

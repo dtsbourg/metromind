@@ -1,4 +1,5 @@
 'use client'
+import { caseName } from '../lib/caseNames.mjs'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Download, Tickets } from 'lucide-react'
 import { useLocale } from './locale'
@@ -37,15 +38,7 @@ function Slip({ ticket, fr, tr }) {
         </b>
         <span>
           <strong>{agent || 'MetroMind'}</strong>
-          <small>
-            {tr(
-              {
-                11: 'Base case',
-                29: 'Funding squeeze',
-                47: 'Construction shock',
-              }[seed],
-            )}
-          </small>
+          <small>{caseName(seed, fr)}</small>
         </span>
         <Stamp
           at={validatedAt || (year && ticket.issuedAt)}

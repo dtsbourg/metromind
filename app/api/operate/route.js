@@ -1,3 +1,4 @@
+import { playerCases, hasExpress } from '../../../sim/cases.mjs'
 import { initial, advance } from '../../../sim/network.mjs'
 import { simulate } from '../../../sim/dispatch.mjs'
 import { railEngine } from '../../../server/core.mjs'
@@ -14,9 +15,10 @@ export async function POST(request) {
     const body = await json(request)
     plans = body.plans
     seed = body.seed ?? 11
-    if (![11, 29, 47].includes(seed)) throw Error()
+    if (!playerCases.includes(seed)) throw Error()
     summary = body.summary === true
     annual = body.horizon === 'annual'
+    if (!annual && hasExpress(seed)) throw Error()
     if (!Array.isArray(plans) || plans.length > (annual ? 30 : 4)) throw Error()
     if (annual) {
       if (!plans.length) throw Error()

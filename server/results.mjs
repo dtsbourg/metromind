@@ -1,3 +1,4 @@
+import { hasExpress } from '../sim/cases.mjs'
 import { totals } from './activity.mjs'
 import { scorecard, projects, frequencyCosts } from '../sim/network.mjs'
 import { idfm } from '../sim/finance.mjs'
@@ -93,6 +94,7 @@ export function measures({ history = [], journal, state, summary, activity }) {
 }
 let references
 export function baselines(seed) {
+  if (hasExpress(seed)) return []
   references ??= ['0.5B', '1.5B']
     .map((size) =>
       JSON.parse(

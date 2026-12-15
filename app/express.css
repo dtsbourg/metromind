@@ -1,0 +1,89 @@
+.express16 {
+  grid-column: 1/-1;
+  margin: 8px 0;
+  padding: 12px 0 4px;
+  border-top: 1px solid #10234930;
+}
+.express16 > label,
+.lines16 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.express16 > label {
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+.lines16 {
+  gap: 3px;
+}
+.lines16 b,
+.calendar16 li b {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 850;
+}
+.express16 > label input[role='switch'] {
+  appearance: none;
+  cursor: pointer;
+  border: none;
+  margin: 0 0 0 auto;
+  width: 40px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 16px;
+  background: #66738b;
+}
+.express16 > label input:checked {
+  background: #007267;
+}
+.express16 > label input:before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+}
+.express16 > label input:checked:before {
+  transform: translateX(16px);
+}
+.express16 small,
+.calendar16 small {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: #45516a;
+  line-height: 1.35;
+}
+.calendar16 {
+  margin: 8px 0;
+  font-size: 15px;
+}
+.calendar16 summary,
+.calendar16 a {
+  color: #00685c;
+  font-weight: 650;
+  cursor: pointer;
+}
+.calendar16 ol {
+  padding: 0;
+  margin: 10px 0;
+}
+.calendar16 li {
+  display: grid;
+  grid-template-columns: 4ch 21px 1fr;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 0;
+  line-height: 1.25;
+}
+.calendar16 li[data-open='true'] time {
+  color: #007267;
+  font-weight: 800;
+}

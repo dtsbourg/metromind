@@ -4,7 +4,7 @@ import { assess } from './lines.mjs'
 import {
   advance as baseAdvance,
   outlook as baseOutlook,
-  initial,
+  initial as baseInitial,
   scorecard as baseScore,
   money,
   externalCapital,
@@ -12,7 +12,13 @@ import {
   projects as original,
 } from './finance.mjs'
 import { colors, mode } from '../lib/engine.mjs'
-export { initial }
+import { hasExpress, baseCase } from './cases.mjs'
+import { expressLines, schedule } from './gpe.mjs'
+export function initial(id) {
+  const s = baseInitial(baseCase(id))
+  if (hasExpress(id)) s.gpe = true
+  return s
+}
 export const works = {
   railBD: {
     name: 'RER B/D · Gare du Nord ↔ Châtelet',
@@ -80,9 +86,31 @@ export function outlook(state) {
   }
   for (const [id, q] of Object.entries(state.designs || {}))
     o.projects.push({ id, opens: q.opens, name: q.name })
+  if (state.gpe)
+    o.grandParisExpress = {
+      inService: expressLines(o.year),
+      openings: schedule.filter((p) => p.year >= o.year),
+    }
   return o
 }
-export function advance(s, plan, { historical = false } = {}) {
+export function advance(s, plan, options) {
+  const step = budget(s, plan, options)
+  if (s.gpe) {
+    step.next.gpe = true
+    const l = step.ledger
+    l.network ??= {
+      designs: {},
+      frequency: {},
+      service: 0,
+      running: 0,
+      open: [],
+      building: [],
+    }
+    l.network.gpe = l.year
+  }
+  return step
+}
+function budget(s, plan, { historical = false } = {}) {
   if (!plan || typeof plan !== 'object' || !Array.isArray(plan.start))
     throw Error('Supply a plan and a project list.')
   const { frequency = {}, line, ...p } = plan

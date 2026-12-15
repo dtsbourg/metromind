@@ -1,4 +1,6 @@
 'use client'
+import { playerCases as seeds, hasExpress } from '../sim/cases.mjs'
+import { caseName } from '../lib/caseNames.mjs'
 import { numberBadge } from '../lib/metro.mjs'
 import Chooser from './Chooser'
 import { useLocale } from './locale'
@@ -185,7 +187,6 @@ function Table({ records, fields }) {
   ))
 }
 
-const seeds = [11, 29, 47]
 async function read(url, signal, body) {
   const response = await fetch(url, {
     signal,
@@ -242,7 +243,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   useEffect(() => {
     const params = new URLSearchParams(location.search)
     const s = seeds.indexOf(Number(params.get('players') || params.get('case')))
-    if (s >= 0) changeScenario(s)
+    if (s >= 0) changeScenario(params.has('model') && s >= cases.length ? 0 : s)
     const y = Number(params.get('year')) - 2026
     if (Number.isInteger(y) && y >= 0 && y < 30) setYear(y)
     if (params.has('compare')) {
@@ -346,7 +347,9 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   useEffect(() => {
     if (!mode || !visible || busy) return
     const url = new URL(location.href)
+    const preview = url.searchParams.get('gpe') === '1'
     url.search = '?case=' + seed
+    if (preview) url.searchParams.set('gpe', '1')
     if (!players) {
       if (archive) url.searchParams.set('model', index)
       else {
@@ -379,7 +382,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
           apply({
             ...result,
             model: archive ? run.name : run.size + ' · ' + run.name,
-            caseName: cases[scenario],
+            caseName: caseName(seed, fr),
           })
       } catch {
         if (!c.signal.aborted) setError('Map replay failed.')
@@ -398,7 +401,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   const gap = rows
     ? Math.round(rows[0].summary.score) - Math.round(rows[1].summary.score)
     : 0
-  const archiveLink = (
+  const archiveLink = !hasExpress(seed) && (
     <a className="archive13" href={href('/map?model=0&case=' + seed)}>
       {fr
         ? 'Expérience Qwen à horaires fixes'
@@ -428,10 +431,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
       </div>
       {players ? (
         <>
-          <a
-            className="demoLink7"
-            href={href('/leaderboard?case=' + [11, 29, 47][scenario])}
-          >
+          <a className="demoLink7" href={href('/leaderboard?case=' + seed)}>
             {fr ? 'Classement complet' : 'Full leaderboard'}{' '}
             <ChevronRight size={16} />
           </a>
@@ -441,8 +441,8 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
               : 'The map shows baseline service. Select a run to see how it changed the network.'}
           </p>
           <Players
-            scenario={[11, 29, 47][scenario]}
-            setScenario={(value) => setScenario([11, 29, 47].indexOf(value))}
+            scenario={seed}
+            setScenario={(value) => setScenario(seeds.indexOf(value))}
           />
           <a className="demoLink7" href={href('/map?demo=x2&year=2031')}>
             {fr
@@ -450,7 +450,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
               : 'See a new line in service'}{' '}
             <TrainFront size={16} />
           </a>
-          <a className="ticket5" href={href('/play')}>
+          <a className="ticket5" href={href('/play?case=' + seed)}>
             {tr('Play with an agent')}
           </a>
         </>
@@ -466,9 +466,9 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
             value={scenario}
             onChange={(e) => setScenario(+e.target.value)}
           >
-            {cases.map((v, i) => (
+            {(archive ? seeds.slice(0, cases.length) : seeds).map((v, i) => (
               <option key={v} value={i}>
-                {tr(v)}
+                {caseName(v, fr)}
               </option>
             ))}
           </Chooser>
@@ -608,11 +608,13 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
                 value={scenario}
                 onChange={(e) => setScenario(+e.target.value)}
               >
-                {cases.map((v, i) => (
-                  <option key={v} value={i}>
-                    {tr(v)}
-                  </option>
-                ))}
+                {(archive ? seeds.slice(0, cases.length) : seeds).map(
+                  (v, i) => (
+                    <option key={v} value={i}>
+                      {caseName(v, fr)}
+                    </option>
+                  ),
+                )}
               </Chooser>
             </label>
           </div>

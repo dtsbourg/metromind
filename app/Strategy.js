@@ -1,4 +1,6 @@
 'use client'
+import { ExpressSwitch } from './Express'
+import { caseId, hasExpress, baseCase } from '../sim/cases.mjs'
 import Chooser from './Chooser'
 import { useLocale } from './locale'
 import { useState, useEffect } from 'react'
@@ -169,7 +171,17 @@ async function request(seed, plans, summary = false) {
 export default function Strategy({ campaign, setCampaign, applyYear }) {
   const { tr, href, fr } = useLocale()
 
-  const { seed, index, policy, custom, draft, manual, book, busy } = campaign
+  const {
+    seed: originalSeed,
+    index,
+    policy,
+    custom,
+    draft,
+    manual,
+    book,
+    busy,
+  } = campaign
+  const seed = manual || policy === 'custom' ? custom.seed : originalSeed
   const [error, setError] = useState('')
   const update = (patch) => setCampaign((old) => ({ ...old, ...patch }))
   useEffect(() => {
@@ -183,7 +195,9 @@ export default function Strategy({ campaign, setCampaign, applyYear }) {
   const run =
     policy === 'custom'
       ? custom
-      : book.find((b) => b.name === policy).runs.find((r) => r.seed === seed)
+      : book
+          .find((b) => b.name === policy)
+          .runs.find((r) => r.seed === baseCase(seed))
   const { history, summary } = run
   const row = history[index],
     v = row?.ledger
@@ -262,7 +276,7 @@ export default function Strategy({ campaign, setCampaign, applyYear }) {
       const data = JSON.parse(await f.text())
       if (data.version !== book[0].version) throw Error()
       const plans = data.runs
-        .find((r) => r.seed === seed)
+        .find((r) => r.seed === baseCase(seed))
         .history.map((r) => r.plan)
       if (plans.length !== years) throw Error()
       plans.reduce((s, p) => advance(s, p).next, initial(seed))
@@ -279,7 +293,7 @@ export default function Strategy({ campaign, setCampaign, applyYear }) {
         <div className="casePicker">
           <Chooser
             aria-label={tr('Financial scenario')}
-            value={seed}
+            value={baseCase(seed)}
             disabled={manual}
             onChange={(e) =>
               update({
@@ -302,6 +316,21 @@ export default function Strategy({ campaign, setCampaign, applyYear }) {
         </div>
         {manual ? (
           <>
+            {state.index === 0 ? (
+              <ExpressSwitch
+                checked={hasExpress(seed)}
+                change={(on) => {
+                  const id = caseId(seed, on)
+                  update({
+                    custom: { seed: id, state: initial(id), history: [] },
+                  })
+                }}
+              />
+            ) : (
+              state.gpe && (
+                <strong>Grand Paris Express · {forecast.year}</strong>
+              )
+            )}
             <Pair
               left={forecast.year + ' · Operating margin'}
               a={euros(preview.margin)}
@@ -475,6 +504,7 @@ export default function Strategy({ campaign, setCampaign, applyYear }) {
                 </button>
               ))}
             </div>
+            {hasExpress(seed) && <strong>Grand Paris Express</strong>}
             <Pair
               left={
                 history.length < years

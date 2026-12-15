@@ -1,4 +1,7 @@
 'use client'
+import { caseName } from '../../lib/caseNames.mjs'
+import { baseCase, caseId, hasExpress, playerCases } from '../../sim/cases.mjs'
+import { ExpressSwitch } from '../Express'
 import { numberBadge } from '../../lib/metro.mjs'
 import { suggestName } from '../../lib/nicknames.mjs'
 import { Journal, OptIn } from '../Journal'
@@ -218,7 +221,7 @@ export default function PlayPage() {
       if (!reply.game) name(suggestName())
       if (requestedRun) return
       const requested = Number(new URLSearchParams(location.search).get('case'))
-      if (cases[requested]) {
+      if (playerCases.includes(requested)) {
         choose(requested)
         showCase(requested)
         if (reply.game) setup(true)
@@ -573,10 +576,11 @@ export default function PlayPage() {
                 <span className="scenario9">{tr('Scenario')}</span>
                 <Chooser
                   aria-label={tr('New run scenario')}
-                  value={scenario}
+                  value={baseCase(scenario)}
                   onChange={(e) => {
-                    choose(+e.target.value)
-                    showCase(+e.target.value)
+                    const id = caseId(+e.target.value, hasExpress(scenario))
+                    choose(id)
+                    showCase(id)
                   }}
                 >
                   {Object.entries(cases).map(([k, v]) => (
@@ -585,7 +589,15 @@ export default function PlayPage() {
                     </option>
                   ))}
                 </Chooser>
-                <p className="note6">{scenarioHint[scenario]}</p>
+                <p className="note6">{scenarioHint[baseCase(scenario)]}</p>
+                <ExpressSwitch
+                  checked={hasExpress(scenario)}
+                  change={(enabled) => {
+                    const id = caseId(scenario, enabled)
+                    choose(id)
+                    showCase(id)
+                  }}
+                />
               </div>
               {brief}
               {publicationOption}
@@ -652,7 +664,7 @@ export default function PlayPage() {
                 <div className="game4">
                   <div className="liveHead">
                     <strong>
-                      {tr(cases[g.scenario])} ·{' '}
+                      {caseName(g.scenario, fr)} ·{' '}
                       {done ? '2026 – 2055' : g.current.year}
                     </strong>
                     <span role="status">
@@ -1023,7 +1035,7 @@ export default function PlayPage() {
                         >
                           {data.runs.map((r, i) => (
                             <option key={r.id} value={r.id}>
-                              {tr(cases[r.seed])} · {tr(r.id.slice(0, 6))}{' '}
+                              {caseName(r.seed, fr)} · {tr(r.id.slice(0, 6))}{' '}
                               {tr(r.score !== null ? '· Finished' : '')}
                             </option>
                           ))}

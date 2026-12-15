@@ -1,3 +1,4 @@
+import { expressServices } from './gpe.mjs'
 import stations from './stations.json' with { type: 'json' }
 import { normalize, colors, label } from '../lib/engine.mjs'
 const rad = Math.PI / 180,
@@ -220,7 +221,18 @@ export function quoteLine(line, designs = [], historical = false) {
   }
 }
 export function assess(state, line, historical = false) {
-  const quote = quoteLine(line, Object.values(state.designs || {}), historical)
+  const designs = Object.values(state.designs || {})
+  if (state.gpe) {
+    if (typeof line?.name === 'string' && /^1[5-8]$/.test(routeKey(line.name)))
+      throw Error('Line name reserved for Grand Paris Express.')
+    designs.push(
+      ...Object.values(expressServices(2031)).map((r) => ({
+        ...r,
+        name: r.line,
+      })),
+    )
+  }
+  const quote = quoteLine(line, designs, historical)
   const count = Object.keys(state.designs || {}).length
   if (count >= 3) throw Error('Three custom lines already committed.')
   if (state.index + quote.years >= 30)

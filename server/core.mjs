@@ -9,7 +9,8 @@ import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { initial, outlook, advance, scorecard } from '../sim/network.mjs'
-import { years, seeds } from '../sim/finance.mjs'
+import { playerCases as seeds, baseCase } from '../sim/cases.mjs'
+import { years } from '../sim/finance.mjs'
 import { compile, inputs, hash, scenario } from '../sim/world.mjs'
 import { incidentYear } from '../sim/annual.mjs'
 import { simulate, contract } from '../sim/dispatch.mjs'
@@ -75,7 +76,8 @@ export const Invalid =
 function check(ok, message) {
   if (!ok) throw new Invalid(message)
 }
-export function railEngine(seed) {
+export function railEngine(id) {
+  const seed = baseCase(id)
   const engine = (globalThis.__parisBench ??= { world: compile(inputs()) })
   if (engine.day?.seed !== seed) engine.day = scenario(seed)
   return engine
@@ -217,7 +219,7 @@ export function makeLeague(dir, databaseUrl) {
       }
     }
     async function leaderboard(seed, { page = 1, search = '' } = {}) {
-      check(seeds.includes(seed), 'Choose 11, 29 or 47.')
+      check(seeds.includes(seed), 'Choose 11, 29, 47, 111, 129 or 147.')
       check(
         Number.isInteger(page) &&
           page >= 1 &&

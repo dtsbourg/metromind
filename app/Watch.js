@@ -1,4 +1,5 @@
 'use client'
+import { caseName } from '../lib/caseNames.mjs'
 import { Souvenir } from './Tickets'
 import { Note } from './Journal'
 import AgentActivity from './Activity'
@@ -155,11 +156,7 @@ export default function Watch({ target, apply, visible, exit, spot }) {
           apply({
             ...game,
             model: title,
-            caseName: tr(
-              ['Base case', 'Funding squeeze', 'Construction shock'][
-                [11, 29, 47].indexOf(run.scenario)
-              ],
-            ),
+            caseName: caseName(run.scenario, fr),
           })
           change('')
         }
@@ -263,12 +260,7 @@ export default function Watch({ target, apply, visible, exit, spot }) {
         <>
           <div className="signal5" aria-live="polite">
             {!final && n > 0 && <Radio size={17} />}
-            {tr(
-              ['Base case', 'Funding squeeze', 'Construction shock'][
-                [11, 29, 47].indexOf(run.scenario)
-              ],
-            )}{' '}
-            ·{' '}
+            {caseName(run.scenario, fr)} ·{' '}
             {final
               ? fr
                 ? 'Partie terminée'

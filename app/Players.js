@@ -1,4 +1,6 @@
 'use client'
+import { playerCases } from '../sim/cases.mjs'
+import { caseName } from '../lib/caseNames.mjs'
 import { numberBadge } from '../lib/metro.mjs'
 import Agent from './Agent'
 import Chooser from './Chooser'
@@ -11,9 +13,6 @@ export default function Players({ scenario, setScenario, version = 0 }) {
     [search, filter] = useState(''),
     [board, set] = useState(null),
     [error, fail] = useState(false)
-  const cases = fr
-    ? ['Référence', 'Baisse des financements', 'Hausse des coûts']
-    : ['Base case', 'Funding squeeze', 'Construction shock']
   useEffect(() => {
     go(1)
     filter('')
@@ -55,9 +54,9 @@ export default function Players({ scenario, setScenario, version = 0 }) {
         value={scenario}
         onChange={(e) => setScenario(+e.target.value)}
       >
-        {[11, 29, 47].map((n, i) => (
+        {playerCases.map((n) => (
           <option key={n} value={n}>
-            {cases[i]}
+            {caseName(n, fr)}
           </option>
         ))}
       </Chooser>

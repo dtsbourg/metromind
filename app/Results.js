@@ -531,17 +531,19 @@ export default function Results({ initial, initialView }) {
         />
       </div>
       <div className="compareLinks13">
-        <label>
-          <input
-            type="checkbox"
-            checked={includeFixed}
-            onChange={(e) => {
-              setFixed(e.target.checked)
-              reset()
-            }}
-          />
-          {t('Include the Qwen baselines', 'Inclure les références Qwen')}
-        </label>
+        {data.baselines.length > 0 && (
+          <label>
+            <input
+              type="checkbox"
+              checked={includeFixed}
+              onChange={(e) => {
+                setFixed(e.target.checked)
+                reset()
+              }}
+            />
+            {t('Include the Qwen baselines', 'Inclure les références Qwen')}
+          </label>
+        )}
         {pair.length === 2 && (
           <a
             className="link8"

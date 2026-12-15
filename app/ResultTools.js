@@ -1,3 +1,4 @@
+import { scenarios } from '../lib/caseNames.mjs'
 import { duration } from '../lib/duration.mjs'
 import Chooser from './Chooser'
 import { columns, value } from '../lib/insights.mjs'
@@ -20,11 +21,6 @@ const names = [
   ['Passenger wait hours / day', 'Heures d’attente / jour'],
   ['Abandoned trips / day', 'Trajets abandonnés / jour'],
 ]
-const scenarios = {
-  11: ['Base case', 'Référence'],
-  29: ['Funding squeeze', 'Baisse des financements'],
-  47: ['Construction shock', 'Hausse des coûts'],
-}
 function format(v, k, fr, short = false) {
   const decimal = (x, d) =>
     x.toLocaleString(fr ? 'fr-FR' : 'en-US', { maximumFractionDigits: d })

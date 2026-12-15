@@ -12,6 +12,8 @@
 2. Watch the map as your agent sets fares, orders trains and builds lines. Pause to change the strategy.
 3. Publish your score if you want to compare runs. Keep the pairing code and private links out of screenshots and issues.
 
+[Play with Grand Paris Express](https://metro.dtsbourg.me/play?case=111) for phased openings and a separate leaderboard. [Preview the network](https://metro.dtsbourg.me/map?gpe=1) or read the [simulation assumptions](PLAY.md#grand-paris-express).
+
 ## Run locally
 
 Use **Node.js 24**. The repository includes the prepared network, demand scenarios and reference runs. Local play uses SQLite by default. You can run the tests and replay the benchmarks without a model API key or hosted database.

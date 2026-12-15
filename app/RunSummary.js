@@ -1,3 +1,5 @@
+import { Calendar } from './Express'
+import { expressLines } from '../sim/gpe.mjs'
 import { useMemo, useState } from 'react'
 import {
   CalendarDays,
@@ -140,6 +142,25 @@ export default function RunSummary({ history, i, jump, euro, spot }) {
                   : 'Frequencies relative to the 2026 timetable'}
               </small>
             </>
+          )}
+          {network?.gpe && (
+            <section>
+              <h3>
+                <TrainFront size={17} /> Grand Paris Express · {year}
+              </h3>
+              {expressLines(year).map((line) => (
+                <div className="asset12" key={line}>
+                  <button {...spot('l:' + line)}>
+                    {line}
+                    <ArrowUpRight size={15} />
+                  </button>
+                  <small>
+                    {number(day.lineTrips[line.slice(1)])} {tr('boardings')}
+                  </small>
+                </div>
+              ))}
+              <Calendar year={year} />
+            </section>
           )}
           <button className="projects12" onClick={() => choose('build')}>
             <HardHat size={16} />

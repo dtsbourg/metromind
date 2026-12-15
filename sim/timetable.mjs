@@ -1,9 +1,13 @@
+import { expressServices } from './gpe.mjs'
 import { works } from './network.mjs'
 // Runs carry their source index until the final sort so no-drop rules follow the train.
 // Both the browser and the dispatch engine build the identical ordered timetable.
 export function timetable(base, network) {
   const { frequency, open, building } = network
-  const catalog = { ...works, ...network.designs }
+  const express = network.gpe ? expressServices(network.gpe) : {}
+  const catalog = { ...works, ...network.designs, ...express }
+  const platforms = new Map()
+  const routesByPath = {}
   const paths = base.paths.slice(),
     patterns = base.patterns.slice()
   const stations = base.stations.map(([name, x, y, lines]) => [
@@ -67,15 +71,22 @@ export function timetable(base, network) {
       }
     }
   }
-  for (const key of open) {
+  for (const key of [...Object.keys(express), ...open]) {
     const route = catalog[key]
     if (!route.stock) continue
-    const line = 'M' + key
-    changes[line] = 0
+    const line = route.line || 'M' + key
+    changes[line] ??= 0
     const stops =
       route.stops ||
-      route.points.map((p) => p.id ?? stations.push([p.name, p.x, p.y, []]) - 1)
-    for (const id of stops) stations[id][3].unshift(line)
+      route.points.map((p) => {
+        if (p.id != null) return p.id
+        if (route.line && platforms.has(p.name)) return platforms.get(p.name)
+        const id = stations.push([p.name, p.x, p.y, []]) - 1
+        if (route.line) platforms.set(p.name, id)
+        return id
+      })
+    for (const id of stops)
+      if (!stations[id][3].includes(line)) stations[id][3].unshift(line)
     for (const st of [stops, [...stops].reverse()]) {
       const points = [],
         distance = [],
@@ -94,6 +105,7 @@ export function timetable(base, network) {
         times.push(t, t + (i && i < st.length - 1 ? 25 : 0), 0, 0)
         t = times.at(-3)
       }
+      routesByPath[paths.length] = key
       const pattern =
         patterns.push([paths.push([line, points]) - 1, st, distance]) - 1
       for (
@@ -119,6 +131,8 @@ export function timetable(base, network) {
       patterns,
       runs: ordered.map((r) => r.run),
     },
+    routesByPath,
+    catalog,
     sources: ordered.map((r) => r.source),
     changes,
   }
