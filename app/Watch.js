@@ -146,6 +146,7 @@ export default function Watch({ target, apply, visible, exit, spot }) {
             seed: run.scenario,
             horizon: 'annual',
             replay: true,
+            legacyExpress: !run.history[0].ledger.network?.gpeDemand,
             plans: run.history.slice(0, i + 1).map((h) => h.plan),
           },
           c.signal,

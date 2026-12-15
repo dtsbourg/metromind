@@ -159,7 +159,15 @@ export default function RunSummary({ history, i, jump, euro, spot }) {
                   </small>
                 </div>
               ))}
-              <Calendar year={year} />
+              {day.gpeEntries != null && (
+                <small>
+                  {number(day.gpeEntries)}{' '}
+                  {fr
+                    ? 'nouvelles entrées simulées par jour, hors correspondances'
+                    : 'simulated new entries per day, excluding transfers'}
+                </small>
+              )}
+              <Calendar year={year} legacy={!network.gpeDemand} />
             </section>
           )}
           <button className="projects12" onClick={() => choose('build')}>

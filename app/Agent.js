@@ -1,14 +1,7 @@
 import { Bot } from 'lucide-react'
 import { useLocale } from './locale'
 
-// Only local artwork. A self-reported label is never an image URL.
-function mark(label) {
-  if (/^(codex|openai|chatgpt|gpt)\b/i.test(label)) return 'openai'
-  if (/^(claude|anthropic)\b/i.test(label)) return 'claude'
-  if (/^(gemini|google gemini)\b/i.test(label)) return 'gemini'
-  if (/^cursor\b/i.test(label)) return 'cursor'
-  if (/^pi\b/i.test(label)) return 'pi'
-}
+import { mark } from '../lib/agentMarks.mjs'
 export function AgentLogo({ name, model }) {
   const icon = mark(name) || mark(model)
   return icon ? (
@@ -26,7 +19,7 @@ export function AgentLogo({ name, model }) {
 export function AgentMarks() {
   return (
     <span className="marks9" aria-hidden="true">
-      {['Codex', 'Claude', 'Gemini', 'Cursor'].map((name) => (
+      {['Codex', 'Claude', 'Gemini', 'Cursor', 'Mistral'].map((name) => (
         <AgentLogo key={name} name={name} />
       ))}
     </span>
@@ -71,8 +64,12 @@ export default function Agent({ profile, example = false }) {
   return (
     <span className="agent9">
       <AgentLogo name={agent} model={model} />
-      <span>
-        {parts.join(' · ') || (fr ? 'Agent non précisé' : 'Agent unreported')}
+      <span className="agentParts">
+        {parts.length
+          ? parts.map((part, i) => <span key={i}>{part}</span>)
+          : fr
+            ? 'Agent non précisé'
+            : 'Agent unreported'}
       </span>
     </span>
   )

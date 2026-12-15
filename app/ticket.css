@@ -218,9 +218,14 @@ a.playTicket:active {
   outline: 3px solid #1d54bb;
   outline-offset: 3px;
 }
-.validation15 {
-  max-width: 390px;
-  margin: 16px 0;
+.book15 > p {
+  grid-column: 1/-1;
+  font-size: 15px;
+  margin: 0;
+}
+.band15 {
+  flex-wrap: wrap;
+  padding-block: 4px;
 }
 .slip15 {
   display: block;

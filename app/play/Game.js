@@ -6,7 +6,7 @@ import { numberBadge } from '../../lib/metro.mjs'
 import { suggestName } from '../../lib/nicknames.mjs'
 import { Journal, OptIn } from '../Journal'
 import { Coach, DataControls } from './Coach'
-import { Carnet, Souvenir, Validation } from '../Tickets'
+import { Carnet, Souvenir } from '../Tickets'
 import AgentActivity from '../Activity'
 import Agent, { AgentLogo, AgentMarks } from '../Agent'
 import Footer from '../Footer'
@@ -26,7 +26,8 @@ import {
   Trophy,
   RefreshCw,
 } from 'lucide-react'
-import { projects } from '../../sim/network.mjs'
+import DecisionLog from './DecisionLog'
+import './outcome.css'
 import Players from '../Players'
 import { useLocale } from '../locale'
 import SiteNav from '../SiteNav'
@@ -271,6 +272,8 @@ export default function PlayPage() {
     : ''
   const latest = g?.last?.ledger
   const done = g?.status === 'complete'
+  const archivedGpe =
+    done && hasExpress(g.scenario) && !g.last?.ledger.network?.gpeDemand
   const waiting = g && !g.paired && !done
   const step = !g || newRun ? 1 : waiting ? 2 : done ? 4 : 3
   const scenarioHint = {
@@ -495,6 +498,7 @@ export default function PlayPage() {
             <Carnet
               send={send}
               count={data.runs.length}
+              revision={g?.completedYears + ':' + g?.validatedAt}
               selected={newRun ? null : id}
               busy={busy}
               choose={(target) => {
@@ -661,7 +665,7 @@ export default function PlayPage() {
           ) : (
             g && (
               <>
-                <div className="game4">
+                <div key={g.run} className="game4">
                   <div className="liveHead">
                     <strong>
                       {caseName(g.scenario, fr)} ·{' '}
@@ -703,9 +707,8 @@ export default function PlayPage() {
                       <Agent profile={g} />
                     </div>
                   )}
-                  {!done && <Validation key={g.run} game={g} />}
                   {!done && !waiting && publicationOption}
-                  {!done && <AgentActivity key={g.run} run={g} compact />}
+                  {!done && <AgentActivity run={g} compact />}
                   {waiting &&
                     (prompt ? (
                       <div className="invitation">
@@ -831,38 +834,62 @@ export default function PlayPage() {
                   )}
                   {done && (
                     <div className="publish4">
+                      {archivedGpe && (
+                        <p>
+                          {t(
+                            'This run predates the new demand model. You can share its replay, but it is excluded from current rankings.',
+                            'Cette partie précède le nouveau modèle de fréquentation. Vous pouvez partager sa rediffusion. Elle reste hors classement.',
+                          )}
+                        </p>
+                      )}
                       {g.published ? (
                         <>
-                          <p role="status">
-                            {tr('Published as')} {g.published} #
-                            {id.slice(0, 6).toUpperCase()}
-                          </p>
-                          <a
-                            className="ticket"
-                            href={href('/gallery?entry=' + id)}
-                          >
-                            {t('Share highlights', 'Partager les temps forts')}{' '}
-                            <ArrowUpRight size={18} />
-                          </a>
-                          <a className="replayLink" href={href(g.result_path)}>
-                            <Trophy /> {t('See my rank', 'Voir mon classement')}
-                          </a>
-                          <a
-                            className="replayLink"
-                            href={href('/map?entry=' + id)}
-                          >
-                            {t(
-                              'View public replay',
-                              'Revoir la partie publiée',
+                          <div className="publicationOwner">
+                            <p role="status">
+                              <Check size={17} />
+                              <span>
+                                {tr('Published as')}{' '}
+                                <strong>{g.published}</strong>{' '}
+                                <span className="runId9">
+                                  #{id.slice(0, 6).toUpperCase()}
+                                </span>
+                              </span>
+                            </p>
+                            <button
+                              disabled={busy}
+                              onClick={() => action('unpublish')}
+                            >
+                              {archivedGpe
+                                ? t('Make private', 'Rendre privée')
+                                : tr('Remove from leaderboard')}
+                            </button>
+                          </div>
+                          <div className="publicationActions">
+                            <a
+                              className="ticket"
+                              href={href('/gallery?entry=' + id)}
+                            >
+                              {t(
+                                'Share highlights',
+                                'Partager les temps forts',
+                              )}{' '}
+                              <ArrowUpRight size={18} />
+                            </a>
+                            {g.result_path?.startsWith('/leaderboard') && (
+                              <a
+                                className="replayLink"
+                                href={href(g.result_path)}
+                              >
+                                <Trophy /> {t('See my rank', 'Mon classement')}
+                              </a>
                             )}
-                            <ArrowUpRight />
-                          </a>
-                          <button
-                            disabled={busy}
-                            onClick={() => action('unpublish')}
-                          >
-                            {tr('Remove from leaderboard')}
-                          </button>
+                            <a
+                              className="replayLink"
+                              href={href('/map?entry=' + id)}
+                            >
+                              <Play /> {t('Public replay', 'Revoir la partie')}
+                            </a>
+                          </div>
                         </>
                       ) : (
                         <>
@@ -878,17 +905,19 @@ export default function PlayPage() {
                             onClick={() => action('publish')}
                           >
                             <Trophy />{' '}
-                            {t(
-                              'Publish to leaderboard',
-                              'Publier au classement',
-                            )}
+                            {archivedGpe
+                              ? t('Publish replay', 'Publier la rediffusion')
+                              : t(
+                                  'Publish to leaderboard',
+                                  'Publier au classement',
+                                )}
                           </button>
                         </>
                       )}
                     </div>
                   )}
                   {done && <Souvenir run={g} />}
-                  {done && <AgentActivity key={g.run} run={g} compact />}
+                  {done && <AgentActivity run={g} compact />}
                   {!waiting && !done && !g.summary && (
                     <p>
                       {t(
@@ -1066,41 +1095,7 @@ export default function PlayPage() {
                       busy={busy}
                     />
                   </details>
-                  {g.summary && (
-                    <>
-                      {' '}
-                      <h2>{tr('Decision log')}</h2>
-                      {g.history
-                        .slice()
-                        .reverse()
-                        .map((h) => (
-                          <details key={h.year}>
-                            <summary>
-                              {tr(h.year)} · {tr(n(h.day.completed))}{' '}
-                              {tr('trips ·')} {tr(eur(h.ledger.cash))}{' '}
-                              {tr('cash')}
-                            </summary>
-                            <p>{h.plan.memo}</p>
-                            <p>
-                              {h.plan.line?.name}{' '}
-                              {Object.entries(h.plan.frequency || {})
-                                .map(([k, v]) => k + ' ' + v + '%')
-                                .join(' · ')}
-                            </p>
-                            <p>
-                              {tr('Fares')} {tr(h.plan.price)}
-                              {tr('% · Upkeep')} {tr(h.plan.upkeep)}
-                              {tr('% · Fleet')} {tr(h.plan.fleet)}
-                              {tr('% · Loan limit')} {tr(eur(h.plan.bonds))}{' '}
-                              {tr('· Projects')}{' '}
-                              {h.plan.start
-                                .map((k) => tr(projects[k].name))
-                                .join(', ') || tr('none')}
-                            </p>
-                          </details>
-                        ))}
-                    </>
-                  )}
+                  {g.summary && <DecisionLog history={g.history} />}
                 </div>
               </>
             )

@@ -9,7 +9,7 @@ import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { initial, outlook, advance, scorecard } from '../sim/network.mjs'
-import { playerCases as seeds, baseCase } from '../sim/cases.mjs'
+import { playerCases as seeds, baseCase, hasExpress } from '../sim/cases.mjs'
 import { years } from '../sim/finance.mjs'
 import { compile, inputs, hash, scenario } from '../sim/world.mjs'
 import { incidentYear } from '../sim/annual.mjs'
@@ -84,6 +84,13 @@ export function railEngine(id) {
 }
 export function makeLeague(dir, databaseUrl) {
   const db = databaseUrl ? postgres(databaseUrl) : sqlite(dir)
+  // Transfer-only GPE games remain replayable, outside the new demand rankings.
+  function rankedCase(seed) {
+    if (!hasExpress(seed)) return ''
+    return databaseUrl
+      ? " AND result::json->'state'->>'gpeDemand'='1'"
+      : " AND json_extract(result,'$.state.gpeDemand')=1"
+  }
   function scope({ query, write, list, lock, ownerLock }) {
     async function create(owner, seed, record = false, pendingAlias = null) {
       check(seeds.includes(seed), 'Unknown scenario.')
@@ -180,7 +187,9 @@ export function makeLeague(dir, databaseUrl) {
         ...(done && g.id
           ? {
               result_path: g.alias
-                ? '/leaderboard?case=' + g.seed + '#run-' + g.id
+                ? s.gpe && !s.gpeDemand
+                  ? '/map?entry=' + g.id
+                  : '/leaderboard?case=' + g.seed + '#run-' + g.id
                 : '/play?run=' + g.id,
             }
           : {}),
@@ -233,7 +242,9 @@ export function makeLeague(dir, databaseUrl) {
       const ranked =
         'WITH ranked AS (SELECT id,' +
         publicAlias +
-        ',score,rank() OVER (ORDER BY score DESC) AS position FROM games WHERE version=? AND seed=? AND alias IS NOT NULL) '
+        ',score,rank() OVER (ORDER BY score DESC) AS position FROM games WHERE version=? AND seed=?' +
+        rankedCase(seed) +
+        ' AND alias IS NOT NULL) '
       const where =
         ' FROM ranked WHERE (lower(alias) LIKE lower(?) OR lower(id) LIKE lower(?))'
       const params = [build, seed, '%' + filter + '%', '%' + filter + '%']
@@ -879,7 +890,9 @@ export function makeLeague(dir, databaseUrl) {
       const rows = await db.read(
         'SELECT id,' +
           publicAlias +
-          ' FROM games WHERE version=? AND seed=? AND alias IS NOT NULL AND score IS NOT NULL ORDER BY score DESC,id',
+          ' FROM games WHERE version=? AND seed=?' +
+          rankedCase(seed) +
+          ' AND alias IS NOT NULL AND score IS NOT NULL ORDER BY score DESC,id',
         build,
         seed,
       )
@@ -901,7 +914,9 @@ export function makeLeague(dir, databaseUrl) {
           publicAlias +
           ',score,rank() OVER (ORDER BY score DESC) AS position,' +
           field +
-          ' AS payload FROM games WHERE version=? AND seed=? AND alias IS NOT NULL ORDER BY score DESC,id LIMIT ? OFFSET ?',
+          ' AS payload FROM games WHERE version=? AND seed=?' +
+          rankedCase(seed) +
+          ' AND alias IS NOT NULL ORDER BY score DESC,id LIMIT ? OFFSET ?',
         build,
         seed,
         size + 1,

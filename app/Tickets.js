@@ -25,11 +25,22 @@ function Stamp({ at, fr, issued }) {
     </time>
   )
 }
-function Slip({ ticket, fr, tr }) {
+function Slip({ ticket, fr }) {
   const { id, agent, seed, year, fare, validatedAt, score } = ticket
   const status =
-    year ||
-    (validatedAt ? (fr ? 'Validé' : 'Validated') : fr ? 'À valider' : 'Unused')
+    score != null
+      ? fr
+        ? 'Terminée'
+        : 'Completed'
+      : year
+        ? (fr ? 'En cours · ' : 'In progress · ') + year
+        : validatedAt
+          ? fr
+            ? 'Premier budget en attente'
+            : 'Awaiting first budget'
+          : fr
+            ? 'En attente de l’agent'
+            : 'Awaiting agent'
   return (
     <span className="slip15">
       <span className="stock15">
@@ -41,7 +52,7 @@ function Slip({ ticket, fr, tr }) {
           <small>{caseName(seed, fr)}</small>
         </span>
         <Stamp
-          at={validatedAt || (year && ticket.issuedAt)}
+          at={validatedAt || ticket.issuedAt}
           issued={!validatedAt}
           fr={fr}
         />
@@ -59,7 +70,7 @@ function Slip({ ticket, fr, tr }) {
                 style: 'currency',
                 currency: 'EUR',
               })
-            : '#' + id.slice(0, 6).toUpperCase()}
+            : null}
         </span>
       </span>
       <span className="serial15">
@@ -70,28 +81,8 @@ function Slip({ ticket, fr, tr }) {
   )
 }
 
-export function Validation({ game }) {
-  const { fr, tr } = useLocale()
-  return (
-    <div className="validation15">
-      <Slip
-        fr={fr}
-        tr={tr}
-        ticket={{
-          id: game.run,
-          agent: game.agent,
-          seed: game.scenario,
-          year: game.last?.year,
-          fare: game.last?.ledger.ticket,
-          validatedAt: game.validatedAt,
-        }}
-      />
-    </div>
-  )
-}
-
-export function Carnet({ send, selected, choose, busy, count }) {
-  const { fr, tr } = useLocale()
+export function Carnet({ send, selected, choose, busy, count, revision }) {
+  const { fr } = useLocale()
   const [open, toggle] = useState(false)
   const [list, set] = useState(null)
   const [error, fail] = useState(false)
@@ -110,7 +101,7 @@ export function Carnet({ send, selected, choose, busy, count }) {
     return () => {
       active = false
     }
-  }, [open, send, count])
+  }, [open, send, count, revision])
   return (
     <div className="carnet15">
       <button
@@ -120,11 +111,16 @@ export function Carnet({ send, selected, choose, busy, count }) {
         onClick={() => toggle(!open)}
       >
         <Tickets size={20} />
-        {fr ? 'Mon carnet de tickets' : 'My ticket book'} ({count})
+        {fr ? 'Mes parties' : 'My runs'} ({count})
         <ChevronDown size={17} />
       </button>
       {open && (
         <div className="book15">
+          <p>
+            {fr
+              ? 'Chaque ticket correspond à une partie liée à ce navigateur. Sélectionnez un ticket pour rouvrir la partie.'
+              : 'Each ticket represents a run linked to this browser. Select one to reopen it.'}
+          </p>
           {error ? (
             <p role="alert">
               {fr
@@ -145,7 +141,7 @@ export function Carnet({ send, selected, choose, busy, count }) {
                   choose(t.id)
                 }}
               >
-                <Slip ticket={t} fr={fr} tr={tr} />
+                <Slip ticket={t} fr={fr} />
               </button>
             ))
           )}

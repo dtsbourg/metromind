@@ -25,7 +25,7 @@ test('GPE case identity survives all 30 turns without changing the three financi
         b = advance(original, basePlan)
       const { network, ...ledger } = a.ledger
       assert.deepEqual(ledger, b.ledger)
-      assert.deepEqual(a.next, { ...b.next, gpe: true })
+      assert.deepEqual(a.next, { ...b.next, gpe: true, gpeDemand: 1 })
       assert.equal(network.gpe, year)
       assert.deepEqual(network.open, [])
       assert.deepEqual(
@@ -122,4 +122,53 @@ test('express dispatch diverts real transfer journeys and matches replay alongsi
     assert.ok(boards > 0, k)
     assert.equal(boards, metrics.lineTrips[k])
   }
+})
+
+test('demand phases mature independently, with no double counting of the southern arc', () => {
+  const reference = (year) =>
+    outlook({ ...initial(111), index: year - 2026 }).grandParisExpress
+      .referenceEntries
+  assert.deepEqual(reference(2026), { 18: 4400 })
+  assert.equal(reference(2027)[15], 36000)
+  assert.equal(reference(2028)[15], 48000)
+  assert.equal(reference(2029)[15], 60000)
+  assert.deepEqual(reference(2033), {
+    15: 60000,
+    '15N': 240000,
+    16: 40000,
+    17: 12000,
+    18: 22000,
+  })
+})
+test('new GPE riders use real trains and transfers and archived games retain their simulation', () => {
+  const { world, day } = railEngine(111)
+  const previous = initial(111)
+  delete previous.gpeDemand
+  const old = advance(previous, basePlan)
+  assert.equal(old.next.gpeDemand, undefined)
+  const legacy = simulate(world, day, old.ledger, 0).metrics
+  assert.equal(legacy.lineTrips['18'], 0)
+  assert.equal(legacy.gpeEntries, undefined)
+  const { ledger } = advance(initial(111), basePlan)
+  const { metrics, snapshot } = simulate(world, day, ledger, 0, true)
+  assert.equal(metrics.gpeEntries, 4400)
+  assert.equal(metrics.entered - legacy.entered, 4400)
+  assert.equal(metrics.completed + metrics.abandoned, metrics.entered)
+  assert.ok(metrics.transfers > legacy.transfers)
+  assert.deepEqual(simulate(world, day, ledger, 0).metrics, metrics)
+  const net = prepare(timetable(world.data, ledger.network).data)
+  applyReplay(net, snapshot)
+  const trains = net.trains.filter((t) => t.line === 'M18')
+  const boards = (t) => t.t.reduce((n, x, i) => (i % 4 === 2 ? n + x : n), 0)
+  assert.equal(
+    trains.reduce((n, t) => n + boards(t), 0),
+    metrics.lineTrips['18'],
+  )
+  const during = (h) =>
+    trains
+      .filter((t) => Math.floor(t.t[1] / 3600) === h)
+      .reduce((n, t) => n + boards(t), 0)
+  assert.ok(during(12) > 0)
+  assert.ok(during(8) > during(12))
+  assert.ok(during(18) > during(12))
 })

@@ -1097,7 +1097,10 @@ export default function Page() {
                               ? 'Tracé indicatif en pointillés. Le trafic reste inchangé.'
                               : 'Dashed lines preview the network. Traffic stays unchanged.'}
                         </p>
-                        <Calendar year={expressYear} />
+                        <Calendar
+                          year={expressYear}
+                          legacy={!!expressYear && !net.network.gpeDemand}
+                        />
                         {!expressYear && (
                           <a
                             className="demoLink7"

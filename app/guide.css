@@ -811,6 +811,8 @@
   overflow-wrap: anywhere;
 }
 .agent9 .mark9 {
+  align-self: flex-start;
+  margin-top: max(0px, calc(0.625em - 8.5px));
   flex: none;
 }
 .by7 {
@@ -1038,4 +1040,26 @@ main footer.paper.pending9 {
   text-decoration: none;
   border-radius: 5px;
   padding: 10px 13px;
+}
+
+/* Clip the leading separator on every new line, keeping labels whole. */
+.agent9 .agentParts {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow: hidden;
+  column-gap: 0.85em;
+  row-gap: 2px;
+}
+.agentParts > span {
+  max-width: 100%;
+  width: max-content;
+  position: relative;
+}
+.agentParts > span::before {
+  content: '·';
+  position: absolute;
+  right: 100%;
+  width: 0.85em;
+  text-align: center;
 }

@@ -13,10 +13,14 @@ import {
 } from './finance.mjs'
 import { colors, mode } from '../lib/engine.mjs'
 import { hasExpress, baseCase } from './cases.mjs'
+import { expressEntries } from './expressDemand.mjs'
 import { expressLines, schedule } from './gpe.mjs'
 export function initial(id) {
   const s = baseInitial(baseCase(id))
-  if (hasExpress(id)) s.gpe = true
+  if (hasExpress(id)) {
+    s.gpe = true
+    s.gpeDemand = 1
+  }
   return s
 }
 export const works = {
@@ -89,6 +93,7 @@ export function outlook(state) {
   if (state.gpe)
     o.grandParisExpress = {
       inService: expressLines(o.year),
+      ...(state.gpeDemand ? { referenceEntries: expressEntries(o.year) } : {}),
       openings: schedule.filter((p) => p.year >= o.year),
     }
   return o
@@ -107,6 +112,10 @@ export function advance(s, plan, options) {
       building: [],
     }
     l.network.gpe = l.year
+    if (s.gpeDemand) {
+      step.next.gpeDemand = s.gpeDemand
+      l.network.gpeDemand = s.gpeDemand
+    }
   }
   return step
 }

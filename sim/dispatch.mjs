@@ -1,3 +1,4 @@
+import { addExpressTrips } from './expressDemand.mjs'
 import { sampleLine } from './lines.mjs'
 import { compile } from './world.mjs'
 import {
@@ -10,7 +11,7 @@ import { projects, frequencyCosts, networkRules } from './network.mjs'
 export const contract = {
   ...baseContract,
   grandParisExpress:
-    'Cases 111, 129, 147 mirror 11, 29, 47 with separate rankings. Only when current.grandParisExpress is present, M15–18 open automatically by year with outside funding. No project slot or frequency control. See inService, openings and day.lineTrips keyed by number. Modelled service every 6 min per direction on each arc, M14 capacity, existing transfer demand only.',
+    'Cases 111, 129, 147 mirror 11, 29, 47 with separate rankings. Only when current.grandParisExpress is present, M15–18 open automatically by year with outside funding. No project slot or frequency control. See inService, openings and day.lineTrips keyed by number. Modelled service every 6 min per direction on each arc, M14 capacity, existing transfers plus simulated new trips when referenceEntries is present. These daily counts by arc precede the usual demand multiplier. day.gpeEntries counts extra journeys entering, day.lineTrips includes all boardings. Additional fares stay outside the budget.',
   projects,
   frequencyCosts,
   customLines: {
@@ -36,7 +37,8 @@ export const contract = {
   ],
 }
 
-function reindex(world, network) {
+function reindex(world, network, requests) {
+  const pairs = {}
   const { data, sources, changes, routesByPath, catalog } = timetable(
     world.data,
     network,
@@ -73,6 +75,15 @@ function reindex(world, network) {
       for (const [b, ends] of access.entries()) {
         if (a === b) continue
         const leg = legs.push([stock, virtual[a], virtual[b]]) - 1
+        if (network.gpeDemand && catalog[key].line) {
+          const list = (pairs[key] ??= [])
+          list.push({
+            from: points[a],
+            to: points[b],
+            leg,
+            span: Math.abs(a - b),
+          })
+        }
         for (const from of origins)
           for (const to of ends)
             if (from !== to) {
@@ -115,13 +126,17 @@ function reindex(world, network) {
   const paths = data.paths.map((path, i) =>
     routesByPath[i] ? [catalog[routesByPath[i]].stock, path[1]] : path,
   )
+  const extra = network.gpeDemand
+    ? addExpressTrips(world, requests, routes, pairs, network.gpe)
+    : null
   return {
+    requests: extra?.requests ?? requests,
     world: compile({
       data: { ...data, paths, patterns, stations },
       noDrop,
       legs,
       routes,
-      expected: world.expected,
+      expected: world.expected + (extra?.count ?? 0),
     }),
     changes,
     lineKeys: Object.fromEntries(
@@ -132,9 +147,18 @@ function reindex(world, network) {
 export function simulate(world, day, ledger, index, snapshot = false) {
   const network = ledger.network
   if (!network) return baseSimulate(world, day, ledger, index, snapshot)
-  const rebuilt = reindex(world, network)
+  const rebuilt = reindex(world, network, day.requests)
   const withLoads = snapshot || Object.keys(rebuilt.lineKeys).length > 0
-  const result = baseSimulate(rebuilt.world, day, ledger, index, withLoads)
+  const result = baseSimulate(
+    rebuilt.world,
+    { ...day, requests: rebuilt.requests },
+    ledger,
+    index,
+    withLoads,
+  )
+  if (network.gpeDemand)
+    result.metrics.gpeEntries =
+      result.metrics.entered - Math.round(world.expected * ledger.demand)
   const changes = rebuilt.changes
   const lineTrips = {}
   for (const [j, source] of rebuilt.world.data.runs.entries()) {

@@ -374,6 +374,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
           seed,
           horizon: 'annual',
           replay: true,
+          legacyExpress: !run.history[0].ledger.network?.gpeDemand,
           plans: run.history.slice(0, year + 1).map((h) => h.plan),
         })
         if (result.metrics.completed !== run.history[year].day.completed)

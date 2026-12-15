@@ -23,6 +23,8 @@ export async function POST(request) {
     if (annual) {
       if (!plans.length) throw Error()
       let state = initial(seed)
+      if (body.replay === true && body.legacyExpress === true)
+        delete state.gpeDemand
       for (const p of plans) {
         // Read-only visual replays can include names accepted before V0.10.
         const r = advance(state, p, { historical: body.replay === true })

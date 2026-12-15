@@ -33,7 +33,7 @@ export function ExpressSwitch({ checked, change }) {
   )
 }
 
-export function Calendar({ year }) {
+export function Calendar({ year, legacy = false }) {
   const { fr } = useLocale()
   return (
     <details className="calendar16">
@@ -56,8 +56,15 @@ export function Calendar({ year }) {
       </ol>
       <small>
         {fr
-          ? 'Tracé et service simulés. Les ouvertures sont financées hors budget. La ligne 14 circule déjà dans les deux modes. Seuls les trajets avec correspondance peuvent être réaffectés. Certaines rames peuvent donc circuler à vide.'
-          : 'Routes and service are simulated. Openings are funded separately. Line 14 already runs in both modes. Only existing transfer trips can switch to these lines, so some trains may run empty.'}{' '}
+          ? 'Tracé et service simulés. Les ouvertures sont financées hors budget. La ligne 14 circule déjà dans les deux modes. Les trajets existants peuvent changer d’itinéraire.'
+          : 'Routes and service are simulated. Openings are funded separately. Line 14 already runs in both modes. Existing transfer trips can change routes.'}{' '}
+        {legacy
+          ? fr
+            ? 'Cette ancienne partie ne tient compte que des correspondances existantes.'
+            : 'This older run uses existing transfer demand only.'
+          : fr
+            ? 'Le jeu ajoute des trajets à chaque ouverture. Il suppose que 20 % de la fréquentation prévue correspond à de nouvelles entrées, avec une montée en charge sur trois ans.'
+            : 'Each opening adds trips. The game assumes 20% of projected ridership is new demand, ramping up over three years.'}{' '}
         <a
           href={
             'https://www.grandparisexpress.fr/' +
