@@ -1,4 +1,5 @@
 'use client'
+import { Souvenir } from './Tickets'
 import { Note } from './Journal'
 import AgentActivity from './Activity'
 import Agent from './Agent'
@@ -319,6 +320,7 @@ export default function Watch({ target, apply, visible, exit, spot }) {
                   <ArrowUpRight size={17} />
                 </a>
               )}
+              {final && target.entry && <Souvenir compact run={run} />}
               {final && run.ownerRun && (
                 <a
                   className="ownerResult"

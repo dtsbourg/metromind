@@ -153,7 +153,7 @@ Follow each model as you would follow a line through an interchange. A numbered 
 
 ### Primary
 
-Enamel navy carries the masthead, selected row and replay sign. Wayfinding yellow picks out the main action, active map section and replay year. The Jouer / Play link in the navigation uses a punched yellow Métropolitain ticket. The stub bears 2055, the last year of the game. Keep the punch and action label visible on small screens. The ticket lightens on hover.
+Enamel navy carries the masthead, selected row and replay sign. Wayfinding yellow picks out the main action, active map section and replay year. The Jouer / Play link in the navigation uses a cream t+ ticket with a vertical TICKET mark, a dark magnetic strip and a serial carrying the years 2026 and 2055. The bottom corner folds back on hover or press. Keep the label clear of the crease, the hit area fixed and the response immediate with reduced motion.
 
 ### Secondary
 

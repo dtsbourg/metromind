@@ -502,6 +502,7 @@ export default function Page() {
           !waiting && !matchMedia('(prefers-reduced-motion: reduce)').matches,
       })
       const map = (world.current = atlas(viewport.current, n, {
+        fr,
         tooltip: setTip,
         select: (v) =>
           v?.type === 'route' ? actions.current(v.id) : select(v),

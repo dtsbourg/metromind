@@ -33,6 +33,11 @@ function reported({ agent, model, reasoning }) {
     reasoning: reasoning || null,
   }
 }
+function ticketStory(history) {
+  // Prefer a decision over a crowding outcome when the agent made a change.
+  const stories = highlights(history)
+  return stories.find((s) => s.kind !== 'crowding') || stories[0] || null
+}
 function newJournal() {
   return { version: 1, enabledAt: Date.now(), entries: [], shared: [] }
 }
@@ -130,8 +135,11 @@ export function makeLeague(dir, databaseUrl) {
       // Keep attribution stable once the first budget has been accepted.
       if (!data.history.length) data.profile = reported(args)
       const access = random(),
-        until = Date.now() + 1440 * minute
-      record(data, { ...g, until }, 'claim')
+        now = Date.now(),
+        until = now + 1440 * minute
+      // First validation belongs only to the owner's ticket, never a replay.
+      data.validatedAt ??= now
+      record(data, { ...g, until }, 'claim', now)
       const result = JSON.stringify(data)
       await write(
         'UPDATE games SET code=NULL,expiry=NULL,credential=?,until=?,result=?,revision=revision+1 WHERE id=?',
@@ -569,7 +577,10 @@ export function makeLeague(dir, databaseUrl) {
             : {}),
           ...identity(g.alias),
           ...(published
-            ? { traces: sharedNotes(JSON.parse(g.result).journal) }
+            ? {
+                traces: sharedNotes(JSON.parse(g.result).journal),
+                ticketStory: ticketStory(history),
+              }
             : {}),
           summary,
           history: history.map(({ year, plan, day, ledger }) => ({
@@ -581,6 +592,39 @@ export function makeLeague(dir, databaseUrl) {
         }
       }
       const owner = keyHash(secret)
+      // Load the booklet only on demand, outside the three-second polling path.
+      if (body.action === 'carnet') {
+        const projection = databaseUrl
+          ? `result::json->>'validatedAt' AS stamp,
+             result::json->'history'->(-1)->'ledger'->>'ticket' AS fare,
+             result::json->'history'->(-1)->>'year' AS season,
+             result::json->'profile'->>'agent' AS agent`
+          : `json_extract(result,'$.validatedAt') AS stamp,
+             json_extract(result,'$.history[#-1].ledger.ticket') AS fare,
+             json_extract(result,'$.history[#-1].year') AS season,
+             json_extract(result,'$.profile.agent') AS agent`
+        const tickets = await list(
+          'SELECT id,seed,score,created,' +
+            projection +
+            ' FROM games WHERE owner=? AND version=? ORDER BY created DESC,id LIMIT 100',
+          owner,
+          build,
+        )
+        return {
+          tickets: tickets.map(
+            ({ id, seed, score, created, stamp, fare, season, agent }) => ({
+              id,
+              seed,
+              score,
+              agent,
+              issuedAt: Number(created),
+              validatedAt: Number(stamp) || null,
+              fare: Number(fare) || null,
+              year: Number(season) || null,
+            }),
+          ),
+        }
+      }
       if (body.action === 'board')
         return await leaderboard(body.scenario ?? 11, body)
       {
@@ -747,15 +791,22 @@ export function makeLeague(dir, databaseUrl) {
         const row = g
           ? await query('SELECT * FROM games WHERE id=?', g.id)
           : null
-        const { research, journal, activity, pendingAlias } = row
-          ? JSON.parse(row.result)
-          : {}
+        const {
+          research,
+          journal,
+          activity,
+          pendingAlias,
+          validatedAt,
+          history,
+        } = row ? JSON.parse(row.result) : {}
         return {
           runs,
           game: row
             ? {
                 ...state(row, true),
                 pendingAlias: pendingAlias ?? null,
+                validatedAt: validatedAt ?? null,
+                ticketStory: ticketStory(history),
                 activity: activityView(activity),
               }
             : null,

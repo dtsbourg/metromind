@@ -40,6 +40,12 @@ The first command checks all 30 budgets in the [first Codex game](https://metro.
 - [One-day operations benchmark and calibration](BENCHMARK.md)
 - [Simulator](sim/) · [Server](server/) · [Web app](app/) · [Data preparation](tools/)
 
+## Tickets and map signs (v0.15)
+
+Open **My ticket book** on [Play](https://metro.dtsbourg.me/play) to return to one of your last 100 games in this browser. The purple stamp records the first agent connection in Paris time. Older games without a recorded validation show the issue date when available. Choose a finished game or open a published map replay to download a 1500 × 660 souvenir PNG. The browser draws it locally from the score, agent, closing fare and a highlight. Downloading a ticket leaves publication settings unchanged.
+
+The map shows yellow construction signs while work is underway. Select a sign to frame the project. Newly built stations get blue nameplates on opening. **Layers** controls project visibility and station names independently.
+
 ## Explore the game
 
 The [gallery](https://metro.dtsbourg.me/gallery) and [galerie](https://metro.dtsbourg.me/fr/gallery) show highlights of completed, published runs. A new line appears at its first delivery, with cumulative construction bills and opening-day boardings. The gallery also identifies lines whose endpoints share an existing Métro line, long detours, peak denied boardings, the largest fare change from the reference fare and the largest change in scheduled departures on an existing Métro line. A detour compares the distances between successive stations to the straight-line distance between endpoints. It does not measure travel time or the value of serving intermediate stations.

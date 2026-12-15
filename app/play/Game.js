@@ -3,6 +3,7 @@ import { numberBadge } from '../../lib/metro.mjs'
 import { suggestName } from '../../lib/nicknames.mjs'
 import { Journal, OptIn } from '../Journal'
 import { Coach, DataControls } from './Coach'
+import { Carnet, Souvenir, Validation } from '../Tickets'
 import AgentActivity from '../Activity'
 import Agent, { AgentLogo, AgentMarks } from '../Agent'
 import Footer from '../Footer'
@@ -487,6 +488,19 @@ export default function PlayPage() {
               </li>
             ))}
           </ol>
+          {data?.runs?.length > 0 && (
+            <Carnet
+              send={send}
+              count={data.runs.length}
+              selected={newRun ? null : id}
+              busy={busy}
+              choose={(target) => {
+                if (newRun) back()
+                if (target !== id) action('read', target)
+                else current.current?.focus()
+              }}
+            />
+          )}
           <h1 ref={current} tabIndex={-1} aria-live="polite">
             {!data && !error ? t('Loading runs…', 'Chargement…') : heading}
           </h1>
@@ -677,6 +691,7 @@ export default function PlayPage() {
                       <Agent profile={g} />
                     </div>
                   )}
+                  {!done && <Validation key={g.run} game={g} />}
                   {!done && !waiting && publicationOption}
                   {!done && <AgentActivity key={g.run} run={g} compact />}
                   {waiting &&
@@ -860,6 +875,7 @@ export default function PlayPage() {
                       )}
                     </div>
                   )}
+                  {done && <Souvenir run={g} />}
                   {done && <AgentActivity key={g.run} run={g} compact />}
                   {!waiting && !done && !g.summary && (
                     <p>
