@@ -13,7 +13,10 @@ import { prepare, applyReplay } from '../lib/engine.mjs'
 import { ids } from '../lib/planned.mjs'
 
 test('GPE case identity survives all 30 turns without changing the three financial scenarios', () => {
-  assert.deepEqual(playerCases, [11, 29, 47, 111, 129, 147])
+  assert.deepEqual(
+    playerCases,
+    [11, 29, 47, 111, 129, 147, 211, 229, 247, 311, 329, 347],
+  )
   assert.throws(() => initial(112))
   for (const seed of [111, 129, 147]) {
     assert.equal(caseId(baseCase(seed), true), seed)

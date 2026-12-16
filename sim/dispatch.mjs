@@ -11,7 +11,7 @@ import { projects, frequencyCosts, networkRules } from './network.mjs'
 export const contract = {
   ...baseContract,
   grandParisExpress:
-    'Cases 111, 129, 147 mirror 11, 29, 47 with separate rankings. Only when current.grandParisExpress is present, M15–18 open automatically by year with outside funding. No project slot or frequency control. See inService, openings and day.lineTrips keyed by number. Modelled service every 6 min per direction on each arc, M14 capacity, existing transfers plus simulated new trips when referenceEntries is present. These daily counts by arc precede the usual demand multiplier. day.gpeEntries counts extra journeys entering, day.lineTrips includes all boardings. Additional fares stay outside the budget.',
+    'GPE adds 100 to each Classic or Dynamic case ID and has separate rankings. Only when current.grandParisExpress is present, M15–18 open automatically by year with outside funding. No project slot or frequency control. See inService, openings and day.lineTrips keyed by number. Modelled service every 6 min per direction on each arc, M14 capacity, existing transfers plus simulated new trips when referenceEntries is present. These daily counts by arc precede the usual demand multiplier. day.gpeEntries counts extra journeys entering, day.lineTrips includes all boardings. Additional fares stay outside the budget.',
   projects,
   frequencyCosts,
   customLines: {
@@ -180,4 +180,25 @@ export function simulate(world, day, ledger, index, snapshot = false) {
   if (snapshot) result.snapshot.lineTrips = lineTrips
   else delete result.snapshot
   return result
+}
+
+const dynamicRules = [
+  'Dynamic cases 211, 229, 247 and their GPE variants 311, 329, 347 have separate leaderboards. In these cases the following demand and closing rules replace Classic rules.',
+  'Rail competes with bus, car and walking. Three aggregate groups respond to fares and remembered time costs. last.ledger.modes shows modeled shares and demand relative to neutral service. Waits, transfers on foot, refusal and abandonment affect future demand and fare revenue. Service memory moves 70% towards worse experience and 30% towards better experience each year.',
+  'No penalty for the debt balance alone. After year 2055 another budget runs automatically with the last fare level, upkeep, fleet, borrowing ceiling and frequencies, without new projects. Its trips do not score. Charge the 2056 shortfall of operating margin against principal, plus the worse of 2055 and 2056 for each of liquidity and repair backlog. Liquidity is the maximum of outstanding overdraft, cumulative overdraft interest and cumulative operating deficit. Interest is already in operating costs. Earlier provisional scores use current debt service. Personal ranking weights do not change this score.',
+]
+export const allRules = { ...contract, dynamicRules }
+export const dynamicContract = {
+  ...contract,
+  rules: [
+    ...contract.rules
+      .filter((rule) => !rule.startsWith('End penalty'))
+      .map((rule) =>
+        rule.replace(
+          /Demand = .*Fare revenue/,
+          'Demand = population growth × rail share relative to reference × sqrt(availability). Fare revenue',
+        ),
+      ),
+    ...dynamicRules,
+  ],
 }

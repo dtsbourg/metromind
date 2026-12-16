@@ -12,11 +12,12 @@ import {
   projects as original,
 } from './finance.mjs'
 import { colors, mode } from '../lib/engine.mjs'
-import { hasExpress, baseCase } from './cases.mjs'
+import { dynamic, hasExpress, baseCase } from './cases.mjs'
 import { expressEntries } from './expressDemand.mjs'
 import { expressLines, schedule } from './gpe.mjs'
 export function initial(id) {
   const s = baseInitial(baseCase(id))
+  if (dynamic(id)) s.mobility = { memory: 0 }
   if (hasExpress(id)) {
     s.gpe = true
     s.gpeDemand = 1
@@ -100,6 +101,13 @@ export function outlook(state) {
 }
 export function advance(s, plan, options) {
   const step = budget(s, plan, options)
+  if (s.mobility) {
+    const l = step.ledger
+    step.next.mobility = {
+      memory: s.mobility.memory,
+      serviceGap: money(Math.max(0, l.principal - l.margin)),
+    }
+  }
   if (s.gpe) {
     step.next.gpe = true
     const l = step.ledger
@@ -119,7 +127,7 @@ export function advance(s, plan, options) {
   }
   return step
 }
-function budget(s, plan, { historical = false } = {}) {
+function budget(s, plan, { historical = false, unattended = false } = {}) {
   if (!plan || typeof plan !== 'object' || !Array.isArray(plan.start))
     throw Error('Supply a plan and a project list.')
   const { frequency = {}, line, ...p } = plan
@@ -152,10 +160,10 @@ function budget(s, plan, { historical = false } = {}) {
   }
   for (const k of p.start) if (Object.hasOwn(works, k)) work[k] = s.index
   if (!Object.keys(work).length && !Object.keys(frequency).length)
-    return baseAdvance(s, p)
+    return baseAdvance(s, p, unattended)
   const old = { ...p, start: p.start.filter((k) => Object.hasOwn(original, k)) }
   // The base engine validates the complete budget, including its borrowing ceiling.
-  const { ledger: l, next } = baseAdvance(s, old)
+  const { ledger: l, next } = baseAdvance(s, old, unattended)
   const o = baseOutlook(s)
   const annualBase = l.investment
   const fees = {}
@@ -204,7 +212,7 @@ function budget(s, plan, { historical = false } = {}) {
   return { ledger: l, next }
 }
 export function scorecard(s, days) {
-  if (!s.works) return baseScore(s, days)
+  if (s.mobility || !s.works) return baseScore(s, days)
   const cost = Object.entries(s.works).reduce((v, [k, i]) => {
     const a = works[k] || s.designs[k]
     return v + (s.index - i >= a.years ? a.annual || 0 : 0)

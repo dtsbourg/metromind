@@ -1,3 +1,4 @@
+import { modelBoard } from '../lib/ranking.mjs'
 import { highlights, validEntry } from './gallery.mjs'
 import { record, activityView } from './activity.mjs'
 import { baselines, measures } from './results.mjs'
@@ -9,11 +10,19 @@ import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { initial, outlook, advance, scorecard } from '../sim/network.mjs'
-import { playerCases as seeds, baseCase, hasExpress } from '../sim/cases.mjs'
+import {
+  family,
+  defaultCase,
+  dynamic,
+  playerCases as seeds,
+  baseCase,
+  hasExpress,
+} from '../sim/cases.mjs'
 import { years } from '../sim/finance.mjs'
 import { compile, inputs, hash, scenario } from '../sim/world.mjs'
 import { incidentYear } from '../sim/annual.mjs'
-import { simulate, contract } from '../sim/dispatch.mjs'
+import { operate } from '../sim/campaign.mjs'
+import { dynamicContract, allRules, contract } from '../sim/dispatch.mjs'
 
 // Public projection only. Legacy name and name|agent rows stay readable.
 const publicAlias =
@@ -159,7 +168,7 @@ export function makeLeague(dir, databaseUrl) {
       return {
         access,
         until,
-        contract,
+        contract: dynamic(g.seed) ? dynamicContract : contract,
         ...state({ ...g, until, result, revision: Number(g.revision) + 1 }),
       }
     }
@@ -212,6 +221,7 @@ export function makeLeague(dir, databaseUrl) {
               designs: s.designs,
               cash: s.cash,
               debt: s.debt,
+              ...(s.mobility ? { serviceMemory: s.mobility.memory } : {}),
               priceIndex: s.priceIndex,
               backlog: s.backlog,
               fleetGap: s.fleetGap,
@@ -227,7 +237,7 @@ export function makeLeague(dir, databaseUrl) {
       }
     }
     async function leaderboard(seed, { page = 1, search = '' } = {}) {
-      check(seeds.includes(seed), 'Choose 11, 29, 47, 111, 129 or 147.')
+      check(seeds.includes(seed), 'Unknown scenario.')
       check(
         Number.isInteger(page) &&
           page >= 1 &&
@@ -312,9 +322,9 @@ export function makeLeague(dir, databaseUrl) {
       return { ...g, paused, result, revision: Number(g.revision) + 1 }
     }
     async function agent(tool, args) {
-      if (tool === 'rules') return contract
+      if (tool === 'rules') return allRules
       if (tool === 'leaderboard')
-        return await leaderboard(args.scenario ?? 11, args)
+        return await leaderboard(args.scenario ?? defaultCase, args)
       {
         if (tool === 'claim_run') {
           const g = await query(
@@ -340,7 +350,7 @@ export function makeLeague(dir, databaseUrl) {
         check(g, 'Access expired or revoked. Pair again from the browser.')
         if (tool === 'new_run')
           return await grant(
-            await create(g.owner, args.scenario ?? g.seed),
+            await create(g.owner, args.scenario ?? defaultCase),
             args.agent || args.model || args.reasoning
               ? args
               : (JSON.parse(g.result).profile ?? {}),
@@ -465,8 +475,7 @@ export function makeLeague(dir, databaseUrl) {
           await observe(g, tool, data)
           return { projection: ledger, remainingYears: years - next.index }
         }
-        const { world, day } = railEngine(g.seed)
-        const metrics = simulate(world, day, ledger, s.index).metrics
+        const metrics = operate(railEngine(g.seed), scenarioStep, plan)
         data.history.push({
           year: args.year,
           key: args.key,
@@ -648,7 +657,7 @@ export function makeLeague(dir, databaseUrl) {
         if (action === 'create') {
           g = await create(
             owner,
-            body.scenario ?? 11,
+            body.scenario ?? defaultCase,
             body.record === true,
             body.autoPublish === true ? playerName(body.alias) : null,
           )
@@ -932,6 +941,24 @@ export function makeLeague(dir, databaseUrl) {
           }
         }),
       }
+    },
+    async research(seed) {
+      check(seeds.includes(seed), 'Invalid selection.')
+      const cases = await Promise.all(
+        family(seed).map(async (id) => {
+          const rows = await db.read(
+            'SELECT ' +
+              publicAlias +
+              ',score FROM games WHERE version=? AND seed=?' +
+              rankedCase(id) +
+              ' AND alias IS NOT NULL AND score IS NOT NULL',
+            build,
+            id,
+          )
+          return rows.map(({ alias, score }) => ({ ...identity(alias), score }))
+        }),
+      )
+      return modelBoard(cases)
     },
     async competitors(seed) {
       check(seeds.includes(seed), 'Invalid selection.')

@@ -1,4 +1,5 @@
 'use client'
+import { BoardLinks, Priorities, Research } from './Rankings'
 import { numberBadge } from '../lib/metro.mjs'
 import { useState, useEffect, useRef } from 'react'
 import {
@@ -153,7 +154,7 @@ function RouteChart({ rows, metric, year, setYear, highlight, kind }) {
   )
 }
 const pageSize = 12
-export default function Results({ initial, initialView }) {
+export default function Results({ initial, initialView, initialWeights,panel }) {
   const { fr, href, number } = useLocale(),
     t = (en, f) => (fr ? f : en)
   const [data, set] = useState(initial),
@@ -202,6 +203,7 @@ export default function Results({ initial, initialView }) {
     if (url.href !== location.href) window.history.replaceState(null, '', url)
   }, [view])
   useEffect(() => {
+    if(panel==='research')return
     let active = true,
       busy = false
     const controller = new AbortController()
@@ -249,7 +251,7 @@ export default function Results({ initial, initialView }) {
       clearInterval(timer)
       window.removeEventListener('pageshow', visible)
     }
-  }, [seed, initial])
+  }, [seed, initial,panel])
   function change(k, v) {
     emphasize(null)
     filter((f) => ({ ...f, [k]: v }))
@@ -480,7 +482,7 @@ export default function Results({ initial, initialView }) {
     <div className="lab10">
       <div className="heading10">
         <h1>{t('Leaderboard', 'Classement')}</h1>
-        <button
+        {panel==="official" && <button
           className="filterToggle10"
           aria-controls="filters10"
           aria-expanded={expanded}
@@ -489,7 +491,7 @@ export default function Results({ initial, initialView }) {
           <SlidersHorizontal size={16} />
           {t('Filters', 'Filtres')}{' '}
           {Object.values(filters).filter(Boolean).length || ''}
-        </button>
+        </button>}
         <label>
           {t('Scenario', 'Scénario')}
           <Pick
@@ -497,18 +499,19 @@ export default function Results({ initial, initialView }) {
             value={seed}
             values={selectLabels(scenarios, fr)}
             onChange={(s) => {
-              if (+s !== seed)
-                location.assign(
-                  href(
-                    '/leaderboard?case=' +
-                      s +
-                      (view === 'time' ? '' : '&view=' + view),
-                  ),
-                )
+              if(+s!==seed){
+                const url=new URL(location.href)
+                url.searchParams.set('case',s)
+                url.hash=''
+                location.assign(url)
+              }
             }}
           />
         </label>
       </div>
+      <BoardLinks seed={seed} panel={panel}/>
+      {panel==='research'? <Research seed={seed}/> : panel==='priorities'?
+       <Priorities key={seed} seed={seed} error={error} loading={!!data.next} runs={data.entries} initialWeights={initialWeights}/> : <>
       <div id="filters10" className="filter10" data-open={expanded}>
         <label>
           <Search size={17} />
@@ -840,8 +843,8 @@ export default function Results({ initial, initialView }) {
         ))}
         <p>
           {t(
-            'Rider metrics average 30 representative days unless a year is shown. Waiting time adds up all passengers’ hours. Refusals count each failed boarding. Capital spend totals 30 annual budgets in 2026 euros. Custom lines count starts. Fare and service columns count years with a lower ticket price or an edited frequency.',
-            'Sauf mention d’une année, les indicateurs voyageurs sont des moyennes sur 30 journées types. L’attente cumule les heures de tous les voyageurs. Chaque refus à l’embarquement compte. Les investissements cumulent 30 budgets en euros de 2026. Les lignes sur mesure sont comptées au lancement. Les deux dernières colonnes de stratégie comptent les années de baisse effective du ticket et de modification des fréquences.',
+            'Rider metrics average 30 representative days unless a year is shown. Waiting time adds up all passengers’ hours. Refusals count trips with at least one failed boarding. Capital spend totals 30 annual budgets in 2026 euros. Custom lines count starts. Fare and service columns count years with a lower ticket price or an edited frequency.',
+            'Sauf mention d’une année, les indicateurs voyageurs sont des moyennes sur 30 journées types. L’attente cumule les heures de tous les voyageurs. Chaque trajet avec au moins un refus compte une fois. Les investissements cumulent 30 budgets en euros de 2026. Les lignes sur mesure sont comptées au lancement. Les deux dernières colonnes de stratégie comptent les années de baisse effective du ticket et de modification des fréquences.',
           )}
         </p>
       </details>
@@ -851,6 +854,7 @@ export default function Results({ initial, initialView }) {
           'Le score mesure les trajets quotidiens ajustés sur 30 ans. Les projets sont comptés au lancement. Les rangs restent ceux du scénario. Les agents déclarent leurs réglages et rédigent les notes de stratégie.',
         )}
       </p>
+      </>}
     </div>
   )
 }

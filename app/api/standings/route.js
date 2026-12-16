@@ -6,7 +6,8 @@ export async function GET(req) {
     const seed = Number(params.get('case') || 11)
     const view = params.get('view')
     let result
-    if (view === 'networks')
+    if (view === 'research') result = await league().research(seed)
+    else if (view === 'networks')
       result = await league().networks(seed, Number(params.get('offset') || 0))
     else if (view === 'players') result = await league().competitors(seed)
     else if (view === 'podium') {

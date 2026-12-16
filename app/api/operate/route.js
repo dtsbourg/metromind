@@ -1,7 +1,7 @@
-import { playerCases, hasExpress } from '../../../sim/cases.mjs'
+import { dynamic, playerCases, hasExpress } from '../../../sim/cases.mjs'
 import { initial, advance } from '../../../sim/network.mjs'
 import { simulate } from '../../../sim/dispatch.mjs'
-import { railEngine } from '../../../server/core.mjs'
+import { league, railEngine } from '../../../server/core.mjs'
 import { guard, throttle, json } from '../../../server/transport.mjs'
 import { session } from '../../../sim/world.mjs'
 export const runtime = 'nodejs'
@@ -18,18 +18,32 @@ export async function POST(request) {
     if (!playerCases.includes(seed)) throw Error()
     summary = body.summary === true
     annual = body.horizon === 'annual'
-    if (!annual && hasExpress(seed)) throw Error()
+    if (!annual && (dynamic(seed) || hasExpress(seed))) throw Error()
     if (!Array.isArray(plans) || plans.length > (annual ? 30 : 4)) throw Error()
     if (annual) {
       if (!plans.length) throw Error()
-      let state = initial(seed)
-      if (body.replay === true && body.legacyExpress === true)
-        delete state.gpeDemand
-      for (const p of plans) {
-        // Read-only visual replays can include names accepted before V0.10.
-        const r = advance(state, p, { historical: body.replay === true })
-        state = r.next
-        ledger = r.ledger
+      if (dynamic(seed)) {
+        // The selected year's demand depends on observed service. Use the
+        // original authorized ledger, never a client-supplied demand multiplier.
+        if (body.replay !== true) throw Error()
+        const run = await league().browser('', {
+          action: 'watch',
+          entry: body.entry,
+          spectator: body.spectator,
+        })
+        if (run.scenario !== seed || plans.length > run.history.length)
+          throw Error()
+        ledger = run.history[plans.length - 1].ledger
+      } else {
+        let state = initial(seed)
+        if (body.replay === true && body.legacyExpress === true)
+          delete state.gpeDemand
+        for (const p of plans) {
+          // Read-only visual replays can include names accepted before V0.10.
+          const r = advance(state, p, { historical: body.replay === true })
+          state = r.next
+          ledger = r.ledger
+        }
       }
     } else if (JSON.stringify(body).length > 18000) throw Error()
   } catch {

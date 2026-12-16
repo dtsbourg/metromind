@@ -1,0 +1,57 @@
+.mobility20 {
+  font-size: 15px;
+  margin: 18px 0;
+  padding: 14px 0;
+  border-block: 1px solid #11214438;
+}
+.mobility20 > div,
+.mobility20 ul,
+.mobility20 li,
+.mobility20 dl div {
+  display: flex;
+  align-items: center;
+}
+.mobility20 > div {
+  margin: 10px 0 7px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.mobility20 ul {
+  padding: 0;
+  margin: 0;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+}
+.mobility20 li {
+  font-size: 14px;
+  gap: 5px;
+}
+.mobility20 i {
+  height: 9px;
+  width: 9px;
+  background: #007467;
+}
+.mobility20 .bus {
+  background: #255bc5;
+}
+.mobility20 .car {
+  background: #a03474;
+}
+.mobility20 .walk {
+  background: #c89504;
+}
+.mobility20 summary {
+  cursor: pointer;
+  color: #005c52;
+  font-weight: 700;
+  margin: 10px 0 4px;
+}
+.mobility20 dl div {
+  justify-content: space-between;
+  gap: 5px;
+}
+.mobility20 dd {
+  margin: 0;
+  white-space: nowrap;
+  font-weight: 700;
+}

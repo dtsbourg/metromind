@@ -325,15 +325,25 @@ export function ScoreChart({ rows, focus, inspect, link }) {
         <a href={link(selected)}>
           {unique(selected)} <ArrowUpRight size={17} />
         </a>
-        {Object.entries(causes).map(([k, v]) => (
-          <div key={k}>
-            <span>
-              {v[+fr]}
-              <small>{format(selected.costs[k][0], 3, fr)}</small>
-            </span>
-            <b>{loss(selected.costs[k][1])}</b>
-          </div>
-        ))}
+        {selected.unattended && (
+          <p>
+            {t(
+              'The 2056 budget tests debt payments, liquidity and maintenance. Only trips from 2026 to 2055 count.',
+              'Le budget 2056 vérifie les remboursements, la trésorerie et l’entretien. Seuls les trajets de 2026 à 2055 comptent.',
+            )}
+          </p>
+        )}
+        {Object.entries(causes)
+          .filter(([k]) => k !== 'loanGap' || !selected.unattended)
+          .map(([k, v]) => (
+            <div key={k}>
+              <span>
+                {v[+fr]}
+                <small>{format(selected.costs[k][0], 3, fr)}</small>
+              </span>
+              <b>{loss(selected.costs[k][1])}</b>
+            </div>
+          ))}
         <div>
           <strong>{t('Total points lost', 'Total des points perdus')}</strong>
           <b>{loss(selected.loss)}</b>

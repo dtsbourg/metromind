@@ -168,11 +168,13 @@ try {
     id,
   })
   assert.equal(
-    (await call('leaderboard')).entries.find((r) => r.id === id).score,
+    (await call('leaderboard', { scenario: 11 })).entries.find(
+      (r) => r.id === id,
+    ).score,
     expected.summary.score,
   )
   const named = (
-    await call('leaderboard', { search: id.slice(0, 6) })
+    await call('leaderboard', { scenario: 11, search: id.slice(0, 6) })
   ).entries.find((r) => r.id === id)
   assert.equal(named.alias, 'Sandbox')
   assert.equal(named.agent, profile.agent)
@@ -250,7 +252,9 @@ try {
   for (const view of ['podium', 'players'])
     assert.ok(!(await listing(view)).some((r) => r.id === id))
   assert.equal(
-    (await call('leaderboard')).entries.some((r) => r.id === id),
+    (await call('leaderboard', { scenario: 11 })).entries.some(
+      (r) => r.id === id,
+    ),
     false,
   )
   assert.equal((await browser({ action: 'read', id })).journal.shared.length, 0)
@@ -261,6 +265,14 @@ try {
   assert.ok(!(await results()).entries.find((r) => r.id === id))
   console.log(
     'Verified journal opt-in, redaction, selective publication, revocation, and leaderboard metrics.',
+  )
+  const dynamic = await call('new_run')
+  assert.equal(dynamic.scenario, 211)
+  assert.equal(dynamic.current.serviceMemory, 0)
+  assert.equal((await call('leaderboard')).scenario, 211)
+  assert.ok(dynamic.contract.rules.some((rule) => rule.includes('2056')))
+  assert.ok(
+    !dynamic.contract.rules.some((rule) => rule.startsWith('End penalty')),
   )
   const child = await call('new_run', { scenario: 47 })
   assert.equal(child.trace_enabled, false)

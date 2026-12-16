@@ -1,3 +1,4 @@
+import { modeChoice } from './mobility.mjs'
 // Real resources only (hors opérations d'ordre), in millions of 2026 euros.
 // Annual payment appropriations are different from multi-year project commitments.
 export const sources = [
@@ -113,8 +114,9 @@ export function available(s) {
     (k) => s.started[k] === undefined && s.index + projects[k].years < years,
   )
 }
-export function validateYear(s, p) {
-  if (s.index >= years) throw Error('Campaign complete')
+export function validateYear(s, p, unattended = false) {
+  if (s.index >= years && !(unattended && s.mobility && s.index === years))
+    throw Error('Campaign complete')
   if (
     !p ||
     Object.keys(p).sort().join() !== 'bonds,fleet,memo,price,start,upkeep' ||
@@ -177,8 +179,8 @@ export function outlook(s) {
   }
 }
 // Revenue scales with modeled entries, never with transfers or ticket face value per boarding.
-export function advance(s, p) {
-  validateYear(s, p)
+export function advance(s, p, unattended = false) {
+  validateYear(s, p, unattended)
   const o = outlook(s),
     i = s.index,
     started = { ...s.started }
@@ -203,8 +205,11 @@ export function advance(s, p) {
   const availability = ratio(
     Math.max(0.6, 1 - Math.max(0, s.fleetGap) / 30000 - backlog / 18000),
   )
+  const modes = s.mobility && modeChoice(priceIndex, s.mobility.memory)
   const demand = ratio(
-    (1 + 0.005 * i) * priceIndex ** -0.3 * availability ** 0.5,
+    (1 + 0.005 * i) *
+      (modes ? modes.factor : priceIndex ** -0.3) *
+      availability ** 0.5,
   )
   const supply = ratio(
     Math.max(0.55, availability + Math.max(0, -s.fleetGap) / 30000),
@@ -289,6 +294,7 @@ export function advance(s, p) {
     debt,
     backlog,
     fleetGap,
+    ...(modes ? { modes } : {}),
     demand,
     supply,
     delivered,
@@ -296,6 +302,33 @@ export function advance(s, p) {
   return { next, ledger }
 }
 export function closing(s) {
+  if (s.mobility) {
+    // A final, frozen budget tests the actual debt payments and network fees.
+    // Use the worse endpoint per category, never both years added together.
+    const audit = s.mobility.audit
+    const liquidity = money(
+      Math.max(
+        0,
+        s.overdraftInterest,
+        s.operatingDeficit,
+        -s.cash,
+        audit?.liquidity ?? 0,
+      ),
+    )
+    const serviceGap = money(
+      Math.max(0, audit?.serviceGap ?? s.mobility.serviceGap ?? 0),
+    )
+    const repairs = money(
+      Math.max(s.backlog + Math.max(0, s.fleetGap), audit?.repairs ?? 0),
+    )
+    return {
+      loanGap: 0,
+      liquidity,
+      serviceGap,
+      repairs,
+      penalty: money(liquidity + serviceGap + repairs),
+    }
+  }
   const forward = outlook(s)
   const loanGap = Math.max(0, s.debt - idfm.debt - Math.max(0, s.cash))
   const liquidity = Math.max(
@@ -336,6 +369,7 @@ export function scorecard(s, days) {
   const penaltyPerDay = (costs.penalty * 1e6) / idfm.ticket / (n * 365)
   return {
     ...costs,
+    ...(s.mobility?.audit ? { unattended: s.mobility.audit } : {}),
     years: n,
     meanCompleted: money(average('completed')),
     meanDenied: money(average('denied')),

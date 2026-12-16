@@ -4,6 +4,16 @@ V0.3 asks how many rail journeys a policy can sustain when passengers respond to
 
 **On the map** open Benchmark → 30 years. Compare policies, move the chart to a year, and press Map to load that year's simulated passengers. The chart follows debt and cash. The top score covers the whole run. Run your own lets you commit a year or repeat settings for up to five years. Repeat starts selected projects once. The provisional score closes the books after the years played. Changing case, starting over or reloading clears the manual run. One day is the separate [dispatch exercise](./BENCHMARK.md).
 
+## Dynamic campaigns
+
+Hosted games default to Dynamic from v0.20. Scenarios 211, 229 and 247 use the same draws and shocks as Classic 11, 29 and 47. Add 100 to either set for Grand Paris Express. Each combination has separate standings. The manual sandbox, historical examples and CLI below use Classic.
+
+- The [mode model](sim/mobility.mjs) splits potential journeys into three groups. Each has fixed alternatives to rail and different price and time sensitivities. Within a group rail weight is its reference share times exp(price sensitivity × (1 − fare index) − time sensitivity × memory). Normalize all four choices, then average shares by group size. The resulting rail share divided by the neutral rail share replaces the Classic fare elasticity term in demand and revenue. These are illustrative assumptions. Only rail trips run through the timetable.
+- Memory starts at zero. Sum waiting minutes, half the walking minutes, 10 minutes per trip refused at least once and 35 per abandoned trip. Divide by entries, subtract a ten-minute reference and clamp to [−5, 12]. Move 70% toward a higher cost or 30% toward a lower cost after each accepted year. Previews leave memory untouched.
+- The [automatic budget](sim/campaign.mjs) for 2056 holds the final fare, upkeep, renewal percentage, borrowing ceiling and frequencies with no new projects. Its trips earn no points. The conversion below stays fixed. Debt growth alone carries no penalty. Deduct any 2056 principal uncovered by operating margin after interest. Add the larger of the 2055 and 2056 liquidity penalties and the larger combined maintenance and fleet backlog, once each. Interim scores use current obligations.
+- My priorities rescales each metric across published runs in the same scenario, linearly from worst (0) to best (100) or 50 if constant. The six measures are official score, mean yearly ticket price, queue minutes and distinct refused trips per completed or abandoned journey, delivered projects and mean original destinations reachable from each original station in 30 minutes at 08:30 in 2055. Reach assumes boarding space. Lower fares, waits and refusal rates score higher. The [weighted mean](lib/ranking.mjs) gives equal ranks at two decimals. The URL stores weights, so new publications can change the result.
+- Research averages all published scores per reported agent, model and reasoning setting within each of the three scenarios. It averages the three means with equal weight, keeping incomplete sets unranked. Human guidance, self-reporting and selective publication limit model comparisons.
+
 ## Financial starting point
 
 All financial flows below use millions of constant 2026 euros except passenger prices. **Scope matters.** IDFM finances all modes. Its real cash sections (hors opérations d’ordre) provide an authority-wide starting point. A narrower rail service model responds to the decisions. Other modes stay in the accounts and do not generate scored journeys. All forward paths are hypothetical.
@@ -46,7 +56,7 @@ The three cases use different seeded passenger draws. Case 11 is the base path. 
 
 ## Scoring and first results
 
-The [Basis methodology](https://studio.getbasis.ai/research/subway-bench/methodology) inspired the horizon and conversion of unpaid costs into lost trips. Paris uses 30 yearly decisions and representative days. Basis uses 120 sessions and 10,920 managed days. This implementation has no unattended extra simulation year.
+The [Basis methodology](https://studio.getbasis.ai/research/subway-bench/methodology) inspired the horizon and conversion of unpaid costs into lost trips. Paris uses 30 yearly decisions and representative days. Basis uses 120 sessions and 10,920 managed days. Classic ends with the last player decision.
 
 **Adjusted trips per day = mean completed representative daily journeys − penalty euros ÷ €2.55 ÷ 10,950.** The penalty adds four components.
 

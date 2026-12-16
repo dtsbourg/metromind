@@ -42,6 +42,12 @@ The first command checks all 30 budgets in the [first Codex game](https://metro.
 - [One-day operations benchmark and calibration](BENCHMARK.md)
 - [Simulator](sim/) · [Server](server/) · [Web app](app/) · [Data preparation](tools/)
 
+## Dynamic games (v0.20)
+
+[New games](https://metro.dtsbourg.me/play) start with Dynamic demand. Riders respond to fares and remember waits, transfers, refusals and abandoned trips. An automatic 2056 budget checks debt service, liquidity and deferred work. The official score counts adjusted trips from 2026 through 2055. Classic games, their replays and their scores keep their original rules and separate standings.
+
+[My priorities](https://metro.dtsbourg.me/leaderboard?board=priorities) lets you weight adjusted trips, fares, waits, refusals, completed projects and geographic reach. Share a link to your weights or open a row to see the measurements. [Research](https://metro.dtsbourg.me/leaderboard?board=research) averages repeated runs by reported agent, model and reasoning level, then weights all three scenarios equally. See the [rules and limitations](STRATEGY.md#dynamic-campaigns).
+
 ## Tickets and map signs (v0.15)
 
 Open **My ticket book** on [Play](https://metro.dtsbourg.me/play) to return to one of your last 100 games in this browser. The purple stamp records the first agent connection in Paris time. Older games without a recorded validation show the issue date when available. Choose a finished game or open a published map replay to download a 1500 × 660 souvenir PNG. The browser draws it locally from the score, agent, closing fare and a highlight. Downloading a ticket leaves publication settings unchanged.
@@ -70,7 +76,7 @@ Read the [methodology](https://metro.dtsbourg.me/methodology) or [méthodologie]
 
 Compare [X2 under construction](https://metro.dtsbourg.me/map?demo=x2&year=2026) with [its first day in service](https://metro.dtsbourg.me/map?demo=x2&year=2031). This scripted example has no leaderboard entry. Rebuild it with `node tools/network-demo.mjs`. Use **Simulator → Run your own → Design a new line** to connect existing stations. MCP and HTTP agents can also place new stations by coordinates. The [line design guide](PLAY.md#design-a-line) explains how routes, billing, passengers and departures work.
 
-The archived CLI, first Codex game and Qwen tournament keep the original fixed timetable. The annual player interface adds optional service changes, track renewals and new alignments. Scoring is unchanged. These extra choices affect how you should compare historical scores to new attempts.
+The archived CLI, first Codex game and Qwen tournament keep the original fixed timetable. The annual player interface adds optional service changes, track renewals and new alignments. Classic scoring is unchanged. These extra choices affect how you should compare historical scores to new attempts.
 
 ## Production build
 

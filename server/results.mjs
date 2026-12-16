@@ -1,4 +1,4 @@
-import { hasExpress } from '../sim/cases.mjs'
+import { dynamic, hasExpress } from '../sim/cases.mjs'
 import { totals } from './activity.mjs'
 import { scorecard, projects, frequencyCosts } from '../sim/network.mjs'
 import { idfm } from '../sim/finance.mjs'
@@ -83,6 +83,7 @@ export function measures({ history = [], journal, state, summary, activity }) {
     notes: notes.map(({ year, topic }) => [year, topic]),
     ...(card
       ? {
+          ...(card.unattended ? { unattended: card.unattended } : {}),
           costs,
           mean: card.meanCompleted,
           loss: card.penaltyPerDay,
@@ -94,7 +95,7 @@ export function measures({ history = [], journal, state, summary, activity }) {
 }
 let references
 export function baselines(seed) {
-  if (hasExpress(seed)) return []
+  if (hasExpress(seed) || dynamic(seed)) return []
   references ??= ['0.5B', '1.5B']
     .map((size) =>
       JSON.parse(

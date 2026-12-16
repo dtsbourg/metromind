@@ -1,5 +1,5 @@
 'use client'
-import { playerCases as seeds, hasExpress } from '../sim/cases.mjs'
+import { dynamic, playerCases as seeds, hasExpress } from '../sim/cases.mjs'
 import { caseName } from '../lib/caseNames.mjs'
 import { numberBadge } from '../lib/metro.mjs'
 import Chooser from './Chooser'
@@ -374,6 +374,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
           seed,
           horizon: 'annual',
           replay: true,
+          ...(dynamic(seed) ? { entry: run.id } : {}),
           legacyExpress: !run.history[0].ledger.network?.gpeDemand,
           plans: run.history.slice(0, year + 1).map((h) => h.plan),
         })
@@ -402,7 +403,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   const gap = rows
     ? Math.round(rows[0].summary.score) - Math.round(rows[1].summary.score)
     : 0
-  const archiveLink = !hasExpress(seed) && (
+  const archiveLink = !dynamic(seed) && !hasExpress(seed) && (
     <a className="archive13" href={href('/map?model=0&case=' + seed)}>
       {fr
         ? 'Expérience Qwen à horaires fixes'

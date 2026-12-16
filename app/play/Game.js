@@ -1,6 +1,14 @@
 'use client'
 import { caseName } from '../../lib/caseNames.mjs'
-import { baseCase, caseId, hasExpress, playerCases } from '../../sim/cases.mjs'
+import {
+  defaultCase,
+  dynamic,
+  baseCase,
+  caseId,
+  hasExpress,
+  playerCases,
+} from '../../sim/cases.mjs'
+import MobilityReport from '../MobilityReport'
 import { ExpressSwitch } from '../Express'
 import { numberBadge } from '../../lib/metro.mjs'
 import { suggestName } from '../../lib/nicknames.mjs'
@@ -63,7 +71,7 @@ function instructions(url, code, fr) {
 export default function PlayPage() {
   const { fr, href, tr } = useLocale()
   const [shared, share] = useState(false)
-  const [boardCase, showCase] = useState(11)
+  const [boardCase, showCase] = useState(defaultCase)
   const previous = useRef(null)
   const [strategy, edit] = useState('')
   const [offline, reconnect] = useState(false)
@@ -76,7 +84,7 @@ export default function PlayPage() {
   const t = (en, french) => (fr ? french : en)
   const [url, origin] = useState(''),
     [data, set] = useState(null),
-    [scenario, choose] = useState(11),
+    [scenario, choose] = useState(defaultCase),
     [version, rank] = useState(0),
     [alias, name] = useState(''),
     [pair, pairing] = useState(null),
@@ -233,8 +241,13 @@ export default function PlayPage() {
         if (
           reply.game &&
           (brief || reply.game.paired || reply.game.status === 'complete')
-        )
+        ) {
+          if (!playerCases.includes(requested)) {
+            choose(defaultCase)
+            showCase(defaultCase)
+          }
           setup(true)
+        }
         if (brief) edit(challenge(fr))
         requestAnimationFrame(() => current.current?.focus())
       }
@@ -303,8 +316,8 @@ export default function PlayPage() {
     recordNotes(false)
     name(suggestName(alias))
     edit('')
-    choose(11)
-    showCase(11)
+    choose(defaultCase)
+    showCase(defaultCase)
     fail('')
     setup(true)
     current.current?.focus()
@@ -582,7 +595,11 @@ export default function PlayPage() {
                   aria-label={tr('New run scenario')}
                   value={baseCase(scenario)}
                   onChange={(e) => {
-                    const id = caseId(+e.target.value, hasExpress(scenario))
+                    const id = caseId(
+                      +e.target.value,
+                      hasExpress(scenario),
+                      dynamic(scenario),
+                    )
                     choose(id)
                     showCase(id)
                   }}
@@ -594,6 +611,39 @@ export default function PlayPage() {
                   ))}
                 </Chooser>
                 <p className="note6">{scenarioHint[baseCase(scenario)]}</p>
+                <div className="express16">
+                  <label>
+                    <strong>{t('Dynamic demand', 'Demande dynamique')}</strong>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={dynamic(scenario)}
+                      onChange={(e) => {
+                        const id = caseId(
+                          scenario,
+                          hasExpress(scenario),
+                          e.target.checked,
+                        )
+                        choose(id)
+                        showCase(id)
+                      }}
+                    />
+                  </label>
+                  <small>
+                    {dynamic(scenario)
+                      ? t(
+                          'Riders remember poor service and can switch modes. A final year tests the finances without your agent.',
+                          'Les voyageurs se souviennent du service et peuvent changer de mode. Une année sans agent met les finances à l’épreuve.',
+                        )
+                      : t(
+                          'Classic rules and original leaderboard.',
+                          'Règles et classement classiques.',
+                        )}{' '}
+                    <a href={href('/methodology#scoring')}>
+                      {t('Scoring', 'Calcul du score')}
+                    </a>
+                  </small>
+                </div>
                 <ExpressSwitch
                   checked={hasExpress(scenario)}
                   change={(enabled) => {
@@ -831,6 +881,12 @@ export default function PlayPage() {
                         </div>
                       </div>
                     </>
+                  )}
+                  {g.last?.ledger.modes && (
+                    <MobilityReport
+                      last={g.last}
+                      audit={g.summary?.unattended}
+                    />
                   )}
                   {done && (
                     <div className="publish4">

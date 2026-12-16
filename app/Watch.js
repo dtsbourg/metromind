@@ -1,5 +1,7 @@
 'use client'
+import { dynamic } from '../sim/cases.mjs'
 import { caseName } from '../lib/caseNames.mjs'
+import MobilityReport from './MobilityReport'
 import { Souvenir } from './Tickets'
 import { Note } from './Journal'
 import AgentActivity from './Activity'
@@ -151,6 +153,9 @@ export default function Watch({ target, apply, visible, exit, spot }) {
             seed: run.scenario,
             horizon: 'annual',
             replay: true,
+            ...(dynamic(run.scenario)
+              ? { entry: target.entry, spectator: target.spectator }
+              : {}),
             legacyExpress: !run.history[0].ledger.network?.gpeDemand,
             plans: run.history.slice(0, i + 1).map((h) => h.plan),
           },
@@ -557,6 +562,12 @@ export default function Watch({ target, apply, visible, exit, spot }) {
                     →
                   </button>
                 </div>
+              )}
+              {ledger?.modes && (
+                <MobilityReport
+                  last={frame}
+                  audit={i === 29 ? run.summary?.unattended : null}
+                />
               )}
               <RunSummary history={run.history} {...{ i, jump, euro, spot }} />
               {story && (

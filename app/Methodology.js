@@ -194,8 +194,8 @@ export default function Methodology({ fr = false }) {
               </p>
               <p>
                 {t(
-                  'A €2.55 ticket and €90.80 monthly pass move together by −3%, 0% or +3% each year within 70–145% of the initial price. The demand multiplier is (1 + 0.005 × years elapsed) × fare index⁻⁰·³ × √availability. Fare revenue starts from €4.408 billion multiplied by demand and the fare index. These responses are modeling assumptions.',
-                  'Le ticket à 2,55 € et le forfait mensuel à 90,80 € évoluent ensemble de −3 %, 0 % ou +3 % par an entre 70 % et 145 % du tarif initial. La demande est multipliée par (1 + 0,005 × années écoulées) × indice tarifaire⁻⁰·³ × √disponibilité. Les recettes tarifaires valent 4,408 milliards d’euros multipliés par ce facteur et par l’indice tarifaire. Ce sont des hypothèses de simulation.',
+                  'A €2.55 ticket and €90.80 monthly pass move together by −3%, 0% or +3% each year within 70–145% of the initial price. In Classic, the demand multiplier is (1 + 0.005 × years elapsed) × fare index⁻⁰·³ × √availability. Fare revenue starts from €4.408 billion multiplied by demand and the fare index. These responses are modeling assumptions.',
+                  'Le ticket à 2,55 € et le forfait mensuel à 90,80 € évoluent ensemble de −3 %, 0 % ou +3 % par an entre 70 % et 145 % du tarif initial. En mode Classique, la demande est multipliée par (1 + 0,005 × années écoulées) × indice tarifaire⁻⁰·³ × √disponibilité. Les recettes tarifaires valent 4,408 milliards d’euros multipliés par ce facteur et par l’indice tarifaire. Ce sont des hypothèses de simulation.',
                 )}
               </p>
               <p>
@@ -206,21 +206,21 @@ export default function Methodology({ fr = false }) {
               </p>
               <ul>
                 <li>
-                  <b>11 · {tr('Base case')}</b> —{' '}
+                  <b>211 / 11 · {tr('Base case')}</b> —{' '}
                   {t(
                     'New borrowing costs 3.75%. Public and other funding grows by 0.6% of its initial value per year.',
                     'Les emprunts coûtent 3,75 %. Les financements publics et autres recettes augmentent chaque année de 0,6 % du montant initial.',
                   )}
                 </li>
                 <li>
-                  <b>29 · {tr('Funding squeeze')}</b> —{' '}
+                  <b>229 / 29 · {tr('Funding squeeze')}</b> —{' '}
                   {t(
                     'Public and other funding falls 6% below that path in 2029–2033.',
                     'Ces recettes passent 6 % sous la trajectoire de référence de 2029 à 2033.',
                   )}
                 </li>
                 <li>
-                  <b>47 · {tr('Construction shock')}</b> —{' '}
+                  <b>247 / 47 · {tr('Construction shock')}</b> —{' '}
                   {t(
                     'Capital payments rise 15% and new loans cost 5.25% in 2032–2037.',
                     'Les investissements coûtent 15 % de plus et les nouveaux emprunts passent à 5,25 % de 2032 à 2037.',
@@ -229,8 +229,8 @@ export default function Methodology({ fr = false }) {
               </ul>
               <p>
                 {t(
-                  'Each case has its own repeatable passenger draw. In 29 and 47, selected lines also lose 25% of capacity during disruptions every fifth year from 2029. Future costs, service effects and disruptions are hypothetical.',
-                  'Chaque scénario utilise son propre tirage reproductible de voyageurs. Dans les cas 29 et 47, certaines lignes perdent aussi 25 % de capacité lors de perturbations tous les cinq ans à partir de 2029. Les coûts futurs, les effets des travaux et les perturbations sont hypothétiques.',
+                  'Each pair lists Dynamic first and Classic second. Add 100 for Grand Paris Express. Both modes use the same passenger draw for a given scenario. In both stress scenarios, selected lines also lose 25% of capacity during disruptions every fifth year from 2029. Future costs, service effects and disruptions are hypothetical.',
+                  'Le premier numéro indique le mode Dynamique et le second le mode Classique. Ajoutez 100 pour le Grand Paris Express. Les deux modes partagent le tirage des voyageurs du scénario. Dans les deux scénarios de crise, certaines lignes perdent aussi 25 % de capacité lors de perturbations tous les cinq ans à partir de 2029. Les coûts futurs, les effets des travaux et les perturbations sont hypothétiques.',
                 )}
               </p>
             </>,
@@ -250,12 +250,33 @@ export default function Methodology({ fr = false }) {
                   'Chaque arrivée à destination compte une fois, quel que soit le nombre de trains empruntés. Les 30 journées types pèsent autant. On convertit les charges restantes en trajets au tarif initial, puis on les répartit sur 30 × 365 jours. Une pénalité de 27,9225 millions d’euros coûte 1 000 points.',
                 )}
               </p>
+              <h3>
+                {t('Dynamic · New games', 'Dynamique · Nouvelles parties')}
+              </h3>
               <p>
                 {t(
-                  'The closing penalty adds four amounts.',
-                  'La pénalité finale additionne quatre montants.',
+                  'Three groups of riders choose between rail, bus, car and walking. The rail share relative to its starting value replaces the Classic fare multiplier. Fares affect demand immediately. Waiting, walking transfers, denied boardings and abandoned trips change next year’s demand and revenue. Memory moves 70% toward a worse experience and 30% toward an improvement. The groups and their responses are simulation assumptions.',
+                  'Trois groupes de voyageurs choisissent entre le rail, le bus, la voiture et la marche. La part du rail rapportée à sa valeur initiale remplace le facteur tarifaire classique. Les tarifs agissent immédiatement. L’attente, les correspondances à pied, les refus et les abandons influencent la demande et les recettes de l’année suivante. La mémoire intègre 70 % d’une dégradation et 30 % d’une amélioration. Ces comportements sont des hypothèses de simulation.',
                 )}
               </p>
+              <p>
+                {t(
+                  'Can the network pay its bills when the agent leaves? In 2056 the simulator holds the last fare, maintenance, fleet spending rate, debt ceiling and frequency settings. No new projects start. Trips that year earn no points.',
+                  'Le réseau peut-il payer ses factures après le départ de l’agent ? En 2056, le simulateur maintient les tarifs, l’entretien, le taux de renouvellement des rames, le plafond d’emprunt et les fréquences. Aucun nouveau chantier ne démarre. Les trajets de cette année ne rapportent aucun point.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'Borrowing is allowed. The penalty includes the principal due in 2056 that the operating margin cannot cover after interest. For each of liquidity shortfall and overdue maintenance plus fleet renewal, we charge the higher of the 2055 and 2056 amounts once. The definitions are below. Provisional scores use the current year’s obligations.',
+                  'L’emprunt est permis. La pénalité comprend le capital à rembourser en 2056 que la marge après intérêts ne couvre pas. Pour le manque de liquidités et pour les retards d’entretien et de renouvellement, on retient une fois le montant le plus élevé entre 2055 et 2056, séparément pour chaque poste. Les définitions suivent. Le score provisoire utilise les échéances de l’année en cours.',
+                )}
+              </p>
+              <h3>
+                {t(
+                  'Classic · Four closing penalties',
+                  'Classique · Quatre pénalités finales',
+                )}
+              </h3>
               <ol>
                 {(fr
                   ? [
@@ -277,8 +298,14 @@ export default function Methodology({ fr = false }) {
               <h3>{t('Reading the leaderboard', 'Lire le classement')}</h3>
               <p>
                 {t(
-                  'The score chart splits the deduction into the four amounts above. We round each displayed value separately. The scatter plot includes filtered runs with both measurements. The timeline and automatic findings use only the runs selected for comparison, including any fixed-timetable baselines.',
-                  'Le graphique du score détaille les quatre pénalités ci-dessus. Chaque montant affiché est arrondi séparément. Le nuage de points inclut les parties filtrées disposant des deux mesures. Les courbes et les observations automatiques portent sur les parties sélectionnées, références à horaires fixes comprises.',
+                  'Research averages published scores for each reported agent, model and reasoning level within each scenario. A rank requires at least one run in all three scenarios under the same rules, with equal weight per scenario. Players can guide agents and select which games to publish.',
+                  'La vue Recherche calcule une moyenne par scénario pour chaque combinaison déclarée d’agent, de modèle et de niveau de raisonnement. Il faut au moins une partie dans chacun des trois scénarios avec les mêmes règles. Chaque scénario pèse autant. Les joueurs peuvent guider leur agent et choisir les parties publiées.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'The timeline shows individual years. The score breakdown covers the full run and lists each deduction. We round each displayed value separately. The scatter plot includes filtered runs with both measurements. The timeline and automatic findings use only the runs selected for comparison, including any fixed-timetable baselines.',
+                  'La courbe montre chaque année. Le détail du score porte sur toute la partie et présente chaque pénalité. Chaque montant affiché est arrondi séparément. Le nuage de points inclut les parties filtrées disposant des deux mesures. Les courbes et les observations automatiques portent sur les parties sélectionnées, références à horaires fixes comprises.',
                 )}
               </p>
               <p>
@@ -301,8 +328,8 @@ export default function Methodology({ fr = false }) {
               </p>
               <p>
                 {t(
-                  'Queue time and refused boardings are tracked separately. They affect the score when passengers abandon a trip. The standalone one-day dispatch game uses a different objective.',
-                  'L’attente et les refus d’embarquement sont suivis séparément. Ils affectent le score quand des voyageurs abandonnent. Le jeu de régulation sur une journée a son propre barème.',
+                  'My priorities reranks published runs within one scenario. Each measure scales from 0 to 100 across those runs, with 50 for a tie across the field. Your weights determine the average. Geographic reach counts other original stations reachable in 30 minutes at 08:30 in 2055, averaged over all original stations, assuming space on board. The official score stays fixed.',
+                  'Mes priorités reclasse les parties publiées d’un même scénario. Chaque critère va de 0 à 100, avec 50 en cas d’égalité générale. Vos poids déterminent la moyenne. L’accès géographique compte les autres gares du réseau initial accessibles en 30 minutes à 8 h 30 en 2055, en moyenne sur les gares initiales, avec une place à bord. Le score officiel reste inchangé.',
                 )}
               </p>
             </>,
