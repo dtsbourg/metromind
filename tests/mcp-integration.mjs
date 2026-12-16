@@ -1,5 +1,6 @@
 // Run against a separate test server with an isolated RAIL_DATA_DIR.
 import assert from 'node:assert/strict'
+import { profiles } from '../lib/profiles.mjs'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { readFileSync } from 'node:fs'
@@ -27,7 +28,7 @@ await client.connect(
   new StreamableHTTPClientTransport(new URL(origin + '/mcp')),
 )
 const tools = await client.listTools()
-assert.equal(tools.tools.length, 14)
+assert.equal(tools.tools.length, 21)
 const published = JSON.parse(readFileSync('public/line-tools.json')).tools
 assert.deepEqual(
   tools.tools.filter((t) =>
@@ -213,16 +214,21 @@ try {
   const podium = await listing('podium')
   assert.deepEqual(
     podium,
-    stats.entries
+    profiles(
+      stats.entries,
+      Object.fromEntries(stats.entries.map((r) => [r.id, r.reach])),
+    )
       .slice(0, 3)
-      .map(({ id, position, alias, agent, model, score, points }) => ({
-        id,
-        position,
-        alias,
-        agent,
-        model,
-        score,
-        trips: points.map(([n]) => n),
+      .map(({ run, rank, index, axes }) => ({
+        id: run.id,
+        position: rank,
+        alias: run.alias,
+        agent: run.agent,
+        model: run.model,
+        score: run.score,
+        trips: run.points.map(([n]) => n),
+        index,
+        axes,
       })),
   )
   const entry = stats.entries.find((r) => r.id === id)
@@ -267,13 +273,40 @@ try {
     'Verified journal opt-in, redaction, selective publication, revocation, and leaderboard metrics.',
   )
   const dynamic = await call('new_run')
-  assert.equal(dynamic.scenario, 211)
+  assert.equal(dynamic.scenario, 411)
   assert.equal(dynamic.current.serviceMemory, 0)
-  assert.equal((await call('leaderboard')).scenario, 211)
+  assert.equal((await call('leaderboard')).scenario, 411)
   assert.ok(dynamic.contract.rules.some((rule) => rule.includes('2056')))
   assert.ok(
     !dynamic.contract.rules.some((rule) => rule.startsWith('End penalty')),
   )
+  assert.equal(dynamic.contract.mode, 'Standard')
+  assert.equal((await call('rules', { scenario: 611 })).mode, 'Planning Lab')
+  await call(
+    'evaluate',
+    { access: dynamic.access, year: 2026, key: 'test', candidates: [{}] },
+    true,
+  )
+  const lab = await call('new_run', { scenario: 611 })
+  const labAccess = { access: lab.access }
+  const hotspots = await call('bottlenecks', labAccess)
+  assert.ok(hotspots.stations.length)
+  assert.equal(
+    (await call('inspect_line', { ...labAccess, line: 'M13' })).windows.length,
+    4,
+  )
+  assert.ok(
+    (await call('inspect_station', { ...labAccess, station: 'S176' })).boards,
+  )
+  assert.ok((await call('demand', labAccess)).flows.length)
+  const test = await call('evaluate', {
+    ...labAccess,
+    year: 2026,
+    key: 'cost',
+    candidates: [{ frequency: { M13: 25 } }],
+  })
+  assert.equal(test.results[0].delta[0].denied, -2470)
+  assert.equal((await call('scorecard', labAccess)).planning.evaluationsLeft, 4)
   const child = await call('new_run', { scenario: 47 })
   assert.equal(child.trace_enabled, false)
   assert.notEqual(child.run, id)

@@ -91,7 +91,13 @@ export default function Players({ scenario, setScenario, version = 0 }) {
           <div className="columns5">
             <span>{fr ? 'Rang · Joueur' : 'Rank · Player'}</span>
             <span>
-              {fr ? 'Trajets ajustés / jour' : 'Adjusted trips / day'}
+              {board.units === 'MetroMind Index'
+                ? fr
+                  ? 'Indice'
+                  : 'Index'
+                : fr
+                  ? 'Trajets ajustés / jour'
+                  : 'Adjusted trips / day'}
             </span>
           </div>
           {board.entries.map((row) => (
@@ -114,7 +120,11 @@ export default function Players({ scenario, setScenario, version = 0 }) {
                   />
                 </small>
               </b>
-              <strong>{number(row.score)}</strong>
+              <strong>
+                {board.units === 'MetroMind Index'
+                  ? row.score.toFixed(2).replace('.', fr ? ',' : '.')
+                  : number(row.score)}
+              </strong>
               <ArrowUpRight size={16} />
             </a>
           ))}

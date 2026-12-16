@@ -23,6 +23,10 @@ const comparison = demo.history.map(({ year, plan, day: withLine }, i) => {
     withLine: withLine.completed,
     withoutLine: metrics.completed,
     difference: withLine.completed - metrics.completed,
+    deniedWith: withLine.denied,
+    deniedWithout: metrics.denied,
+    waitWith: withLine.queueHours,
+    waitWithout: metrics.queueHours,
   }
 })
 const result = {

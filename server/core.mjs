@@ -1,3 +1,15 @@
+import { indexed } from '../sim/cases.mjs'
+import {
+  observationTools,
+  planningRules,
+  budgetLeft,
+  indexCard,
+  observedDay,
+  diagnostics,
+  experiment,
+  exploration,
+} from './planning.mjs'
+import { networkProjection, reachVersion, stationReach } from './reach.mjs'
 import { modelBoard } from '../lib/ranking.mjs'
 import { highlights, validEntry } from './gallery.mjs'
 import { record, activityView } from './activity.mjs'
@@ -22,11 +34,13 @@ import { years } from '../sim/finance.mjs'
 import { compile, inputs, hash, scenario } from '../sim/world.mjs'
 import { incidentYear } from '../sim/annual.mjs'
 import { operate } from '../sim/campaign.mjs'
-import { dynamicContract, allRules, contract } from '../sim/dispatch.mjs'
+import { dynamicContract, contract } from '../sim/dispatch.mjs'
 
 // Public projection only. Legacy name and name|agent rows stay readable.
-const publicAlias =
-  "CASE WHEN id='23d1726f3a3fd2002fd06867' AND alias='Codex' THEN 'poinconneur-lunaire-42|Codex' ELSE alias END AS alias"
+// The player confirmed the model for the original fixed-timetable run.
+const publicAlias = `CASE WHEN id='23d1726f3a3fd2002fd06867'
+  AND alias IN ('Codex','poinconneur-lunaire-42|Codex','poinconneur-lunaire-42|Codex||')
+  THEN 'poinconneur-lunaire-42|Codex|gpt-6.3-astra' ELSE alias END AS alias`
 function identity(value) {
   const [alias, agent, model, reasoning] = value?.split('|') || []
   return {
@@ -58,13 +72,28 @@ function playerName(alias) {
   )
   return alias
 }
+function publishedStats(data) {
+  const saved = data.publicStats11
+  const reach =
+    saved?.reachVersion === reachVersion && Number.isFinite(saved.reach)
+      ? saved.reach
+      : stationReach(data.history.at(-1).ledger.network)
+  const stats = measures(data)
+  if (data.card) {
+    stats.adjustedTrips = data.card.metrics.adjustedTrips
+    const { alternatives, ...counts } = exploration(data)
+    stats.exploration = counts
+  }
+  return { ...stats, reachVersion, reach }
+}
+
 // Only the owning browser can schedule publication. Never put the pending
 // name in games.alias, which is also the visibility flag for every public read.
 function publication(alias, data, previous) {
   const { agent, model, reasoning } = data.profile ?? identity(previous)
   delete data.pendingAlias
   delete data.publicStats
-  data.publicStats11 = measures(data)
+  data.publicStats11 = publishedStats(data)
   data.gallery14 = highlights(data.history)
   return [playerName(alias), agent, model, reasoning]
     .join('|')
@@ -168,7 +197,11 @@ export function makeLeague(dir, databaseUrl) {
       return {
         access,
         until,
-        contract: dynamic(g.seed) ? dynamicContract : contract,
+        contract: indexed(g.seed)
+          ? planningRules(g.seed)
+          : dynamic(g.seed)
+            ? dynamicContract
+            : contract,
         ...state({ ...g, until, result, revision: Number(g.revision) + 1 }),
       }
     }
@@ -181,6 +214,8 @@ export function makeLeague(dir, databaseUrl) {
         draftLine,
         committedLine,
         steering,
+        card,
+        trials,
       } = JSON.parse(g.result)
       const done = s.index === years
       return {
@@ -205,11 +240,24 @@ export function makeLeague(dir, databaseUrl) {
         completedYears: s.index,
         status: done ? 'complete' : g.paused ? 'paused' : 'playing',
         pausedBy: g.paused,
+        ...(indexed(g.seed)
+          ? { planning: budgetLeft({ state: s, trials }, g.seed) }
+          : {}),
         summary: history.length
-          ? scorecard(
-              s,
-              history.map((h) => h.day),
-            )
+          ? {
+              ...scorecard(
+                s,
+                history.map((h) => h.day),
+              ),
+              ...(card
+                ? {
+                    score: card.index,
+                    units: 'MetroMind Index',
+                    adjustedTrips: card.metrics.adjustedTrips,
+                    indexDelta: card.delta,
+                  }
+                : {}),
+            }
           : null,
         current: done
           ? null
@@ -285,7 +333,7 @@ export function makeLeague(dir, databaseUrl) {
         page,
         total,
         size,
-        units: 'adjusted trips per day',
+        units: indexed(seed) ? 'MetroMind Index' : 'adjusted trips per day',
         entries,
         models,
       }
@@ -322,7 +370,14 @@ export function makeLeague(dir, databaseUrl) {
       return { ...g, paused, result, revision: Number(g.revision) + 1 }
     }
     async function agent(tool, args) {
-      if (tool === 'rules') return allRules
+      if (tool === 'rules') {
+        const seed = args.scenario ?? defaultCase
+        return indexed(seed)
+          ? planningRules(seed)
+          : dynamic(seed)
+            ? dynamicContract
+            : contract
+      }
       if (tool === 'leaderboard')
         return await leaderboard(args.scenario ?? defaultCase, args)
       {
@@ -368,6 +423,34 @@ export function makeLeague(dir, databaseUrl) {
           return searchStations(args.query, args.offset)
         const data = JSON.parse(g.result),
           s = data.state
+        if (
+          tool === 'scorecard' ||
+          observationTools.includes(tool) ||
+          ['evaluate', 'forecast'].includes(tool)
+        ) {
+          check(
+            indexed(g.seed),
+            'Start a Standard or Planning Lab run for v0.21 tools.',
+          )
+          if (tool === 'scorecard')
+            return {
+              rules: planningRules(g.seed).indexRules,
+              card: data.card ?? null,
+              planning: budgetLeft(data, g.seed),
+            }
+          const read = observationTools.includes(tool)
+          if (!read) check(!g.paused, 'Paused. Check state before resuming.')
+          let result
+          try {
+            result = read
+              ? diagnostics(data, g.seed, railEngine(g.seed), tool, args)
+              : experiment(data, g.seed, railEngine(g.seed), tool, args)
+          } catch (e) {
+            throw new Invalid(e.message)
+          }
+          if (!read) await observe(g, tool, data)
+          return result
+        }
         if (['quote_line', 'build_line', 'commit_works'].includes(tool)) {
           check(s.index < years, 'Run complete. Start a new run to try again.')
           check(
@@ -475,7 +558,11 @@ export function makeLeague(dir, databaseUrl) {
           await observe(g, tool, data)
           return { projection: ledger, remainingYears: years - next.index }
         }
-        const metrics = operate(railEngine(g.seed), scenarioStep, plan)
+        const observed = indexed(g.seed)
+          ? observedDay(railEngine(g.seed), scenarioStep, plan)
+          : null
+        const metrics =
+          observed?.day ?? operate(railEngine(g.seed), scenarioStep, plan)
         data.history.push({
           year: args.year,
           key: args.key,
@@ -519,6 +606,11 @@ export function makeLeague(dir, databaseUrl) {
         }
         delete data.steering
         record(data, g, tool)
+        if (observed) {
+          data.card = indexCard(data.history, next, data.card)
+          data.diagnostics = observed.diagnostics
+          delete data.requests
+        }
         data.state = next
         delete data.draftLine
         delete data.committedLine
@@ -583,6 +675,9 @@ export function makeLeague(dir, databaseUrl) {
           status,
           paired: Number(g.until) > Date.now(),
           activity: activityView(JSON.parse(g.result).activity),
+          ...(indexed(g.seed)
+            ? { exploration: exploration(JSON.parse(g.result)) }
+            : {}),
         }
         if (
           !published &&
@@ -759,7 +854,7 @@ export function makeLeague(dir, databaseUrl) {
               }
             }
             delete data.publicStats
-            if (g.alias) data.publicStats11 = measures(data)
+            if (g.alias) data.publicStats11 = publishedStats(data)
             await write(
               'UPDATE games SET result=?,revision=revision+1 WHERE id=?',
               JSON.stringify(data),
@@ -831,6 +926,9 @@ export function makeLeague(dir, databaseUrl) {
                 validatedAt: validatedAt ?? null,
                 ticketStory: ticketStory(history),
                 activity: activityView(activity),
+                ...(indexed(row.seed)
+                  ? { exploration: exploration(JSON.parse(row.result)) }
+                  : {}),
               }
             : null,
           research: research ?? null,
@@ -931,13 +1029,7 @@ export function makeLeague(dir, databaseUrl) {
           return {
             id,
             ...identity(alias),
-            network: plan && {
-              open: plan.open,
-              building: plan.building,
-              frequency: plan.frequency,
-              designs: plan.designs,
-              gpe: plan.gpe,
-            },
+            network: networkProjection(plan),
           }
         }),
       }
@@ -984,14 +1076,21 @@ export function makeLeague(dir, databaseUrl) {
       const field = databaseUrl
         ? "COALESCE(result::json->>'publicStats11',result)"
         : "COALESCE(json_extract(result,'$.publicStats11'),result)"
+      // Older publications need only their last timetable for the lookup.
+      const network = databaseUrl
+        ? "CASE WHEN result::json->'publicStats11'->>'reachVersion' = ? THEN NULL ELSE result::json->'history'->(-1)->'ledger'->>'network' END"
+        : "CASE WHEN json_extract(result,'$.publicStats11.reachVersion') = ? THEN NULL ELSE json_extract(result,'$.history[#-1].ledger.network') END"
       const rows = await db.read(
         'SELECT id,' +
           publicAlias +
           ',score,rank() OVER (ORDER BY score DESC) AS position,' +
+          network +
+          ' AS network,' +
           field +
           ' AS payload FROM games WHERE version=? AND seed=?' +
           rankedCase(seed) +
           ' AND alias IS NOT NULL ORDER BY score DESC,id LIMIT ? OFFSET ?',
+        reachVersion,
         build,
         seed,
         size + 1,
@@ -1002,15 +1101,25 @@ export function makeLeague(dir, databaseUrl) {
         next: rows.length > size ? offset + size : null,
         entries: rows
           .slice(0, size)
-          .map(({ id, alias, score, position, payload }) => {
+          .map(({ id, alias, score, position, payload, network }) => {
             const data = JSON.parse(payload)
-            const stats = data.points ? data : measures(data)
+            const {
+              reachVersion: version,
+              reach,
+              ...stats
+            } = data.points ? data : measures(data)
             return {
+              ...stats,
+              ...(indexed(seed) ? { seed } : {}),
+              reach:
+                version === reachVersion && Number.isFinite(reach)
+                  ? reach
+                  : stationReach(network ? JSON.parse(network) : null),
               id,
               ...identity(alias),
-              score,
+              score: stats.adjustedTrips ?? score,
+              ...(indexed(seed) ? { index: score } : {}),
               position: Number(position),
-              ...stats,
             }
           }),
         baselines: offset || size === 3 ? [] : baselines(seed),

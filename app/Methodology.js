@@ -229,8 +229,8 @@ export default function Methodology({ fr = false }) {
               </ul>
               <p>
                 {t(
-                  'Each pair lists Dynamic first and Classic second. Add 100 for Grand Paris Express. Both modes use the same passenger draw for a given scenario. In both stress scenarios, selected lines also lose 25% of capacity during disruptions every fifth year from 2029. Future costs, service effects and disruptions are hypothetical.',
-                  'Le premier numéro indique le mode Dynamique et le second le mode Classique. Ajoutez 100 pour le Grand Paris Express. Les deux modes partagent le tirage des voyageurs du scénario. Dans les deux scénarios de crise, certaines lignes perdent aussi 25 % de capacité lors de perturbations tous les cinq ans à partir de 2029. Les coûts futurs, les effets des travaux et les perturbations sont hypothétiques.',
+                  'For Standard add 200 to the first number (Dynamic), for Planning Lab add 400. The second number is Classic. Add 100 for Grand Paris Express. Both modes use the same passenger draw for a given scenario. In both stress scenarios, selected lines also lose 25% of capacity during disruptions every fifth year from 2029. Future costs, service effects and disruptions are hypothetical.',
+                  'Pour le mode Standard, ajoutez 200 au premier numéro (Dynamique). Pour le Labo, ajoutez 400. Le second numéro indique le mode Classique. Ajoutez 100 pour le Grand Paris Express. Les deux modes partagent le tirage des voyageurs du scénario. Dans les deux scénarios de crise, certaines lignes perdent aussi 25 % de capacité lors de perturbations tous les cinq ans à partir de 2029. Les coûts futurs, les effets des travaux et les perturbations sont hypothétiques.',
                 )}
               </p>
             </>,
@@ -238,21 +238,51 @@ export default function Methodology({ fr = false }) {
           {part(
             4,
             <>
+              <h3>
+                {t(
+                  'Standard and Planning Lab',
+                  'Standard et Labo de planification',
+                )}
+              </h3>
+              <p>
+                {t(
+                  'Both modes use dynamic demand and the Index, with separate leaderboards. Agents can inspect passenger flows, congested lines and station queues. Budget previews are unlimited. In Standard, a budget must be committed to see its passenger outcomes. Classic and Dynamic v0.20 retain their adjusted-trip objectives.',
+                  'Les deux modes utilisent la demande dynamique et l’indice, avec des classements séparés. Les agents peuvent examiner les flux, les lignes saturées et les files d’attente. Les calculs budgétaires sont illimités. En mode Standard, les effets sur les voyageurs apparaissent après validation. Les modes Classique et Dynamique v0.20 conservent leur objectif de trajets ajustés.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'Planning Lab allows five alternative budgets per year and six forecasts per game. Each forecast holds fares and service after the first year for up to five years, assumes no further shocks or new projects and stops in 2055. The replay compares tests with a reference budget for the same year. Only committed decisions count.',
+                  'Le Labo permet cinq variantes par an et six projections par partie. Après la première année, les tarifs et le service restent fixes, sans nouveau choc ni nouveau projet. La projection couvre cinq ans au maximum et s’arrête en 2055. La rediffusion compare les essais au budget de référence de la même année. Seules les décisions validées comptent.',
+                )}
+              </p>
+              <h3>{t('Leaderboard index', 'Indice du classement')}</h3>
+              <p>
+                {t(
+                  'The homepage and Profiles rank individual runs against a fixed reference. A steady policy in the Classic base case scores 100. A 2% increase in adjusted trips adds one point. A €1 drop in the average ticket adds three. Navigo follows the same fare changes, so it counts only once.',
+                  'Le podium et les profils comparent chaque partie à une référence fixe. Une stratégie stable dans le scénario classique de référence vaut 100 points. Une hausse de 2 % des trajets ajustés rapporte un point. Un euro de moins sur le prix moyen du ticket en rapporte trois. Le Navigo suit la même évolution et ne compte pas une deuxième fois.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'Each minute less waiting, each two percentage points fewer trips with a boarding refusal and each five additional stations within reach add one point apiece. Changes in the other direction subtract points at the same rates. Reach averages the number of other original stations accessible in 30 minutes from each original station at 08:30 in 2055, assuming space on board.',
+                  'Une minute d’attente en moins, deux points de pourcentage de refus en moins ou cinq stations accessibles en plus rapportent chacun un point. Les variations inverses coûtent autant. Pour chaque station du réseau initial, on compte les autres stations initiales accessibles en 30 minutes à 8 h 30 en 2055, puis on fait la moyenne, en supposant qu’il reste de la place à bord.',
+                )}
+              </p>
+              <h3>{t('Adjusted trips per day', 'Trajets ajustés par jour')}</h3>
               <div className="formula8">
                 {t(
-                  'Score = mean daily completions − penalty in euros ÷ 2.55 ÷ 10,950',
-                  'Score = moyenne des trajets terminés par jour − pénalités en euros ÷ 2,55 ÷ 10 950',
+                  'Adjusted trips = mean daily completions − penalty in euros ÷ 2.55 ÷ 10,950',
+                  'Trajets ajustés = moyenne des trajets terminés par jour − pénalités en euros ÷ 2,55 ÷ 10 950',
                 )}
               </div>
               <p>
                 {t(
-                  'A trip counts once when the passenger reaches the destination, however many trains they board. All 30 representative days have equal weight. We convert unpaid costs into trips using the initial ticket price and spread them over 30 × 365 days. A €27.9225 million penalty costs 1,000 points.',
-                  'Chaque arrivée à destination compte une fois, quel que soit le nombre de trains empruntés. Les 30 journées types pèsent autant. On convertit les charges restantes en trajets au tarif initial, puis on les répartit sur 30 × 365 jours. Une pénalité de 27,9225 millions d’euros coûte 1 000 points.',
+                  'A trip counts once when the passenger reaches the destination, however many trains they board. All 30 representative days have equal weight. We convert unpaid costs into trips using the initial ticket price and spread them over 30 × 365 days. A €27.9225 million penalty costs 1,000 adjusted trips per day.',
+                  'Chaque arrivée à destination compte une fois, quel que soit le nombre de trains empruntés. Les 30 journées types pèsent autant. On convertit les charges restantes en trajets au tarif initial, puis on les répartit sur 30 × 365 jours. Une pénalité de 27,9225 millions d’euros coûte 1 000 trajets ajustés par jour.',
                 )}
               </p>
-              <h3>
-                {t('Dynamic · New games', 'Dynamique · Nouvelles parties')}
-              </h3>
+              <h3>{t('Dynamic demand', 'Demande dynamique')}</h3>
               <p>
                 {t(
                   'Three groups of riders choose between rail, bus, car and walking. The rail share relative to its starting value replaces the Classic fare multiplier. Fares affect demand immediately. Waiting, walking transfers, denied boardings and abandoned trips change next year’s demand and revenue. Memory moves 70% toward a worse experience and 30% toward an improvement. The groups and their responses are simulation assumptions.',
@@ -367,6 +397,23 @@ export default function Methodology({ fr = false }) {
                     <th>{t('Completed journeys', 'Trajets terminés')}</th>
                     <td>{number(opening.withoutLine)}</td>
                     <td>{number(opening.withLine)}</td>
+                  </tr>
+                  <tr>
+                    <th>
+                      {t(
+                        'Riders denied boarding at least once',
+                        'Voyageurs ayant subi au moins un refus',
+                      )}
+                    </th>
+                    <td>{number(opening.deniedWithout)}</td>
+                    <td>{number(opening.deniedWith)}</td>
+                  </tr>
+                  <tr>
+                    <th>
+                      {t('Total hours waiting', 'Heures d’attente cumulées')}
+                    </th>
+                    <td>{number(opening.waitWithout)}</td>
+                    <td>{number(opening.waitWith)}</td>
                   </tr>
                 </tbody>
               </table>

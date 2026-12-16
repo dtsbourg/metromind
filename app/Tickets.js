@@ -1,4 +1,5 @@
 'use client'
+import { indexed } from '../sim/cases.mjs'
 import { caseName } from '../lib/caseNames.mjs'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Download, Tickets } from 'lucide-react'
@@ -61,7 +62,10 @@ function Slip({ ticket, fr }) {
         <span>
           {status}
           {score != null
-            ? ' · ' + Math.round(score).toLocaleString(fr ? 'fr-FR' : 'en-US')
+            ? ' · ' +
+              (indexed(seed)
+                ? score.toFixed(2).replace('.', fr ? ',' : '.')
+                : Math.round(score).toLocaleString(fr ? 'fr-FR' : 'en-US'))
             : ''}
         </span>
         <span>

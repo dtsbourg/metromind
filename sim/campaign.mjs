@@ -7,6 +7,7 @@ import { years, money } from './finance.mjs'
 // Running this inside the decision transaction keeps retries idempotent.
 export function operate({ world, day }, step, plan) {
   const { ledger, next } = step
+  const { monitor, ...serviceDay } = day
   const metrics = simulate(world, day, ledger, next.index - 1).metrics
   if (!next.mobility) return metrics
   const m = next.mobility
@@ -22,7 +23,7 @@ export function operate({ world, day }, step, plan) {
       memo: 'Automatic continuation',
     }
     const { ledger: l, next: end } = advance(next, hold, { unattended: true })
-    const check = simulate(world, day, l, years).metrics
+    const check = simulate(world, serviceDay, l, years).metrics
     m.audit = {
       year: l.year,
       completed: check.completed,

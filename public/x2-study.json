@@ -6,210 +6,330 @@
       "boardings": 0,
       "withLine": 7450523,
       "withoutLine": 7450523,
-      "difference": 0
+      "difference": 0,
+      "deniedWith": 106983,
+      "deniedWithout": 106983,
+      "waitWith": 760204.866,
+      "waitWithout": 760204.866
     },
     {
       "year": 2027,
       "boardings": 0,
       "withLine": 7421855,
       "withoutLine": 7421855,
-      "difference": 0
+      "difference": 0,
+      "deniedWith": 103124,
+      "deniedWithout": 103124,
+      "waitWith": 756818.429,
+      "waitWithout": 756818.429
     },
     {
       "year": 2028,
       "boardings": 0,
       "withLine": 7393073,
       "withoutLine": 7393073,
-      "difference": 0
+      "difference": 0,
+      "deniedWith": 98631,
+      "deniedWithout": 98631,
+      "waitWith": 753533.538,
+      "waitWithout": 753533.538
     },
     {
       "year": 2029,
       "boardings": 0,
       "withLine": 7429432,
       "withoutLine": 7429432,
-      "difference": 0
+      "difference": 0,
+      "deniedWith": 103833,
+      "deniedWithout": 103833,
+      "waitWith": 757903.153,
+      "waitWithout": 757903.153
     },
     {
       "year": 2030,
       "boardings": 0,
       "withLine": 7465870,
       "withoutLine": 7465870,
-      "difference": 0
+      "difference": 0,
+      "deniedWith": 109117,
+      "deniedWithout": 109117,
+      "waitWith": 762081.817,
+      "waitWithout": 762081.817
     },
     {
       "year": 2031,
       "boardings": 39653,
       "withLine": 7502367,
       "withoutLine": 7502203,
-      "difference": 164
+      "difference": 164,
+      "deniedWith": 104316,
+      "deniedWithout": 112567,
+      "waitWith": 768175.772,
+      "waitWithout": 769050.312
     },
     {
       "year": 2032,
       "boardings": 39850,
       "withLine": 7538768,
       "withoutLine": 7538604,
-      "difference": 164
+      "difference": 164,
+      "deniedWith": 109545,
+      "deniedWithout": 118145,
+      "waitWith": 772455.752,
+      "waitWithout": 773348.705
     },
     {
       "year": 2033,
       "boardings": 40034,
       "withLine": 7575196,
       "withoutLine": 7575030,
-      "difference": 166
+      "difference": 166,
+      "deniedWith": 115004,
+      "deniedWithout": 124165,
+      "waitWith": 776702.118,
+      "waitWithout": 777610.978
     },
     {
       "year": 2034,
       "boardings": 40261,
       "withLine": 7611582,
       "withoutLine": 7611439,
-      "difference": 143
+      "difference": 143,
+      "deniedWith": 119832,
+      "deniedWithout": 128979,
+      "waitWith": 781240.532,
+      "waitWithout": 782186.134
     },
     {
       "year": 2035,
       "boardings": 40457,
       "withLine": 7647877,
       "withoutLine": 7647732,
-      "difference": 145
+      "difference": 145,
+      "deniedWith": 125022,
+      "deniedWithout": 134561,
+      "waitWith": 785530.751,
+      "waitWithout": 786491.155
     },
     {
       "year": 2036,
       "boardings": 40624,
       "withLine": 7684236,
       "withoutLine": 7684092,
-      "difference": 144
+      "difference": 144,
+      "deniedWith": 130668,
+      "deniedWithout": 140879,
+      "waitWith": 789802.298,
+      "waitWithout": 790780.781
     },
     {
       "year": 2037,
       "boardings": 40825,
       "withLine": 7720463,
       "withoutLine": 7720319,
-      "difference": 144
+      "difference": 144,
+      "deniedWith": 136267,
+      "deniedWithout": 146926,
+      "waitWith": 794303.838,
+      "waitWithout": 795294.468
     },
     {
       "year": 2038,
       "boardings": 41030,
       "withLine": 7756844,
       "withoutLine": 7756700,
-      "difference": 144
+      "difference": 144,
+      "deniedWith": 141782,
+      "deniedWithout": 152989,
+      "waitWith": 798639.71,
+      "waitWithout": 799648.683
     },
     {
       "year": 2039,
       "boardings": 41199,
       "withLine": 7793133,
       "withoutLine": 7792987,
-      "difference": 146
+      "difference": 146,
+      "deniedWith": 147294,
+      "deniedWithout": 159039,
+      "waitWith": 803091.882,
+      "waitWithout": 804127.371
     },
     {
       "year": 2040,
       "boardings": 41404,
       "withLine": 7829416,
       "withoutLine": 7829270,
-      "difference": 146
+      "difference": 146,
+      "deniedWith": 152868,
+      "deniedWithout": 165267,
+      "waitWith": 807549.536,
+      "waitWithout": 808623.031
     },
     {
       "year": 2041,
       "boardings": 41598,
       "withLine": 7865704,
       "withoutLine": 7865558,
-      "difference": 146
+      "difference": 146,
+      "deniedWith": 158618,
+      "deniedWithout": 171714,
+      "waitWith": 811946.095,
+      "waitWithout": 813066.996
     },
     {
       "year": 2042,
       "boardings": 41788,
       "withLine": 7902060,
       "withoutLine": 7901913,
-      "difference": 147
+      "difference": 147,
+      "deniedWith": 165276,
+      "deniedWithout": 179072,
+      "waitWith": 816497.389,
+      "waitWithout": 817675.276
     },
     {
       "year": 2043,
       "boardings": 41973,
       "withLine": 7938245,
       "withoutLine": 7938097,
-      "difference": 148
+      "difference": 148,
+      "deniedWith": 172216,
+      "deniedWithout": 186664,
+      "waitWith": 821099.189,
+      "waitWithout": 822325.069
     },
     {
       "year": 2044,
       "boardings": 42213,
       "withLine": 7974447,
       "withoutLine": 7974300,
-      "difference": 147
+      "difference": 147,
+      "deniedWith": 178577,
+      "deniedWithout": 193581,
+      "waitWith": 825623.746,
+      "waitWithout": 826885.249
     },
     {
       "year": 2045,
       "boardings": 42346,
       "withLine": 8010794,
       "withoutLine": 8010644,
-      "difference": 150
+      "difference": 150,
+      "deniedWith": 184801,
+      "deniedWithout": 200467,
+      "waitWith": 830197.112,
+      "waitWithout": 831515.777
     },
     {
       "year": 2046,
       "boardings": 42600,
       "withLine": 8047094,
       "withoutLine": 8046945,
-      "difference": 149
+      "difference": 149,
+      "deniedWith": 192461,
+      "deniedWithout": 208830,
+      "waitWith": 834892.905,
+      "waitWithout": 836264.574
     },
     {
       "year": 2047,
       "boardings": 42752,
       "withLine": 8083406,
       "withoutLine": 8083250,
-      "difference": 156
+      "difference": 156,
+      "deniedWith": 199219,
+      "deniedWithout": 216237,
+      "waitWith": 839475.137,
+      "waitWithout": 840868.496
     },
     {
       "year": 2048,
       "boardings": 42949,
       "withLine": 8119783,
       "withoutLine": 8119615,
-      "difference": 168
+      "difference": 168,
+      "deniedWith": 206116,
+      "deniedWithout": 223978,
+      "waitWith": 844122.066,
+      "waitWithout": 845563.56
     },
     {
       "year": 2049,
       "boardings": 43148,
       "withLine": 8156064,
       "withoutLine": 8155888,
-      "difference": 176
+      "difference": 176,
+      "deniedWith": 213410,
+      "deniedWithout": 232026,
+      "waitWith": 848916.936,
+      "waitWithout": 850395.163
     },
     {
       "year": 2050,
       "boardings": 43317,
       "withLine": 8192233,
       "withoutLine": 8192053,
-      "difference": 180
+      "difference": 180,
+      "deniedWith": 221619,
+      "deniedWithout": 241182,
+      "waitWith": 853729.857,
+      "waitWithout": 855266.611
     },
     {
       "year": 2051,
       "boardings": 43537,
       "withLine": 8228329,
       "withoutLine": 8228150,
-      "difference": 179
+      "difference": 179,
+      "deniedWith": 230558,
+      "deniedWithout": 251071,
+      "waitWith": 858462.353,
+      "waitWithout": 860061.224
     },
     {
       "year": 2052,
       "boardings": 43718,
       "withLine": 8264465,
       "withoutLine": 8264285,
-      "difference": 180
+      "difference": 180,
+      "deniedWith": 238812,
+      "deniedWithout": 260611,
+      "waitWith": 863200.466,
+      "waitWithout": 864868.757
     },
     {
       "year": 2053,
       "boardings": 43915,
       "withLine": 8300631,
       "withoutLine": 8300450,
-      "difference": 181
+      "difference": 181,
+      "deniedWith": 247303,
+      "deniedWithout": 270545,
+      "waitWith": 868070.745,
+      "waitWithout": 869832.42
     },
     {
       "year": 2054,
       "boardings": 44131,
       "withLine": 8336847,
       "withoutLine": 8336663,
-      "difference": 184
+      "difference": 184,
+      "deniedWith": 256955,
+      "deniedWithout": 281237,
+      "waitWith": 872968.546,
+      "waitWithout": 874781.666
     },
     {
       "year": 2055,
       "boardings": 44307,
       "withLine": 8372991,
       "withoutLine": 8372808,
-      "difference": 183
+      "difference": 183,
+      "deniedWith": 266789,
+      "deniedWithout": 292701,
+      "waitWith": 877978.914,
+      "waitWithout": 879923.459
     }
   ],
   "withLine": {

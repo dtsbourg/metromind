@@ -13,8 +13,11 @@ export default async function ResultsPage({ searchParams, fr = false }) {
   let data
   try {
     data = await league().results(seed)
-    // Show the populated Classic board until the first Dynamic publication.
-    if (!params.case && !data.entries.length) data = await league().results(11)
+    if (!params.case)
+      for (const fallback of [611, 211, 11]) {
+        if (data.entries.length) break
+        data = await league().results(fallback)
+      }
   } catch {
     data = { seed, entries: [], baselines: [], error: true }
   }
@@ -25,9 +28,13 @@ export default async function ResultsPage({ searchParams, fr = false }) {
         initial={data}
         initialWeights={params.weights}
         panel={
-          ['priorities', 'research'].includes(params.board)
+          ['profiles', 'family', 'priorities', 'research'].includes(
+            params.board,
+          )
             ? params.board
-            : 'official'
+            : params.view || ['official', 'analysis'].includes(params.board)
+              ? 'analysis'
+              : 'profiles'
         }
         initialView={
           ['score', 'scatter'].includes(params.view) ? params.view : 'time'

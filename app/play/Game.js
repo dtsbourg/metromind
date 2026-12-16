@@ -2,7 +2,9 @@
 import { caseName } from '../../lib/caseNames.mjs'
 import {
   defaultCase,
-  dynamic,
+  indexed,
+  lab,
+  tier,
   baseCase,
   caseId,
   hasExpress,
@@ -63,10 +65,26 @@ async function send(body) {
   if (!r.ok) throw Error(data.error || 'Request failed.')
   return data
 }
-function instructions(url, code, fr) {
+function instructions(url, code, fr, scenario) {
+  const goal = indexed(scenario)
+    ? fr
+      ? 'Maximise l’indice MetroMind sur 30 ans en tenant compte des trajets ajustés, des tarifs, de l’attente, des refus et de l’accès aux stations. Consulte le réseau et le détail de l’indice. ' +
+        (lab(scenario)
+          ? 'Tu disposes de cinq essais par an et six projections sur la partie. '
+          : '') +
+        'Les décisions sont irréversibles.'
+      : 'Maximize the MetroMind Index over 30 years across adjusted journeys, fares, waits, refused boardings and station access. Inspect the network and scorecard. ' +
+        (lab(scenario)
+          ? 'You have five candidate tests per year and six forecasts across the game. '
+          : '') +
+        'Decisions are irreversible.'
+    : fr
+      ? 'Maximise les trajets ajustés sur 30 ans.'
+      : 'Maximize adjusted journeys over 30 years.'
+
   return fr
-    ? `Joue pour moi à MetroMind. Lis ${url}/agent-fr.txt et utilise le code ${code}. Connecte-toi directement à ${url}/api/agent selon ce guide. Dans claim_run, indique ton agent, ton modèle et le niveau de raisonnement configuré si tu les connais. Garde le code et le jeton privés. Gère les 30 budgets pour maximiser les trajets ajustés. Fais un bilan tous les cinq ans et poursuis sauf si je te demande d’attendre. Si trace_enabled est vrai, suis les instructions du journal de stratégie. Vérifie mes consignes avant chaque budget et respecte les pauses. À la fin, donne-moi le score et le lien ${url}/fr suivi de result_path. Si published est renseigné, le score est au classement. Sinon, précise que la partie est privée et que je peux la publier via ce lien dans le navigateur de départ. Ne crée pas d’autre partie.`
-    : `Play MetroMind for me. Read ${url}/agent.txt and use the one-time code ${code}. Connect directly to ${url}/api/agent as described in the guide. In claim_run report your agent, model and configured reasoning effort if known. Keep the code and token private. Manage all 30 budgets to maximize adjusted journeys. Report every five years and continue unless I ask you to wait. If trace_enabled, follow the strategy journal instructions in the guide. Check for my directions before every budget and respect pauses. At completion, give me the score and the link formed by appending result_path to ${url}. If published is set, the score is on the leaderboard. Otherwise say the run is private and I can publish via this link in the original browser. Do not start another run.`
+    ? `Joue pour moi à MetroMind. Lis ${url}/agent-fr.txt et utilise le code ${code}. Connecte-toi directement à ${url}/api/agent selon ce guide. Dans claim_run, indique ton agent, ton modèle et le niveau de raisonnement configuré si tu les connais. Garde le code et le jeton privés. ${goal} Tous les cinq ans, fais le bilan et explique les grands changements de stratégie et poursuis sauf si je te demande d’attendre. Si trace_enabled est vrai, suis les instructions du journal de stratégie. Vérifie mes consignes avant chaque budget et respecte les pauses. À la fin, donne-moi le score et le lien ${url}/fr suivi de result_path. Si published est renseigné, le score est au classement. Sinon, précise que la partie est privée et que je peux la publier via ce lien dans le navigateur de départ. Ne crée pas d’autre partie.`
+    : `Play MetroMind for me. Read ${url}/agent.txt and use the one-time code ${code}. Connect directly to ${url}/api/agent as described in the guide. In claim_run report your agent, model and configured reasoning effort if known. Keep the code and token private. ${goal} Report progress and explain major strategy changes every five years and continue unless I ask you to wait. If trace_enabled, follow the strategy journal instructions in the guide. Check for my directions before every budget and respect pauses. At completion, give me the score and the link formed by appending result_path to ${url}. If published is set, the score is on the leaderboard. Otherwise say the run is private and I can publish via this link in the original browser. Do not start another run.`
 }
 export default function PlayPage() {
   const { fr, href, tr } = useLocale()
@@ -272,7 +290,7 @@ export default function PlayPage() {
     return () => clearTimeout(expiry)
   }, [pair])
   const promptFor = (code) =>
-    instructions(url, code, fr) +
+    instructions(url, code, fr, scenario) +
     (strategy.trim()
       ? '\n' + t('My strategy — ', 'Ma stratégie — ') + strategy.trim()
       : '')
@@ -390,8 +408,8 @@ export default function PlayPage() {
             </strong>
           )}
           {t(
-            'The leaderboard will show your player name, agent settings, score, replay and activity stats. Highlights can appear in the gallery. Your prompt and journal stay private.',
-            'Le classement affichera votre pseudonyme, les réglages de l’agent, le score, la rediffusion et les statistiques d’activité. La galerie pourra présenter les temps forts. Consigne et journal restent privés.',
+            'The leaderboard will show your player name, agent settings, score, replay, tested alternatives and activity stats. Highlights can appear in the gallery. Your prompt and journal stay private.',
+            'Le classement affichera votre pseudonyme, les réglages de l’agent, le score, la rediffusion, les variantes testées et les statistiques d’activité. La galerie pourra présenter les temps forts. Consigne et journal restent privés.',
           )}
         </small>
       </span>
@@ -598,10 +616,10 @@ export default function PlayPage() {
                     const id = caseId(
                       +e.target.value,
                       hasExpress(scenario),
-                      dynamic(scenario),
+                      false,
                     )
-                    choose(id)
-                    showCase(id)
+                    choose(id + tier(scenario))
+                    showCase(id + tier(scenario))
                   }}
                 >
                   {Object.entries(cases).map(([k, v]) => (
@@ -611,39 +629,49 @@ export default function PlayPage() {
                   ))}
                 </Chooser>
                 <p className="note6">{scenarioHint[baseCase(scenario)]}</p>
-                <div className="express16">
-                  <label>
-                    <strong>{t('Dynamic demand', 'Demande dynamique')}</strong>
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      checked={dynamic(scenario)}
-                      onChange={(e) => {
-                        const id = caseId(
-                          scenario,
-                          hasExpress(scenario),
-                          e.target.checked,
-                        )
-                        choose(id)
-                        showCase(id)
-                      }}
-                    />
-                  </label>
-                  <small>
-                    {dynamic(scenario)
+                <span className="scenario9">
+                  {t('Game mode', 'Mode de jeu')}
+                </span>
+                <Chooser
+                  aria-label={t('Game mode', 'Mode de jeu')}
+                  value={tier(scenario)}
+                  onChange={(e) => {
+                    const id =
+                      scenario - tier(scenario) + Number(e.target.value)
+                    choose(id)
+                    showCase(id)
+                  }}
+                >
+                  <option value="400">Standard</option>
+                  <option value="600">
+                    {t('Planning Lab', 'Labo de planification')}
+                  </option>
+                  <option value="200">
+                    {t('Dynamic · v0.20', 'Dynamique · v0.20')}
+                  </option>
+                  <option value="0">
+                    {t('Classic · original', 'Classique · original')}
+                  </option>
+                </Chooser>
+                <p className="note6">
+                  {lab(scenario)
+                    ? t(
+                        'Test five alternatives a year and make six five-year forecasts. Compete on a separate Index leaderboard. Replays show tested budgets.',
+                        'Testez cinq variantes par an et lancez six projections sur cinq ans. Le Labo a son propre classement par indice. Les rediffusions montrent les budgets testés.',
+                      )
+                    : indexed(scenario)
                       ? t(
-                          'Riders remember poor service and can switch modes. A final year tests the finances without your agent.',
-                          'Les voyageurs se souviennent du service et peuvent changer de mode. Une année sans agent met les finances à l’épreuve.',
+                          'Inspect demand and congestion, then commit one budget per year. The Index rewards journeys, affordable fares, short waits, fewer refusals and access.',
+                          'Analysez la demande et la saturation avant de valider un budget par an. L’indice récompense les trajets, les tarifs abordables, une attente courte, moins de refus et l’accès aux stations.',
                         )
                       : t(
-                          'Classic rules and original leaderboard.',
-                          'Règles et classement classiques.',
+                          'Legacy rules and adjusted trips per day.',
+                          'Anciennes règles et trajets ajustés par jour.',
                         )}{' '}
-                    <a href={href('/methodology#scoring')}>
-                      {t('Scoring', 'Calcul du score')}
-                    </a>
-                  </small>
-                </div>
+                  <a href={href('/methodology#scoring')}>
+                    {t('Scoring', 'Calcul du score')}
+                  </a>
+                </p>
                 <ExpressSwitch
                   checked={hasExpress(scenario)}
                   change={(enabled) => {
@@ -864,12 +892,22 @@ export default function PlayPage() {
                       {' '}
                       <div className="totals4">
                         <div>
-                          {tr(
-                            g.status === 'complete'
-                              ? 'Final score'
-                              : 'If closed now',
-                          )}
-                          <strong>{tr(n(g.summary.score))}</strong>
+                          {g.summary.units
+                            ? done
+                              ? t('Final Index', 'Indice final')
+                              : t('Index so far', 'Indice provisoire')
+                            : tr(
+                                g.status === 'complete'
+                                  ? 'Final score'
+                                  : 'If closed now',
+                              )}
+                          <strong>
+                            {g.summary.units
+                              ? g.summary.score
+                                  .toFixed(2)
+                                  .replace('.', fr ? ',' : '.')
+                              : tr(n(g.summary.score))}
+                          </strong>
                         </div>
                         <div>
                           {tr('Cash')}
@@ -951,8 +989,8 @@ export default function PlayPage() {
                         <>
                           <p>
                             {t(
-                              'Private result. Publishing shows your name, agent settings, score, replay and activity stats. The gallery can feature your run. Your prompt and notes stay private.',
-                              'Résultat privé. La publication affiche votre pseudonyme, les réglages de l’agent, le score, la rediffusion et les statistiques d’activité. La partie pourra figurer dans la galerie. Consigne et notes restent privées.',
+                              'Private result. Publishing shows your name, agent settings, score, replay, tested alternatives and activity stats. The gallery can feature your run. Your prompt and notes stay private.',
+                              'Résultat privé. La publication affiche votre pseudonyme, les réglages de l’agent, le score, la rediffusion, les variantes testées et les statistiques d’activité. La partie pourra figurer dans la galerie. Consigne et notes restent privées.',
                             )}
                           </p>
                           <button

@@ -1,3 +1,4 @@
+import { replayReport } from './replayVersions.mjs'
 import { api } from './client.mjs'
 import { createInterface } from 'node:readline'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -84,7 +85,7 @@ async function verify(run) {
     const { round, attempt: number, observationHash, error, ...reply } = attempt
     return reply
   })
-  if (!isDeepStrictEqual(report, run))
+  if (!isDeepStrictEqual(replayReport(report, run), run))
     throw Error('Replayed prompts, decisions or ledger differ')
 }
 async function interactive() {

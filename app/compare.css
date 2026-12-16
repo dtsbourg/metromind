@@ -138,7 +138,7 @@
 .podiumGrid13 {
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(185px, 0.72fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(110px, 0.4fr);
   gap: clamp(12px, 2.8vw, 50px);
 }
 .podiumLabel13 {
@@ -151,7 +151,7 @@
 .podiumLabel13 span:nth-child(2) {
   text-align: center;
 }
-.podiumLabel13 span:last-child {
+.podiumLabel13 > span:last-child {
   text-align: right;
 }
 .podium13 a.podiumLine13 {
@@ -167,10 +167,32 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.podiumLine13 > svg {
-  width: 100%;
-  max-width: 350px;
-  justify-self: center;
+.podiumStats {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(4, 1fr);
+  gap: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.podiumLine13 .podiumStats {
+  font-size: clamp(17px, 1.4vw, 23px);
+  font-weight: 690;
+}
+.podiumStats [data-best='true'] {
+  color: #7ce8d4;
+}
+.podiumStats small {
+  display: none;
+}
+.winner13 b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.winner13 .mark9 {
+  flex: none;
+  width: 1em;
+  height: 1em;
 }
 .winner13 {
   gap: 15px;
@@ -223,16 +245,26 @@
   font-size: 15px;
   color: #cfdbed;
 }
-@media (max-width: 840px) {
+@media (max-width: 1000px) {
   .podiumGrid13 {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 7px 10px;
   }
-  .podiumLine13 > svg {
+  .podiumLine13 .podiumStats {
     grid-row: 2;
     grid-column: 1/-1;
-    max-width: none;
-    height: 45px;
+    font-size: 16px;
+    margin-top: 6px;
+    gap: 3px;
+  }
+  .podiumStats small {
+    display: block;
+    font-size: 12px;
+    color: #cfdbed;
+    font-weight: 560;
+  }
+  .podiumLabel13 .podiumStats {
+    display: none;
   }
   .podiumLine13 strong {
     gap: 2px;
@@ -256,10 +288,10 @@
     font-size: 13px;
     padding-top: 16px;
   }
-  .podiumLabel13 span:first-child {
+  .podiumLabel13 > span:first-child {
     width: 100%;
   }
-  .podiumLabel13 span:last-child {
+  .podiumLabel13 > span:last-child {
     display: none;
   }
   .podiumFoot13 {
@@ -273,7 +305,7 @@
 .podiumLine13 strong small {
   display: none;
 }
-@media (max-width: 840px) {
+@media (max-width: 1000px) {
   .podiumLine13 strong {
     display: grid;
     grid-template-columns: auto auto;

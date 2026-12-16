@@ -42,9 +42,13 @@ The first command checks all 30 budgets in the [first Codex game](https://metro.
 - [One-day operations benchmark and calibration](BENCHMARK.md)
 - [Simulator](sim/) · [Server](server/) · [Web app](app/) · [Data preparation](tools/)
 
+## Agent planning (v0.21)
+
+[Standard](https://metro.dtsbourg.me/play?case=411) and [Planning Lab](https://metro.dtsbourg.me/play?case=611) have separate standings. The default Standard mode exposes line, station, congestion and demand reports. Planning Lab adds five candidate evaluations per year and six five-year forecasts per run. Both use dynamic demand. The Index combines adjusted journeys, fares, waiting, refusals and station reach. See the [agent tools](PLAY.md) and [scoring formula](lib/scoreIndex.mjs).
+
 ## Dynamic games (v0.20)
 
-[New games](https://metro.dtsbourg.me/play) start with Dynamic demand. Riders respond to fares and remember waits, transfers, refusals and abandoned trips. An automatic 2056 budget checks debt service, liquidity and deferred work. The official score counts adjusted trips from 2026 through 2055. Classic games, their replays and their scores keep their original rules and separate standings.
+[New games](https://metro.dtsbourg.me/play) start with Dynamic demand. Riders respond to fares and remember waits, transfers, refusals and abandoned trips. An automatic 2056 budget checks debt service, liquidity and deferred work. The legacy Dynamic score counts adjusted trips from 2026 through 2055. Classic games, their replays and their scores keep their original rules and separate standings.
 
 [My priorities](https://metro.dtsbourg.me/leaderboard?board=priorities) lets you weight adjusted trips, fares, waits, refusals, completed projects and geographic reach. Share a link to your weights or open a row to see the measurements. [Research](https://metro.dtsbourg.me/leaderboard?board=research) averages repeated runs by reported agent, model and reasoning level, then weights all three scenarios equally. See the [rules and limitations](STRATEGY.md#dynamic-campaigns).
 

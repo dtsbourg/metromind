@@ -17,6 +17,8 @@ import {
 import { duration } from '../lib/duration.mjs'
 import { useLocale } from './locale'
 const labels = {
+  evaluate: ['Alternatives tested', 'Variantes testées', Calculator],
+  forecast: ['Forecast simulated', 'Projection réalisée', Activity],
   claim: ['Agent connected', 'Agent connecté', Radio],
   disconnect: ['Access closed', 'Accès fermé', CircleX],
   preview: ['Budget tested', 'Budget testé', Calculator],
@@ -122,6 +124,9 @@ export default function AgentActivity({ run, year, jump, compact = false }) {
               {t('First budget', '1ᵉʳ budget')}
             </div>
           </div>
+          {!!run.exploration?.alternatives?.length && (
+            <Experiments data={run.exploration} fr={fr} jump={jump} />
+          )}
           {measured && (
             <>
               <div className="split13">
@@ -189,5 +194,89 @@ export default function AgentActivity({ run, year, jump, compact = false }) {
         </div>
       )}
     </section>
+  )
+}
+
+function Experiments({ data, fr, jump }) {
+  const t = (a, b) => (fr ? b : a)
+  const fmt = (v, digits = 0) =>
+    v.toLocaleString(fr ? 'fr-FR' : 'en-US', {
+      signDisplay: 'exceptZero',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    })
+  return (
+    <details className="trials21">
+      <summary>
+        {data.evaluations} {t('alternatives', 'variantes')} · {data.forecasts}{' '}
+        {t('forecasts', 'projections')}
+      </summary>
+      <p>
+        {data.early} {t('tests before 2035', 'essais avant 2035')} ·{' '}
+        {data.policyChanges} {t('budget changes', 'changements de budget')}
+      </p>
+      <p>
+        {t(
+          'Differences from the reference budget in the same year. A check marks a matching first budget. Later decisions can change the outcome.',
+          'Écarts par rapport au budget de référence de la même année. Une coche indique que le premier budget a été retenu. Les décisions suivantes peuvent modifier le résultat.',
+        )}
+      </p>
+      <ol>
+        {data.alternatives.map(
+          (
+            {
+              year,
+              end,
+              indexDelta,
+              delta,
+              denied,
+              completed,
+              actual,
+              plan,
+              chosen,
+            },
+            i,
+          ) => (
+            <li key={i}>
+              <b>
+                {chosen ? '✓ ' : ''}
+                {year}
+                {end > year ? ' → ' + end : ''} · {fmt(indexDelta, 3)}{' '}
+                {t('Index points', 'points d’indice')}
+              </b>
+              <span>
+                {t('Fares', 'Tarifs')} {fmt(plan.price)}% ·{' '}
+                {t('Upkeep', 'Entretien')} {plan.upkeep}% · {t('Fleet', 'Parc')}{' '}
+                {plan.fleet}% · {t('Loan cap', 'Plafond')} {plan.bonds} M€
+              </span>
+              <span>
+                {[
+                  ...plan.start,
+                  ...Object.entries(plan.frequency).map(
+                    ([k, v]) => k + ' ' + fmt(v) + '%',
+                  ),
+                  ...(plan.custom ? [t('Custom line', 'Ligne créée')] : []),
+                ].join(' · ')}
+              </span>
+              <span>
+                {fmt(delta)} {t('trips/day', 'trajets/j')} · {fmt(denied)}{' '}
+                {t('refused', 'refus')}
+              </span>
+              {end > year && actual != null && (
+                <span>
+                  {end} · {t('Actual vs forecast', 'Réalisé vs prévision')}{' '}
+                  {fmt(actual - completed)} {t('trips/day', 'trajets/j')}
+                </span>
+              )}
+              {jump && actual != null && (
+                <button type="button" onClick={() => jump(end - 2026)}>
+                  {t('See', 'Voir')} {end} →
+                </button>
+              )}
+            </li>
+          ),
+        )}
+      </ol>
+    </details>
   )
 }

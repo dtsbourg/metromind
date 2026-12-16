@@ -1,7 +1,7 @@
 import { Bot } from 'lucide-react'
 import { useLocale } from './locale'
 
-import { mark } from '../lib/agentMarks.mjs'
+import { mark, modelLabel } from '../lib/agentMarks.mjs'
 export function AgentLogo({ name, model }) {
   const icon = mark(name) || mark(model)
   return icon ? (
@@ -43,11 +43,11 @@ const effortFr = {
 export default function Agent({ profile, example = false }) {
   const { fr } = useLocale()
   const { agent, model, reasoning } = example
-    ? { agent: 'Codex' }
+    ? { agent: 'Codex', model: profile?.model }
     : profile || {}
   const parts = [
     agent,
-    model !== agent && model,
+    model !== agent && modelLabel({ agent, model }, fr),
     reasoning &&
       (fr
         ? 'Raisonnement ' + effortFr[reasoning]

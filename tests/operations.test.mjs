@@ -1,3 +1,4 @@
+import { replayReport } from '../sim/replayVersions.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -197,7 +198,7 @@ test('calibrated entries reconcile in each draw, and all replay ledgers match', 
         { attempts, ...expected } = file.runs[i]
       for (const row of expected.history) s.step(row.plan)
       const actual = s.report()
-      assert.deepEqual(actual, expected)
+      assert.deepEqual(replayReport(actual, expected), expected)
       const t = actual.totals
       assert.equal(t.entered, calibration.targetEntries)
       assert.ok(t.peopleDenied <= t.deniedAttempts)

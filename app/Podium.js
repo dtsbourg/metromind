@@ -1,4 +1,5 @@
 'use client'
+import { modelLabel } from '../lib/agentMarks.mjs'
 import { numberBadge, metroColors } from '../lib/metro.mjs'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ArrowRight, Trophy } from 'lucide-react'
@@ -6,9 +7,10 @@ import { defaultCase } from '../sim/cases.mjs'
 import { caseName } from '../lib/caseNames.mjs'
 import { copy } from './copy'
 import { AgentLogo } from './Agent'
+import { profileFormat } from './ResultTools'
 
 export default function Podium({ fr }) {
-  const { href, number } = copy(fr)
+  const { href } = copy(fr)
   const t = (en, f) => (fr ? f : en)
   const [{ runs, seed }, set] = useState({})
   useEffect(() => {
@@ -16,7 +18,7 @@ export default function Podium({ fr }) {
     async function update() {
       if (document.hidden) return
       try {
-        for (const seed of [defaultCase, 11]) {
+        for (const seed of [defaultCase, 611, 211, 11]) {
           const response = await fetch(
             '/api/standings?case=' + seed + '&view=podium',
             {
@@ -46,17 +48,17 @@ export default function Podium({ fr }) {
     }
   }, [])
   if (!runs?.length) return <div id="podium" />
-  const values = runs.flatMap((r) => r.trips),
-    min = Math.min(...values),
-    max = Math.max(...values)
-  const x = (i) => 6 + (i * 288) / 29,
-    y = (n) => (max === min ? 26 : 45 - (38 * (n - min)) / (max - min))
+  const { labels, value, num } = profileFormat(fr)
+  const best = labels.map((_, i) => {
+    const choose = i === 0 || i === 4 ? Math.max : Math.min
+    return value[i](choose(...runs.map((r) => r.axes[i])))
+  })
   return (
     <section className="podium13" id="podium">
       <div>
         <div className="podiumHead13">
           <h2>
-            <Trophy aria-hidden /> {t('Top three', 'Le podium')}
+            <Trophy aria-hidden /> {t('Top runs', 'Le podium')}
           </h2>
           <a className="link8" href={href('/leaderboard?case=' + seed)}>
             {t('Full leaderboard', 'Tout le classement')}{' '}
@@ -65,23 +67,16 @@ export default function Podium({ fr }) {
         </div>
         <div className="podiumGrid13 podiumLabel13">
           <span>{caseName(seed, fr)}</span>
-          <span>
-            {t('Completed trips per day', 'Trajets terminés par jour')} ·
-            2026–2055
+          <span className="podiumStats">
+            {labels.map((label) => (
+              <span key={label}>{label}</span>
+            ))}
           </span>
-          <span>{t('Adjusted trips per day', 'Trajets ajustés par jour')}</span>
+          <span>{t('Index', 'Indice')}</span>
         </div>
         {runs.map((r) => {
-          const path = r.trips
-            .map((v, j) => (j ? 'L' : 'M') + x(j) + ' ' + y(v))
-            .join(' ')
-          const agent = r.id === '23d1726f3a3fd2002fd06867' ? 'Codex' : r.agent
-          const caption =
-            t('Completed trips per day', 'Trajets terminés par jour') +
-            ' · 2026 ' +
-            number(r.trips[0]) +
-            ' → 2055 ' +
-            number(r.trips.at(-1))
+          const name =
+            modelLabel(r, fr) || r.agent || t('Unreported', 'Non renseigné')
           return (
             <a
               key={r.id}
@@ -93,53 +88,32 @@ export default function Podium({ fr }) {
                 <i style={numberBadge(r.position)}>{r.position}</i>
                 <span>
                   <b>
+                    <AgentLogo name={r.model} model={r.agent} />
+                    {name}
+                  </b>
+                  <small>
                     {r.alias}
                     {runs.some(
                       (other) => other.alias === r.alias && other.id !== r.id,
                     ) && ' #' + r.id.slice(0, 6).toUpperCase()}
-                  </b>
-                  <small>
-                    <AgentLogo name={agent} model={r.model} />
-                    {[agent, r.model].filter(Boolean).join(' · ') ||
-                      t('Unreported agent', 'Agent non précisé')}
+                    {r.agent && name !== r.agent && ' · ' + r.agent}
                   </small>
                 </span>
               </span>
-              <svg viewBox="0 0 300 52" role="img" aria-label={caption}>
-                <title>{caption}</title>
-                {[0, 9, 19, 29].map((j) => (
-                  <path
-                    key={j}
-                    d={'M' + x(j) + ' 3V49'}
-                    stroke="#ffffff38"
-                    strokeDasharray="2 3"
-                  />
+              <span className="podiumStats">
+                {r.axes.map((n, i) => (
+                  <span
+                    key={labels[i]}
+                    data-best={runs.length > 1 && best[i] === value[i](n)}
+                  >
+                    <small>{labels[i]}</small>
+                    {value[i](n)}
+                  </span>
                 ))}
-                <path d={path + 'V49H6Z'} fill="var(--line)" opacity=".11" />
-                <path
-                  d={path}
-                  fill="none"
-                  stroke="var(--line)"
-                  strokeWidth="2.7"
-                  strokeLinejoin="round"
-                />
-                {[0, 29].map((j) => (
-                  <circle
-                    key={j}
-                    cx={x(j)}
-                    cy={y(r.trips[j])}
-                    r="3.7"
-                    fill="var(--night)"
-                    stroke="var(--line)"
-                    strokeWidth="2.5"
-                  />
-                ))}
-              </svg>
+              </span>
               <strong>
-                {number(r.score)} <ArrowUpRight size={20} />
-                <small>
-                  {t('Adjusted trips / day', 'Trajets ajustés / j')}
-                </small>
+                {num(r.index)} <ArrowUpRight size={20} />
+                <small>{t('Index', 'Indice')}</small>
               </strong>
             </a>
           )
@@ -147,8 +121,8 @@ export default function Podium({ fr }) {
         <div className="podiumFoot13">
           <span>
             {t(
-              'The curves show daily journeys on the same scale. Scores include penalties.',
-              'Les courbes montrent les trajets quotidiens à la même échelle. Les scores tiennent compte des pénalités.',
+              '100 is the Classic baseline. Green marks the best result in each column among these runs.',
+              '100 correspond à la référence classique. Le vert indique le meilleur résultat du podium pour chaque critère.',
             )}
           </span>
           {runs.length > 1 && (

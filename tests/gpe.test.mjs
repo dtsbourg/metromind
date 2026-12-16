@@ -15,7 +15,10 @@ import { ids } from '../lib/planned.mjs'
 test('GPE case identity survives all 30 turns without changing the three financial scenarios', () => {
   assert.deepEqual(
     playerCases,
-    [11, 29, 47, 111, 129, 147, 211, 229, 247, 311, 329, 347],
+    [
+      11, 29, 47, 111, 129, 147, 211, 229, 247, 311, 329, 347, 411, 429, 447,
+      511, 529, 547, 611, 629, 647, 711, 729, 747,
+    ],
   )
   assert.throws(() => initial(112))
   for (const seed of [111, 129, 147]) {

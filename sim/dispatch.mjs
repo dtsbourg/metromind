@@ -132,6 +132,7 @@ function reindex(world, network, requests) {
   return {
     requests: extra?.requests ?? requests,
     world: compile({
+      serviceCodes: data.paths.map((path) => path[0]),
       data: { ...data, paths, patterns, stations },
       noDrop,
       legs,

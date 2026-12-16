@@ -90,7 +90,9 @@ export function simulate(world, day, ledger, index, snapshot = false) {
       reason: 'Annual service plan',
       expected_effect: 'No extra dispatch.',
     })
-  const { totals: t } = run.report()
+  const report = run.report()
+  sc.monitor?.finish(world, sc.requests, report)
+  const { totals: t } = report
   const metrics = {
     entered: t.entered,
     completed: t.completed,

@@ -14,15 +14,15 @@ import {
   parseWeights,
 } from '../lib/ranking.mjs'
 
-test('new campaigns default to Dynamic and keep the four scenario families separate', () => {
-  assert.equal(defaultCase, 211)
-  for (const first of [11, 111, 211, 311]) {
+test('new campaigns default to Standard and keep the eight scenario families separate', () => {
+  assert.equal(defaultCase, 411)
+  for (const first of [11, 111, 211, 311, 411, 511, 611, 711]) {
     const cases = family(first)
     assert.deepEqual(cases, [first, first + 18, first + 36])
     for (const id of cases) {
       const s = initial(id)
       assert.equal(!!s.mobility, first > 200)
-      assert.equal(!!s.gpe, first === 111 || first === 311)
+      assert.equal(!!s.gpe, first % 200 === 111)
       assert.equal(caseId(id, !!s.gpe), id)
       if (first > 11) assert.deepEqual(baselines(id), [])
     }

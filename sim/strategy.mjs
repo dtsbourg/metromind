@@ -1,3 +1,4 @@
+import { compatibleAnnual } from './replayVersions.mjs'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 import { createInterface } from 'node:readline'
@@ -10,7 +11,8 @@ const file = 'public/strategies.json'
 const print = (x) => console.log(JSON.stringify(x))
 const runner = createRunner()
 async function verify(data) {
-  if (data.version !== runner.version) throw Error('Wrong simulator build')
+  if (!compatibleAnnual(runner.version, data.version))
+    throw Error('Wrong simulator build')
   suiteSummary(data.runs)
   for (const run of data.runs) {
     let i = 0
@@ -48,7 +50,8 @@ if (command === 'publish') {
   const rows = []
   if (command === 'rank') {
     for (const p of JSON.parse(readFileSync(file))) {
-      if (p.version !== runner.version) throw Error('Refresh scripted runs')
+      if (!compatibleAnnual(runner.version, p.version))
+        throw Error('Refresh scripted runs')
       rows.push({ policy: p.name, ...suiteSummary(p.runs) })
     }
   } else if (!args.length)

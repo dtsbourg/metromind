@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
 import {
-  Trophy,
+  Layers,
+  ChartNoAxesCombined,
   SlidersHorizontal,
   FlaskConical,
   ArrowUpRight,
@@ -11,7 +12,7 @@ import {
 } from 'lucide-react'
 import { useLocale } from './locale'
 import { numberBadge } from '../lib/metro.mjs'
-import { family } from '../sim/cases.mjs'
+import { family, indexed } from '../sim/cases.mjs'
 import { caseName } from '../lib/caseNames.mjs'
 import { mixes, parseWeights, personalize } from '../lib/ranking.mjs'
 import Agent from './Agent'
@@ -45,17 +46,14 @@ export function BoardLinks({ seed, panel }) {
       aria-label={t('Leaderboard views', 'Vues du classement')}
     >
       {[
-        ['official', Trophy, 'Official', 'Officiel'],
+        ['profiles', ChartNoAxesCombined, 'Profiles', 'Profils'],
+        ['family', Layers, 'By family', 'Par famille'],
         ['priorities', SlidersHorizontal, 'My priorities', 'Mes priorités'],
         ['research', FlaskConical, 'Research', 'Recherche'],
       ].map(([key, Icon, en, f]) => (
         <a
           key={key}
-          href={href(
-            '/leaderboard?case=' +
-              seed +
-              (key === 'official' ? '' : '&board=' + key),
-          )}
+          href={href('/leaderboard?case=' + seed + '&board=' + key)}
           aria-current={panel === key ? 'page' : undefined}
         >
           <Icon size={18} />
@@ -65,48 +63,14 @@ export function BoardLinks({ seed, panel }) {
     </div>
   )
 }
-function useReach(seed, ids, enabled) {
-  const [state, set] = useState({})
-  const [retry, again] = useState(0)
-  useEffect(() => {
-    if (!ids || !enabled) return
-    let active = true
-    const worker = new Worker(new URL('./access.worker.js', import.meta.url), {
-      type: 'module',
-    })
-    worker.onmessage = ({ data }) => {
-      if (active) set({ ...data, ids })
-    }
-    worker.onerror = () => {
-      if (active) set({ error: true, ids })
-    }
-    worker.postMessage(seed)
-    return () => {
-      active = false
-      worker.terminate()
-    }
-  }, [seed, ids, retry, enabled])
-  return [
-    state.ids === ids ? state : {},
-    () => {
-      set({})
-      again((v) => v + 1)
-    },
-  ]
-}
-
 export function Priorities({ runs, initialWeights, seed, error, loading }) {
   const { fr, t, href, decimal, number } = useText()
   const [weights, set] = useState(() => parseWeights(initialWeights))
   const [copied, copy] = useState(false)
-  const ids = runs.map((r) => r.id).join(',')
-  const [access, retry] = useReach(seed, ids, !!runs.length && !loading)
-  const ready =
-    access.measures && runs.every((r) => Number.isFinite(access.measures[r.id]))
-  const missing = access.error || (access.measures && !ready)
+  const access = Object.fromEntries(runs.map((r) => [r.id, r.reach]))
+  const ready = runs.every((r) => Number.isFinite(r.reach))
   const total = weights.reduce((a, b) => a + b, 0)
-  const rows =
-    weights[5] && !ready ? [] : personalize(runs, weights, access.measures)
+  const rows = weights[5] && !ready ? [] : personalize(runs, weights, access)
   const units = [
     t('trips/day', 'trajets/j'),
     '€',
@@ -209,8 +173,8 @@ export function Priorities({ runs, initialWeights, seed, error, loading }) {
           </p>
           <p>
             {t(
-              'We use the official score, mean single fare, minutes waiting per attempted journey, share of journeys refused at least once and projects opened. Attempts include completed and abandoned journeys. Each project counts once.',
-              'On retient le score officiel, le prix moyen du ticket, les minutes d’attente par trajet tenté, la part des trajets avec au moins un refus et le nombre de projets livrés. Les tentatives regroupent les trajets terminés et abandonnés.',
+              'We use adjusted trips, mean single fare, minutes waiting per attempted journey, share of journeys refused at least once and projects opened. Attempts include completed and abandoned journeys. Each project counts once.',
+              'On retient les trajets ajustés, le prix moyen du ticket, les minutes d’attente par trajet tenté, la part des trajets avec au moins un refus et le nombre de projets livrés. Les tentatives regroupent les trajets terminés et abandonnés.',
             )}
           </p>
           <p>
@@ -246,20 +210,13 @@ export function Priorities({ runs, initialWeights, seed, error, loading }) {
           </p>
         ) : weights[5] > 0 && !ready ? (
           <p role="status">
-            {missing ? (
-              <>
-                {t(
-                  'Reach unavailable. Set its weight to zero or ',
-                  'Accès indisponible. Réglez son poids sur zéro ou ',
-                )}
-                <button onClick={retry}>{t('retry', 'réessayez')}</button>
-              </>
-            ) : (
-              t(
-                'Calculating 30-minute journeys across each network…',
-                'Calcul des trajets de 30 minutes sur chaque réseau…',
-              )
+            {t(
+              'Reach unavailable. Set its weight to zero or ',
+              'Accès indisponible. Réglez son poids sur zéro ou ',
             )}
+            <button onClick={() => location.reload()}>
+              {t('retry', 'réessayez')}
+            </button>
           </p>
         ) : (
           <>
@@ -351,6 +308,8 @@ function Empty({ seed }) {
 export function Research({ seed }) {
   const { t, fr, number, href } = useText()
   const [rows, set] = useState(null)
+  const points = (n) =>
+    indexed(seed) ? n.toFixed(2).replace('.', fr ? ',' : '.') : number(n)
   const ids = family(seed)
   useEffect(() => {
     const c = new AbortController()
@@ -411,10 +370,12 @@ export function Research({ seed }) {
               <div key={String(ranked)}>
                 <h3>
                   {ranked
-                    ? t(
-                        'Ranked · adjusted trips per day',
-                        'Classés · trajets ajustés par jour',
-                      )
+                    ? indexed(seed)
+                      ? t('Ranked · Index', 'Classés · Indice')
+                      : t(
+                          'Ranked · adjusted trips per day',
+                          'Classés · trajets ajustés par jour',
+                        )
                     : t('Missing scenarios', 'Scénarios manquants')}
                 </h3>
                 {group.map((r) => (
@@ -422,7 +383,7 @@ export function Research({ seed }) {
                     <div>
                       {r.place && (
                         <b>
-                          #{r.place} · {number(r.value)}
+                          #{r.place} · {points(r.value)}
                         </b>
                       )}
                       <Agent profile={r} />
@@ -434,7 +395,7 @@ export function Research({ seed }) {
                         </small>
                         {cell ? (
                           <>
-                            <b>{number(cell.avg)}</b>
+                            <b>{points(cell.avg)}</b>
                             <small>
                               {cell.n}{' '}
                               {cell.n === 1
@@ -442,9 +403,9 @@ export function Research({ seed }) {
                                 : t('runs', 'parties')}
                               {cell.n > 1
                                 ? ' · ' +
-                                  number(cell.min) +
+                                  points(cell.min) +
                                   '–' +
-                                  number(cell.max)
+                                  points(cell.max)
                                 : ''}
                             </small>
                           </>

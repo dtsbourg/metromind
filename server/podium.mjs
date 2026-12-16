@@ -1,0 +1,27 @@
+import { profiles } from '../lib/profiles.mjs'
+
+// The database pages are ordered by adjusted trips. Index winners can be
+// anywhere in that order, so rank the full scenario before taking three.
+export async function podium(db, seed) {
+  const runs = new Map()
+  let offset = 0
+  do {
+    const { entries, next } = await db.results(seed, offset)
+    for (const run of entries) runs.set(run.id, run)
+    offset = next
+  } while (offset)
+  const reach = Object.fromEntries([...runs].map(([id, run]) => [id, run.reach]))
+  return profiles([...runs.values()], reach)
+    .slice(0, 3)
+    .map(({ run, rank, index, axes }) => ({
+      id: run.id,
+      position: rank,
+      alias: run.alias,
+      agent: run.agent,
+      model: run.model,
+      score: run.score,
+      trips: run.points.map(([n]) => n),
+      index,
+      axes,
+    }))
+}

@@ -125,7 +125,42 @@ const prediction = {
       'A measurable prediction to check on opening, such as daily boardings. Private.',
     ),
 }
+const candidate = plan
+  .omit({ memo: true })
+  .partial()
+  .extend({ line: line.optional() })
+  .strict()
+const trial = { ...auth, year, key: z.string().min(1).max(80) }
 export const tools = {
+  scorecard: [
+    'Index, current components, changes and closing penalties for Standard and Planning Lab.',
+    auth,
+  ],
+  inspect_line: [
+    'Latest service by time window, station calls, loads and refusals.',
+    { ...auth, line: z.string().min(1).max(12) },
+  ],
+  inspect_station: [
+    'Boardings, exits, transfers, waits and refusal attempts at an S label.',
+    { ...auth, station: z.string().regex(/^S[0-9]{1,4}$/) },
+  ],
+  bottlenecks: [
+    'Highest refusal counts by station and line plus available line codes.',
+    auth,
+  ],
+  demand: [
+    'Top 20 routed origin-destination pairs by journeys, transfers or refusal attempts.',
+    { ...auth, sort: z.enum(['busiest', 'transfers', 'refusals']).optional() },
+  ],
+  evaluate: [
+    'Planning Lab only. Compare up to five partial plans per year to the reply plan. Retry with the identical key. No commitment.',
+    { ...trial, candidates: z.array(candidate).min(1).max(5) },
+  ],
+  forecast: [
+    'Planning Lab only. Project a partial plan for up to five years without future shocks. Six per game. Retry with identical key.',
+    { ...trial, candidate },
+  ],
+
   get_stations: [
     'Search Paris stations by name or stable S label, 40 per page.',
     {
@@ -157,8 +192,8 @@ export const tools = {
     { code: z.string().min(20).max(50), ...profile },
   ],
   rules: [
-    'Get the scoring formula, financial assumptions and allowed actions.',
-    {},
+    'Get the scoring formula, financial assumptions and allowed actions for this scenario. Defaults to Standard.',
+    { scenario },
   ],
   state: [
     'Read the latest year, balance, service outcomes, projects and provisional score.',
@@ -169,7 +204,7 @@ export const tools = {
     { ...auth, year: year.optional() },
   ],
   preview: [
-    'Estimate cash, debt and service effects without spending or advancing.',
+    'Unlimited budget and demand estimate. Does not simulate passengers or advance time.',
     { ...auth, year, plan },
   ],
   decide: [

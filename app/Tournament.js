@@ -1,5 +1,11 @@
 'use client'
-import { dynamic, playerCases as seeds, hasExpress } from '../sim/cases.mjs'
+import { modelLabel } from '../lib/agentMarks.mjs'
+import {
+  indexed,
+  dynamic,
+  playerCases as seeds,
+  hasExpress,
+} from '../sim/cases.mjs'
 import { caseName } from '../lib/caseNames.mjs'
 import { numberBadge } from '../lib/metro.mjs'
 import Chooser from './Chooser'
@@ -400,8 +406,13 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   if (!visible || !mode) return null
   const selected = rows?.map((r) => r.history[year])
   // Subtract the same rounded scores the player sees on the two rows.
+  const units = indexed(seed) ? 100 : 1
+  const displayScore = (v) =>
+    indexed(seed) ? v.toFixed(2).replace('.', fr ? ',' : '.') : count(v)
   const gap = rows
-    ? Math.round(rows[0].summary.score) - Math.round(rows[1].summary.score)
+    ? (Math.round(rows[0].summary.score * units) -
+        Math.round(rows[1].summary.score * units)) /
+      units
     : 0
   const archiveLink = !dynamic(seed) && !hasExpress(seed) && (
     <a className="archive13" href={href('/map?model=0&case=' + seed)}>
@@ -569,10 +580,11 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
                     href={href('/map?entry=' + r.id + '&year=' + (2026 + year))}
                   >
                     <span>
-                      {[r.agent, r.model].filter(Boolean).join(' · ') ||
-                        '#' + r.id.slice(0, 6).toUpperCase()}
+                      {[r.agent, modelLabel(r, fr)]
+                        .filter(Boolean)
+                        .join(' · ') || '#' + r.id.slice(0, 6).toUpperCase()}
                     </span>
-                    <strong>{count(r.summary.score)} ↗</strong>
+                    <strong>{displayScore(r.summary.score)} ↗</strong>
                   </a>
                 </div>
               ))}
@@ -581,7 +593,9 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
                 <b>
                   {gap === 0
                     ? '='
-                    : (gap > 0 ? 'A' : 'B') + ' +' + count(Math.abs(gap))}
+                    : (gap > 0 ? 'A' : 'B') +
+                      ' +' +
+                      displayScore(Math.abs(gap))}
                 </b>
               </p>
             </div>
@@ -749,7 +763,10 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
               fields={[
                 ['Trips / day', (r) => number(r.summary.meanCompleted)],
                 ['Deduction / day', (r) => number(r.summary.penaltyPerDay)],
-                ['Score', (r) => number(r.summary.score)],
+                [
+                  indexed(seed) ? 'Index' : 'Score',
+                  (r) => displayScore(r.summary.score),
+                ],
               ]}
             />
           </details>

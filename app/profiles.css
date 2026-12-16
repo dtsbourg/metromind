@@ -1,0 +1,746 @@
+.lab10.profileBoard .filterToggle10 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  color: var(--green);
+  margin-left: auto;
+}
+.lab10.profileBoard .filter10[data-open='false'] {
+  display: none;
+}
+.lab10 .boards20 {
+  flex-wrap: wrap;
+}
+.profiles {
+  font-size: 16px;
+  line-height: 1.32;
+  color: var(--night);
+}
+.profiles button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.pfTools,
+.pfMeta,
+.pfMeta a,
+.pfFoot,
+.pfFoot a,
+.pfPerson,
+.pfPerson strong,
+.pfParts,
+.pfLegend,
+.pfLegend button,
+.pfLegend span,
+.pfGroup strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pfTools,
+.pfFoot,
+.pfMeta,
+.pfLegend,
+.pfParts {
+  flex-wrap: wrap;
+}
+.pfTools,
+.pfFoot {
+  justify-content: space-between;
+}
+.pfTools {
+  padding: 0 0 10px;
+  border-bottom: 3px solid var(--night);
+}
+.pfTools strong {
+  font-size: 20px;
+  font-weight: 800;
+}
+.pfRow:hover,
+.pfRow[aria-expanded='true'],
+button.pfGroup:hover,
+button.pfGroup[aria-expanded='true'] {
+  background: #e1f1eb;
+}
+.pfTools small,
+.pfFoot,
+.pfMeta {
+  color: var(--shade);
+  font-size: 15px;
+  font-weight: 600;
+}
+.pfPlot {
+  background: #f3f2e7;
+  padding: 13px 0 7px;
+}
+.pfPlot svg {
+  display: block;
+  overflow: visible;
+}
+.pfPlot text {
+  text-anchor: middle;
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--shade);
+}
+.pfPlot .pfAxis {
+  font-size: 16px;
+  font-weight: 750;
+  fill: var(--night);
+}
+.pfLegend {
+  justify-content: center;
+  gap: 3px 20px;
+  padding: 6px 12px;
+  font-size: 15px;
+}
+.pfLegend button,
+.pfLegend span {
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
+.pfLegend button {
+  font-weight: 700;
+}
+.pfLegend button:hover {
+  text-decoration: underline;
+}
+.pfLegend i {
+  display: block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--tone, #abb1ba);
+}
+.pfFoot {
+  padding: 10px 16px;
+  background: #eeeede;
+}
+.pfFoot a,
+.pfMeta a {
+  color: #00685d;
+  font-weight: 720;
+  text-decoration: none;
+  gap: 4px;
+}
+.pfFoot a:hover,
+.pfMeta a:hover {
+  text-decoration: underline;
+}
+.profiles .pfGrid,
+.profiles .pfGroup {
+  width: 100%;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2.65fr)
+    1.24fr 0.9fr 1fr 0.9fr 1fr 0.82fr 1.2fr 0.9fr 18px;
+  align-items: center;
+  gap: 10px;
+  text-align: right;
+  padding: 14px 12px;
+  border-bottom: 1px solid #14264b3b;
+}
+.profiles .pfGroup {
+  grid-template-columns: 1.35fr 0.65fr 3fr 0.7fr 20px;
+}
+.pfGroup strong {
+  overflow-wrap: anywhere;
+}
+.pfGroup > :nth-child(3) {
+  text-align: center;
+}
+.pfSpread {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.pfSpread > span {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  background: #12204019;
+  border-radius: 8px;
+}
+.pfSpread i,
+.pfSpread b {
+  position: absolute;
+  background: var(--tone);
+  height: 100%;
+  border-radius: 6px;
+  top: 0;
+}
+.pfSpread b {
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -4px);
+  border-radius: 50%;
+}
+.profiles .pfHead {
+  font-size: 14px;
+  color: #374967;
+  font-weight: 700;
+  border-bottom: 2px solid var(--night);
+  padding-block: 6px;
+}
+.pfHint {
+  position: relative;
+  display: inline-block;
+}
+.pfHint:first-child {
+  text-align: left;
+}
+.pfHint button {
+  text-align: inherit;
+  line-height: 1.15;
+  min-height: 32px;
+}
+.pfHint button svg {
+  vertical-align: -2px;
+  color: #526482;
+}
+.pfHint button:hover,
+.pfHint button:hover svg {
+  color: #00685d;
+}
+.pfHint [role='tooltip'] {
+  position: absolute;
+  z-index: 8;
+  background: var(--night);
+  color: var(--paper);
+  text-align: left;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.35;
+  padding: 10px 13px;
+  box-shadow: 0 3px 10px #12204020;
+  border-radius: 6px;
+}
+.pfPerson {
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  gap: 11px;
+}
+.pfPerson > b {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--night);
+  color: var(--paper);
+  font-weight: 850;
+}
+.pfPerson strong {
+  font-size: 17px;
+  gap: 6px;
+}
+.pfPerson .mark9 {
+  flex: none;
+}
+.pfPerson small,
+.pfRow small {
+  display: block;
+  color: var(--shade);
+  font-weight: 550;
+  font-size: 14px;
+  margin-top: 3px;
+}
+.profiles .pfRow {
+  font-size: 17px;
+  font-weight: 650;
+}
+.pfIndex {
+  font-size: 23px;
+  letter-spacing: -0.02em;
+  font-weight: 850;
+}
+.pfRow .pfMobile {
+  display: none;
+}
+.pfRow[aria-expanded='true'] > svg,
+.pfGroup[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.pfHistory {
+  background: #e1f1eb;
+  padding: 0 22px 10px;
+  border-left: 4px solid var(--tone);
+}
+.pfMeta {
+  gap: 5px 22px;
+  padding: 12px 0;
+}
+.pfMeta strong {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.pfTrack {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 120px 110px;
+  gap: 14px;
+  align-items: center;
+  min-height: 48px;
+  border-top: 1px solid #12204023;
+  font-size: 16px;
+}
+.pfTrack .pfHint {
+  font-size: 15px;
+  font-weight: 660;
+}
+.pfTrack b,
+.pfTrack small,
+.pfTrack output {
+  text-align: right;
+}
+.pfTrack small {
+  font-size: 14px;
+  color: var(--shade);
+  font-weight: 600;
+}
+.profiles .improved {
+  color: #006456;
+}
+.profiles .worse {
+  color: #aa3722;
+}
+.pfLine {
+  height: 40px;
+  position: relative;
+  color: var(--tone);
+  cursor: crosshair;
+  margin: 0 8px;
+  background: linear-gradient(90deg, #11204719 1px, transparent 1px) 0 0/25%
+    100%;
+}
+.pfLine svg {
+  display: block;
+  width: 100%;
+  height: 40px;
+  overflow: visible;
+}
+.pfLine span {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px dashed var(--night);
+}
+.pfLine i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  position: absolute;
+  left: -5px;
+  transform: translateY(-50%);
+}
+.pfTime {
+  min-height: 58px;
+  font-weight: 700;
+}
+.pfTime label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--shade);
+}
+.pfTime input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+.pfTime output {
+  font-size: 20px;
+  font-weight: 800;
+}
+.pfHistory details {
+  border-top: 1px solid #12204023;
+}
+.pfHistory summary {
+  color: #00685d;
+  font-weight: 750;
+  cursor: pointer;
+  padding: 11px 0 4px;
+}
+.pfParts {
+  gap: 12px 34px;
+  font-size: 14px;
+  padding: 8px 0 13px;
+}
+.pfParts b {
+  display: block;
+  font-size: 18px;
+}
+@media (max-width: 1060px) {
+  .profiles .pfGrid {
+    gap: 6px;
+    padding-inline: 5px;
+  }
+  .profiles .pfRow,
+  .pfPerson strong {
+    font-size: 15px;
+  }
+  .pfPerson small,
+  .pfRow small,
+  .profiles .pfHead {
+    font-size: 13px;
+  }
+  .pfPerson {
+    gap: 6px;
+  }
+  .pfIndex {
+    font-size: 19px;
+  }
+  .pfTrack {
+    grid-template-columns: 130px minmax(0, 1fr) 110px 96px;
+    gap: 8px;
+  }
+}
+@media (max-width: 850px) {
+  .pfTools strong {
+    font-size: 17px;
+  }
+  .profiles .pfGrid.pfHead {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 17px;
+    justify-content: space-between;
+  }
+  .profiles .pfRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 4px;
+    text-align: left;
+    align-items: start;
+    padding: 12px;
+  }
+  .pfRow .pfMobile {
+    display: block;
+    font-size: 12px;
+  }
+  .pfPerson {
+    grid-column: 1/3;
+    grid-row: 1/3;
+    align-self: center;
+  }
+  .pfTrips {
+    grid-column: 3;
+    grid-row: 2;
+    text-align: right;
+  }
+  .pfTrips .pfMobile {
+    display: inline;
+    margin-right: 4px;
+  }
+  .pfRow > span:not(.pfPerson) {
+    font-size: 15px;
+  }
+  .profiles .pfRow {
+    row-gap: 6px;
+  }
+  .pfRow span.pfTrips {
+    font-size: 13px;
+  }
+  .pfIndex,
+  .pfRow > svg {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+  .pfIndex {
+    margin-right: 24px;
+    font-size: 21px;
+  }
+  .pfSpread small {
+    display: none;
+  }
+  .pfHistory {
+    padding-inline: 12px;
+  }
+  .lab10 .boards20 {
+    gap: 6px 13px;
+  }
+  .lab10 .boards20 a {
+    font-size: 15px;
+    gap: 5px;
+  }
+}
+@media (max-width: 640px) {
+  .lab10 .boards20 a svg {
+    display: none;
+  }
+  .lab10 .boards20 a {
+    font-size: 14px;
+  }
+  .lab10 .boards20 {
+    gap: 5px;
+  }
+
+  .pfPlot .pfAxis {
+    font-size: 12px;
+  }
+  .pfPlot text {
+    font-size: 11px;
+  }
+  .pfTools small,
+  .pfMeta,
+  .pfFoot,
+  .pfLegend {
+    font-size: 13px;
+  }
+  .pfTrack {
+    grid-template-columns: 95px minmax(0, 1fr) 86px 78px;
+    font-size: 14px;
+    gap: 4px;
+  }
+  .pfTrack .pfHint,
+  .pfTrack small {
+    font-size: 13px;
+  }
+  .profiles .pfGroup {
+    grid-template-columns: 1.55fr 0.7fr 1.35fr 0.94fr 16px;
+    gap: 6px;
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+  .pfGroup strong {
+    gap: 4px;
+  }
+  .pfHistory {
+    padding-inline: 7px;
+  }
+  .pfLegend {
+    gap: 0 12px;
+  }
+}
+@media (max-width: 510px) {
+  .pfTrack {
+    grid-template-columns: 85px minmax(0, 1fr) 82px;
+    gap: 0 4px;
+    padding: 4px 0;
+  }
+  .pfTrack > :nth-child(-n + 2) {
+    grid-row: 1/3;
+  }
+  .pfTrack > :nth-child(2) {
+    grid-column: 2;
+  }
+  .pfTrack small {
+    grid-column: 3;
+  }
+  .pfTrack .pfHint {
+    overflow-wrap: anywhere;
+  }
+  .pfTrack .pfHint button {
+    font-size: 12px;
+  }
+  .lab10 .boards20 a {
+    font-size: clamp(12px, 3.6vw, 15px);
+  }
+
+  .profiles .pfRow {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+  .pfRow small {
+    font-size: 12px;
+  }
+  .pfLegend button {
+    font-size: 12px;
+  }
+  .pfPlot .pfAxis {
+    font-size: 11px;
+  }
+  .pfFoot {
+    padding-inline: 8px;
+  }
+}
+.profiles .pfGroup > :nth-child(2) {
+  text-align: center;
+}
+.profiles .pfMeta .agent9 {
+  font-size: 14px;
+  margin: 0;
+}
+.profiles .pfMeta strong {
+  margin-right: 0;
+}
+.profiles .pfMeta a:first-of-type {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .profiles .pfMeta a:first-of-type {
+    margin-left: 0;
+  }
+}
+
+.pfRow .improved,
+.pfRow .worse {
+  font-weight: 650;
+}
+.pfLegend .pfOther {
+  font-weight: 600;
+  color: var(--tone, var(--shade));
+}
+.pfGroup .mark9,
+.pfLegend .mark9 {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.profiles .pfRow > span:not(.pfPerson) {
+  white-space: nowrap;
+}
+.profiles .pfGroup strong {
+  text-align: left;
+}
+.pfGrid .pfHint,
+.pfGroup .pfHint,
+.pfTrack .pfHint {
+  min-width: 0;
+}
+@media (min-width: 851px) and (min-height: 640px) {
+  .pfPlot {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    box-shadow: 0 1px #12204026;
+  }
+  .profiles > .pfHead {
+    position: sticky;
+    top: var(--plot-height);
+    background: var(--paper);
+    z-index: 2;
+  }
+  .pfRow,
+  .pfGroup,
+  .pfHistory,
+  .pfHint button,
+  .pfHistory input,
+  .pfHistory a,
+  .pfHistory summary {
+    scroll-margin-top: calc(var(--plot-height) + 60px);
+  }
+}
+@media (max-width: 850px) {
+  .profiles .pfRow > span.pfTrips {
+    white-space: normal;
+  }
+}
+@media (max-width: 420px) {
+  .pfTrips .pfMobile {
+    display: block;
+  }
+  .pfTools strong {
+    font-size: 16px;
+  }
+  .pfTools small {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 850px) and (min-height: 700px) and (hover: hover) {
+  .pfPlot {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+  .pfRow,
+  .pfHistory input,
+  .pfHint button {
+    scroll-margin-top: var(--plot-height);
+  }
+}
+@media (min-width: 851px) {
+  .pfOther {
+    min-width: 162px;
+    justify-content: center;
+  }
+}
+.pfGrid .pfHint {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 3px;
+}
+.pfGrid .pfHint:first-child {
+  justify-content: flex-start;
+}
+.pfGrid .pfSort[aria-pressed='true'] {
+  color: #00685d;
+}
+.pfSort span {
+  margin-left: 2px;
+  font-weight: 850;
+}
+.pfPerson .pfShift {
+  flex: none;
+  text-align: center;
+  line-height: 1.1;
+}
+.pfShift small {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (min-width: 851px) and (max-width: 1130px) {
+  .pfGrid .pfHint {
+    gap: 2px;
+    font-size: 12px;
+  }
+  .pfPerson {
+    gap: 5px;
+  }
+}
+
+.pfActions, .pfActions button, .pfPick label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pfActions {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.profiles .pfActions button {
+  background: var(--night);
+  color: var(--paper);
+  font-weight: 720;
+  padding: 8px 14px;
+  border-radius: 5px;
+}
+.profiles .pfActions button:hover {
+  background: #00685d;
+}
+.pfPick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  background: #eeeede;
+  padding: 12px 16px;
+}
+.pfPick select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  color: var(--night);
+  font: inherit;
+  background: white;
+  border: 1px solid #8094a3;
+  border-radius: 5px;
+}
+@media (max-width: 850px) {
+  .pfPick {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .pfActions {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+}

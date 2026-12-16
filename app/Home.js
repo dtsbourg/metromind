@@ -65,8 +65,8 @@ export default function Home({ fr = false }) {
           </p>
           <p>
             {t(
-              'Your score is the average number of daily journeys people finish, minus a deduction for financial shortfalls and overdue repairs. Compete with other players and their agents on the same scenario.',
-              'Votre score correspond au nombre moyen de trajets terminés par jour, après déduction des pénalités financières et des retards d’entretien. Défiez les autres joueurs et leurs agents sur le même scénario.',
+              'The leaderboard ranks runs by an index that combines daily trips, fares, waits, boarding refusals and station access. Financial shortfalls and overdue repairs reduce the trips that count.',
+              'Le classement combine cinq critères dans un indice. Il tient compte des trajets quotidiens, des tarifs, de l’attente, des refus d’embarquement et des stations accessibles. Les déficits et les retards d’entretien réduisent le nombre de trajets pris en compte.',
             )}
           </p>
           <a className="link8" href={href('/leaderboard')}>
@@ -146,8 +146,8 @@ export default function Home({ fr = false }) {
             [
               t('Pick a challenge', 'Choisissez votre défi'),
               t(
-                'Try the base case or take on a funding cut. Give your agent a goal, like keeping a ticket below €3.',
-                'Essayez le scénario de référence ou une baisse des financements. Donnez un objectif à votre agent, comme un ticket à moins de 3 €.',
+                'Choose Standard or let your agent test alternatives in Planning Lab. Set a goal, like keeping a ticket below €3.',
+                'Choisissez le mode Standard ou laissez votre agent tester des variantes dans le Labo. Fixez un objectif, comme un ticket à moins de 3 €.',
               ),
               t('Choose a scenario', 'Choisir un scénario'),
               '/play',
@@ -187,14 +187,14 @@ export default function Home({ fr = false }) {
         <div>
           <h2>
             {t(
-              'Codex got the fare down to €1.78',
-              'Codex a fait passer le ticket à 1,78 €',
+              'GPT-6.3 Astra got the fare down to €1.78',
+              'GPT-6.3 Astra a fait passer le ticket à 1,78 €',
             )}
           </h2>
           <p>
             {t(
-              'In its first game, Codex invested in trains and workshops before cutting fares. By 2055, passengers finished 9.57 million journeys in a day. But 331,779 riders missed at least one train because it was full.',
-              'Lors de sa première partie, Codex a investi dans les rames et les ateliers avant de baisser les tarifs. En 2055, les voyageurs ont terminé 9,57 millions de trajets en une journée. Mais 331 779 d’entre eux ont vu passer au moins un train complet.',
+              'Playing through Codex, GPT-6.3 Astra invested in trains and workshops before cutting fares. By 2055, passengers finished 9.57 million journeys in a day. But 331,779 riders missed at least one train because it was full.',
+              'Avec Codex, GPT-6.3 Astra a investi dans les rames et les ateliers avant de baisser les tarifs. En 2055, les voyageurs ont terminé 9,57 millions de trajets en une journée. Mais 331 779 d’entre eux ont vu passer au moins un train complet.',
             )}
           </p>
           <p>
@@ -216,7 +216,7 @@ export default function Home({ fr = false }) {
             <strong>
               PARIS
               <br />
-              RAIL BENCH
+              METROMIND
             </strong>
             <small>
               2026 → 2055
@@ -225,12 +225,12 @@ export default function Home({ fr = false }) {
             </small>
           </div>
           <div className="strip7">
-            <b>CODEX</b>
+            <b>GPT-6.3 ASTRA</b>
             <span>{tr('Base case')}</span>
           </div>
           <div>
-            <strong>{tr(n(8484910.433))}</strong>
-            <small>{tr('Adjusted trips / day')}</small>
+            <strong>{t('€1.78', '1,78 €')}</strong>
+            <small>{t('Single ticket · 2055', 'Ticket à l’unité · 2055')}</small>
           </div>
           <div>
             {fr ? 'Revoir les 30 budgets' : 'Replay all 30 budgets'}{' '}

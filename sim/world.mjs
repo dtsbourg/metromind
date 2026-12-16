@@ -210,6 +210,7 @@ export function forecast(world, requests) {
 export function session(world, scenario) {
   const { runs, calls, events, routes, service } = world,
     { requests, seed, incidents } = scenario
+  scenario.monitor?.start(world)
   const forecasts = forecast(world, requests)
   const capacity = new Int32Array(runs.length),
     load = new Int32Array(runs.length)
@@ -331,6 +332,7 @@ export function session(world, scenario) {
         for (const p of alight[k]) {
           const leg = routes[p.path]
           load[id] -= p.n
+          scenario.monitor?.exit(station, p.n, p.leg + 1 !== leg.length)
           exits[k] += p.n
           m.alightings += p.n
           if (p.leg + 1 === leg.length) {
@@ -353,6 +355,7 @@ export function session(world, scenario) {
         continue
       }
       const q = awaiting[k]
+      const previousDenials = stat.denied
       if (q) {
         q.sort((a, b) => a.ready - b.ready || a.tie - b.tie)
         for (const p of q) {
@@ -361,6 +364,7 @@ export function session(world, scenario) {
             const passenger = take === p.n ? p : { ...p, n: take }
             ;(alight[offset + p.to] ??= []).push(passenger)
             load[id] += take
+            scenario.monitor?.board(station, take, time - p.ready)
             boards[k] += take
             m.boardings += take
             stat.boarded += take
@@ -371,6 +375,7 @@ export function session(world, scenario) {
             p.n -= take
             m.deniedAttempts += p.n
             stat.denied += p.n
+            scenario.monitor?.denied(station, p.n, p.path)
             stationDenials[station] += p.n
             if (!p.denied) m.peopleDenied += p.n
             p.denied = true
@@ -379,6 +384,14 @@ export function session(world, scenario) {
         }
         awaiting[k] = null
       }
+      scenario.monitor?.depart(
+        id,
+        round,
+        boards[k],
+        stat.denied - previousDenials,
+        load[id],
+        capacity[id],
+      )
       if (load[id] > capacity[id]) throw Error('Capacity exceeded')
       if (load[id] === capacity[id]) stat.fullDepartures++
       stat.peakLoad = Math.max(stat.peakLoad, load[id])

@@ -315,15 +315,25 @@ export default function Watch({ target, apply, visible, exit, spot }) {
           ) : (
             <>
               <div className="value5">
-                {number(run.summary.score)}
+                {run.summary.units
+                  ? run.summary.score.toFixed(2).replace('.', fr ? ',' : '.')
+                  : number(run.summary.score)}
                 <small>
-                  {final
-                    ? fr
-                      ? 'Score final'
-                      : 'Final score'
-                    : fr
-                      ? 'Score provisoire'
-                      : 'Provisional score'}
+                  {run.summary.units
+                    ? final
+                      ? fr
+                        ? 'Indice final'
+                        : 'Final Index'
+                      : fr
+                        ? 'Indice provisoire'
+                        : 'Provisional Index'
+                    : final
+                      ? fr
+                        ? 'Score final'
+                        : 'Final score'
+                      : fr
+                        ? 'Score provisoire'
+                        : 'Provisional score'}
                 </small>
               </div>
               {final && target.entry && (

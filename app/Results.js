@@ -1,4 +1,6 @@
 'use client'
+import Profiles from './Profiles'
+import { modelLabel } from '../lib/agentMarks.mjs'
 import { BoardLinks, Priorities, Research } from './Rankings'
 import { numberBadge } from '../lib/metro.mjs'
 import { useState, useEffect, useRef } from 'react'
@@ -170,7 +172,7 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
   // A result link can point beyond the first page of a scenario.
   const located = useRef(false)
   useEffect(() => {
-    if (located.current || !/^#run-[a-f0-9]{24}$/.test(location.hash)) return
+    if (panel !== 'analysis' || located.current || !/^#run-[a-f0-9]{24}$/.test(location.hash)) return
     const target = location.hash.slice(5)
     const index = data.entries.findIndex((r) => r.id === target)
     if (index < 0) return
@@ -184,8 +186,9 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
       row.scrollIntoView({ block: 'center' })
       located.current = true
     }
-  }, [data.entries, page])
+  }, [data.entries, page, panel])
   const seed = initial.seed
+  const isProfile = panel === 'profiles' || panel === 'family'
   const [view, switchView] = useState(initialView),
     [preset, choose] = useState('overview')
   const [kind, mark] = useState('works'),
@@ -263,13 +266,12 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
     go(0)
     select(null)
   }
-  const [includeFixed, setFixed] = useState(false)
-  const all = includeFixed ? [...data.entries, ...data.baselines] : data.entries
+  const all = data.entries
   const test = (r) => {
     const q = filters.q?.trim().toLowerCase().replace(/^#/, '')
     if (
       q &&
-      ![label(r), r.id, r.agent, r.model, r.id === example ? 'Codex' : ''].some(
+      ![label(r), r.id, r.agent, r.model, field(r, 'model'), field(r, 'agent')].some(
         (a) => a?.toLowerCase().includes(q),
       )
     )
@@ -298,21 +300,21 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
     }
   }
   const field = (r, k) =>
-    r.id === example && k === 'agent' ? 'Codex' : r[k] || '—'
+    k === 'model' ? modelLabel(r, fr) || '—'
+      : r.id === example && k === 'agent' ? 'Codex' : r[k] || '—'
   const rows = all.filter(test).sort((a, b) => {
     const x = value(a, order[0]),
       y = value(b, order[0])
     if (x == null || y == null) return Number(x == null) - Number(y == null)
     return (x - y) * order[1]
   })
-  const players = rows.filter((r) => r.baseline == null)
-  const refs = rows.filter((r) => r.baseline != null)
+  const players = rows
   const last = Math.max(0, Math.ceil(players.length / pageSize) - 1),
     current = Math.min(page, last)
-  const ordered = [...players, ...refs]
+  const ordered = players
   const selected = custom
     ? custom.map((id) => ordered.find((r) => r.id === id)).filter(Boolean)
-    : [...players.slice(0, 3), ...refs].slice(0, 5)
+    : players.slice(0, 3)
   const list = selected.length ? selected : ordered.slice(0, 5)
   const pair = list.filter((r) => r.baseline == null).slice(0, 2)
   const valuesFor = (k) => [...new Set(all.map((r) => field(r, k)))].sort()
@@ -479,10 +481,10 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
     )
   }
   return (
-    <div className="lab10">
+    <div className={isProfile ? "lab10 profileBoard" : "lab10"}>
       <div className="heading10">
         <h1>{t('Leaderboard', 'Classement')}</h1>
-        {panel==="official" && <button
+        {(panel === 'analysis' || isProfile) && <button
           className="filterToggle10"
           aria-controls="filters10"
           aria-expanded={expanded}
@@ -533,20 +535,11 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
           onChange={(v) => change('policy', v)}
         />
       </div>
+      {isProfile ? (
+        <Profiles key={seed} grouped={panel === 'family'} seed={seed} runs={data.entries} visible={players} loading={!!data.next} error={error} reset={reset} />
+      ) : <>
+      <h2>{t('Advanced analysis', 'Analyse avancée')}</h2>
       <div className="compareLinks13">
-        {data.baselines.length > 0 && (
-          <label>
-            <input
-              type="checkbox"
-              checked={includeFixed}
-              onChange={(e) => {
-                setFixed(e.target.checked)
-                reset()
-              }}
-            />
-            {t('Include the Qwen baselines', 'Inclure les références Qwen')}
-          </label>
-        )}
         {pair.length === 2 && (
           <a
             className="link8"
@@ -708,7 +701,7 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
           />
         </>
       ) : (
-        <p className="empty10" hidden={!data.entries.length && !includeFixed}>
+        <p className="empty10" hidden={!data.entries.length}>
           {t('No matching runs.', 'Aucune partie correspondante.')}{' '}
           <button onClick={reset}>
             {t('Clear filters', 'Effacer les filtres')}
@@ -821,14 +814,6 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
           </button>
         </div>
       )}
-      {refs.length > 0 && (
-        <>
-          <h3>
-            {t('Fixed-timetable baselines', 'Références à horaires fixes')}
-          </h3>
-          {refs.map(row)}
-        </>
-      )}
       <details className="rules11">
         <summary>
           {t(
@@ -854,6 +839,7 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
           'Le score mesure les trajets quotidiens ajustés sur 30 ans. Les projets sont comptés au lancement. Les rangs restent ceux du scénario. Les agents déclarent leurs réglages et rédigent les notes de stratégie.',
         )}
       </p>
+      </>}
       </>}
     </div>
   )

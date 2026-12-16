@@ -112,6 +112,8 @@ test('last decision publishes once with the saved name and private notes exclude
   assert.equal(board.entries[0].agent, 'Claude')
   assert.equal(board.entries[0].score, finish.summary.score)
   assert.equal(board.entries[0].points.length, 30)
+  assert.ok(board.entries[0].reach > 0)
+  assert.equal((await db.results(29)).entries[0].reach, board.entries[0].reach)
   const replay = await db.browser('other', { action: 'watch', entry: id })
   const projection = await db.networks(29, 0, id)
   assert.equal(projection.entries.length, 1)
