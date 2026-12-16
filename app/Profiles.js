@@ -381,6 +381,7 @@ function ProfilePlot({
                 )
                   ? (name || run.alias) + ' · ' + run.alias
                   : name || t('Unreported', 'Non renseigné'))}
+            {!compact && run.replayedFrom && t(' · Replay', ' · Rejeu')}
           </button>
         ))}
         {all.length > selected.length && (
@@ -463,8 +464,17 @@ function History({ row, year, change, scales, copy }) {
         <a href={href('/map?entry=' + run.id + '&year=' + (year + 2026))}>
           {t('Replay', 'Revoir la partie')} <ArrowUpRight size={16} />
         </a>
-        <a href={href('/gallery?entry=' + run.id)}>
-          {t('Highlights', 'Temps forts')} <ArrowUpRight size={16} />
+        <a
+          href={href(
+            run.originalId
+              ? '/leaderboard?case=11#run-' + run.originalId
+              : '/gallery?entry=' + run.id,
+          )}
+        >
+          {run.originalId
+            ? t('Original Classic run', 'Partie Classique d’origine')
+            : t('Highlights', 'Temps forts')}{' '}
+          <ArrowUpRight size={16} />
         </a>
       </div>
       <div className="pfTrack pfTime">
@@ -550,6 +560,7 @@ function History({ row, year, change, scales, copy }) {
 export default function Profiles({
   seed,
   grouped,
+  liveOnly,
   runs,
   visible,
   loading,
@@ -759,6 +770,11 @@ export default function Profiles({
                       {run.alias}
                       {run.agent && run.agent !== name && ' · ' + run.agent}
                     </small>
+                    {run.replayedFrom && (
+                      <small className="replayed23">
+                        {t('Classic replay', 'Rejeu Classique')}
+                      </small>
+                    )}
                     {run.playMode && (
                       <small>
                         {run.playMode === 'agent'
@@ -871,7 +887,9 @@ export default function Profiles({
                     disabled={run.id === picks[1 - i]}
                   >
                     #{rank} · {name || t('Unreported', 'Non renseigné')} ·{' '}
-                    {run.alias} #{run.id.slice(0, 6).toUpperCase()}
+                    {run.alias}
+                    {run.replayedFrom && t(' · Replay', ' · Rejeu')} #
+                    {run.id.slice(0, 6).toUpperCase()}
                   </option>
                 ))}
               </select>
@@ -1019,7 +1037,10 @@ export default function Profiles({
         </span>
         <a
           href={href(
-            '/leaderboard?case=' + seed + '&board=analysis&view=scatter',
+            '/leaderboard?case=' +
+              seed +
+              '&board=analysis&view=scatter' +
+              (liveOnly ? '&live=1' : ''),
           )}
         >
           {t('Advanced analysis', 'Analyse avancée')} <ArrowUpRight size={16} />

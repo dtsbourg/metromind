@@ -13,11 +13,6 @@ export default async function ResultsPage({ searchParams, fr = false }) {
   let data
   try {
     data = await league().results(seed)
-    if (!params.case)
-      for (const fallback of [611, 211, 11]) {
-        if (data.entries.length) break
-        data = await league().results(fallback)
-      }
   } catch {
     data = { seed, entries: [], baselines: [], error: true }
   }
@@ -26,6 +21,7 @@ export default async function ResultsPage({ searchParams, fr = false }) {
       <SiteNav />
       <Results
         initial={data}
+        initialLive={seed === 411 && params.live === '1'}
         initialWeights={params.weights}
         panel={
           ['profiles', 'family', 'priorities', 'research'].includes(

@@ -2,6 +2,7 @@
 import { modelLabel } from '../lib/agentMarks.mjs'
 import {
   indexed,
+  defaultCase,
   dynamic,
   playerCases as seeds,
   hasExpress,
@@ -211,7 +212,7 @@ async function read(url, signal, body) {
 export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   const { tr, href, fr, number: count } = useLocale()
   const [mode, choose] = useState(''),
-    [scenario, changeScenario] = useState(0),
+    [scenario, changeScenario] = useState(seeds.indexOf(defaultCase)),
     [year, setYear] = useState(29),
     [metric, setMetric] = useState('Completed trips'),
     [tab, setTab] = useState('Decisions'),
@@ -249,6 +250,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   useEffect(() => {
     const params = new URLSearchParams(location.search)
     const s = seeds.indexOf(Number(params.get('players') || params.get('case')))
+    if (s < 0 && params.has('model')) changeScenario(0)
     if (s >= 0) changeScenario(params.has('model') && s >= cases.length ? 0 : s)
     const y = Number(params.get('year')) - 2026
     if (Number.isInteger(y) && y >= 0 && y < 30) setYear(y)
@@ -336,7 +338,9 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
           ...run,
           agent: id === '23d1726f3a3fd2002fd06867' ? 'Codex' : run.agent,
           seed,
-          name: run.alias,
+          name:
+            run.alias +
+            (run.replayedFrom ? (fr ? ' · Rejeu' : ' · Replay') : ''),
           size: i ? 'B' : 'A',
           id,
         }
@@ -572,7 +576,14 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
                       .filter((o) => o.id !== rows[1 - i].id)
                       .map((o) => (
                         <option key={o.id} value={o.id}>
-                          {o.alias + ' · #' + o.id.slice(0, 6).toUpperCase()}
+                          {o.alias +
+                            (o.replayedFrom
+                              ? fr
+                                ? ' · Rejeu'
+                                : ' · Replay'
+                              : '') +
+                            ' · #' +
+                            o.id.slice(0, 6).toUpperCase()}
                         </option>
                       ))}
                   </Chooser>

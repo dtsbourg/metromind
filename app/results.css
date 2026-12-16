@@ -1152,3 +1152,38 @@
 .row10:target .rowShare14:hover {
   text-decoration: underline;
 }
+
+.cohort23 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  background: #e6f2eb;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.cohort23 a,
+.cohort23 label,
+.pfTable .replayed23 {
+  color: #00645b;
+  font-weight: 750;
+}
+.cohort23 a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cohort23 label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.cohort23 input {
+  accent-color: #007368;
+  width: 18px;
+  height: 18px;
+}

@@ -119,6 +119,9 @@ export default function Players({ scenario, setScenario, version = 0 }) {
                     example={row.id === '23d1726f3a3fd2002fd06867'}
                   />
                 </small>
+                {row.replayedFrom && (
+                  <small>{fr ? 'Rejeu Classique' : 'Classic replay'}</small>
+                )}
                 {row.playMode && (
                   <small>
                     {row.playMode === 'agent'

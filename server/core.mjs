@@ -1,3 +1,10 @@
+import {
+  standings,
+  sources,
+  isReplay,
+  replayWatch,
+  projectedStats,
+} from './replays.mjs'
 import { indexed } from '../sim/cases.mjs'
 import {
   observationTools,
@@ -253,6 +260,7 @@ export function makeLeague(dir, databaseUrl) {
             }
           : {}),
         ...reported(profile ?? identity(g.alias)),
+        ...(done && card ? { card } : {}),
         completedYears: s.index,
         status: done ? 'complete' : g.paused ? 'paused' : 'playing',
         pausedBy: g.paused,
@@ -310,6 +318,7 @@ export function makeLeague(dir, databaseUrl) {
           search.length <= 40,
         'Invalid page or search.',
       )
+      const pool = await standings(list, build, seed, publicAlias)
       const size = 10
       const filter = search.trim().replace(/[%_]/g, '')
       const ranked =
@@ -318,12 +327,20 @@ export function makeLeague(dir, databaseUrl) {
         (databaseUrl
           ? ",result::json->'publicStats11'->>'playMode' AS mode"
           : ",json_extract(result,'$.publicStats11.playMode') AS mode") +
-        ',score,rank() OVER (ORDER BY score DESC) AS position FROM games WHERE version=? AND seed=?' +
+        ',score,rank() OVER (ORDER BY score DESC) AS position FROM ' +
+        pool.table +
+        ' WHERE version=? AND seed=?' +
         rankedCase(seed) +
         ' AND alias IS NOT NULL) '
       const where =
         ' FROM ranked WHERE (lower(alias) LIKE lower(?) OR lower(id) LIKE lower(?))'
-      const params = [build, seed, '%' + filter + '%', '%' + filter + '%']
+      const params = [
+        ...pool.args,
+        build,
+        seed,
+        '%' + filter + '%',
+        '%' + filter + '%',
+      ]
       const total = Number(
         (await query(ranked + 'SELECT count(*) AS total' + where, ...params))
           .total,
@@ -342,6 +359,7 @@ export function makeLeague(dir, databaseUrl) {
         ...row,
         ...(mode ? { playMode: mode } : {}),
         ...identity(row.alias),
+        ...pool.meta(row.id),
         position: Number(row.position),
       }))
       const models = baselines(seed).map(({ model, score }) => ({
@@ -700,7 +718,13 @@ export function makeLeague(dir, databaseUrl) {
     async function browser(secret, body) {
       if (body.action === 'watch') {
         const published = !!body.entry
-        const value = published ? body.entry : body.spectator
+        const projected =
+          published && typeof body.entry === 'string' && isReplay(body.entry)
+        const value = projected
+          ? (await sources(list, build)).get(body.entry)
+          : published
+            ? body.entry
+            : body.spectator
         check(
           typeof value === 'string' &&
             (published ? /^[a-f0-9]{24}$/ : /^[A-Za-z0-9_-]{43}$/).test(value),
@@ -729,7 +753,11 @@ export function makeLeague(dir, databaseUrl) {
           build,
         )
         check(g, 'This link is no longer active.')
-        const { status, summary, history, scenario, revision } = state(g, true)
+        const actual = state(g, true)
+        const { status, revision } = actual
+        const { summary, history, scenario } = projected
+          ? replayWatch(body.entry, actual.history)
+          : actual
         const stories = published ? highlights(history) : []
         const progress = {
           revision,
@@ -750,6 +778,7 @@ export function makeLeague(dir, databaseUrl) {
         return {
           scenario,
           ...progress,
+          ...(projected ? { replayedFrom: 11, originalId: value } : {}),
           ...(!published && g.owner === keyHash(secret)
             ? { ownerRun: g.id }
             : {}),
@@ -805,7 +834,7 @@ export function makeLeague(dir, databaseUrl) {
         }
       }
       if (body.action === 'board')
-        return await leaderboard(body.scenario ?? 11, body)
+        return await leaderboard(body.scenario ?? defaultCase, body)
       {
         const { action = 'read', id } = body
         let g,
@@ -1093,16 +1122,20 @@ export function makeLeague(dir, databaseUrl) {
         ? "result::json -> 'history' -> (-1) -> 'ledger' ->> 'network'"
         : "json_extract(result,'$.history[#-1].ledger.network')"
       const size = 60
+      const pool = await standings(db.read, build, seed, publicAlias)
       const rows = await db.read(
         'SELECT id,' +
           publicAlias +
           ',' +
           field +
-          ' AS network FROM games WHERE version=? AND seed=?' +
+          ' AS network FROM ' +
+          pool.table +
+          ' WHERE version=? AND seed=?' +
           rankedCase(seed) +
           ' AND alias IS NOT NULL AND score IS NOT NULL' +
           (entry ? ' AND id=?' : '') +
           ' ORDER BY score DESC,id LIMIT ? OFFSET ?',
+        ...pool.args,
         build,
         seed,
         ...(entry ? [entry] : []),
@@ -1116,6 +1149,7 @@ export function makeLeague(dir, databaseUrl) {
           return {
             id,
             ...identity(alias),
+            ...pool.meta(id),
             network: networkProjection(plan),
           }
         }),
@@ -1141,16 +1175,24 @@ export function makeLeague(dir, databaseUrl) {
     },
     async competitors(seed) {
       check(seeds.includes(seed), 'Invalid selection.')
+      const pool = await standings(db.read, build, seed, publicAlias)
       const rows = await db.read(
         'SELECT id,' +
           publicAlias +
-          ' FROM games WHERE version=? AND seed=?' +
+          ' FROM ' +
+          pool.table +
+          ' WHERE version=? AND seed=?' +
           rankedCase(seed) +
           ' AND alias IS NOT NULL AND score IS NOT NULL ORDER BY score DESC,id',
+        ...pool.args,
         build,
         seed,
       )
-      return rows.map(({ id, alias }) => ({ id, alias: identity(alias).alias }))
+      return rows.map(({ id, alias }) => ({
+        id,
+        alias: identity(alias).alias,
+        ...pool.meta(id),
+      }))
     },
     async results(seed, offset = 0, size = 60) {
       check(
@@ -1167,6 +1209,7 @@ export function makeLeague(dir, databaseUrl) {
       const network = databaseUrl
         ? "CASE WHEN result::json->'publicStats11'->>'reachVersion' = ? THEN NULL ELSE result::json->'history'->(-1)->'ledger'->>'network' END"
         : "CASE WHEN json_extract(result,'$.publicStats11.reachVersion') = ? THEN NULL ELSE json_extract(result,'$.history[#-1].ledger.network') END"
+      const pool = await standings(db.read, build, seed, publicAlias)
       const rows = await db.read(
         'SELECT id,' +
           publicAlias +
@@ -1174,10 +1217,13 @@ export function makeLeague(dir, databaseUrl) {
           network +
           ' AS network,' +
           field +
-          ' AS payload FROM games WHERE version=? AND seed=?' +
+          ' AS payload FROM ' +
+          pool.table +
+          ' WHERE version=? AND seed=?' +
           rankedCase(seed) +
           ' AND alias IS NOT NULL ORDER BY score DESC,id LIMIT ? OFFSET ?',
         reachVersion,
+        ...pool.args,
         build,
         seed,
         size + 1,
@@ -1195,16 +1241,20 @@ export function makeLeague(dir, databaseUrl) {
               reach,
               ...stats
             } = data.points ? data : measures(data)
+            const projected = projectedStats(id)
             return {
               ...stats,
+              ...pool.meta(id),
+              ...projected,
               ...(indexed(seed) ? { seed } : {}),
               reach:
-                version === reachVersion && Number.isFinite(reach)
+                projected?.reach ??
+                (version === reachVersion && Number.isFinite(reach)
                   ? reach
-                  : stationReach(network ? JSON.parse(network) : null),
+                  : stationReach(network ? JSON.parse(network) : null)),
               id,
               ...identity(alias),
-              score: stats.adjustedTrips ?? score,
+              score: projected?.adjustedTrips ?? stats.adjustedTrips ?? score,
               ...(indexed(seed) ? { index: score } : {}),
               position: Number(position),
             }

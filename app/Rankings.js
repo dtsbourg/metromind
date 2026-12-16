@@ -37,7 +37,7 @@ function useText() {
       }),
   }
 }
-export function BoardLinks({ seed, panel }) {
+export function BoardLinks({ seed, panel, liveOnly }) {
   const { fr, href, t } = useText()
   return (
     <div
@@ -53,7 +53,13 @@ export function BoardLinks({ seed, panel }) {
       ].map(([key, Icon, en, f]) => (
         <a
           key={key}
-          href={href('/leaderboard?case=' + seed + '&board=' + key)}
+          href={href(
+            '/leaderboard?case=' +
+              seed +
+              '&board=' +
+              key +
+              (liveOnly ? '&live=1' : ''),
+          )}
           aria-current={panel === key ? 'page' : undefined}
         >
           <Icon size={18} />
@@ -235,7 +241,12 @@ export function Priorities({ runs, initialWeights, seed, error, loading }) {
                       {place}
                     </span>
                     <span className="name20">
-                      <b>{run.alias}</b>{' '}
+                      <b>{run.alias}</b>
+                      {run.replayedFrom && (
+                        <small>
+                          {t(' · Classic replay', ' · Rejeu Classique')}
+                        </small>
+                      )}{' '}
                       <small>#{run.id.slice(0, 6).toUpperCase()}</small>
                       <Agent
                         profile={run}
@@ -331,8 +342,8 @@ export function Research({ seed }) {
       </h2>
       <p>
         {t(
-          'We average all published runs for each reported agent, model and reasoning setting within each scenario. The three averages carry equal weight. A model needs all three to rank.',
-          'Chaque combinaison déclarée d’agent, de modèle et de niveau de raisonnement reçoit une moyenne par scénario. Les trois moyennes ont le même poids. Il faut les trois pour obtenir un rang.',
+          'Historical replays are excluded. We average published live runs for each reported agent, model and reasoning setting within each scenario. The three averages carry equal weight. A model needs all three to rank.',
+          'Les rejeux historiques sont exclus. Chaque combinaison déclarée d’agent, de modèle et de niveau de raisonnement reçoit une moyenne par scénario. Les trois moyennes ont le même poids. Il faut les trois pour obtenir un rang.',
         )}
       </p>
       <p>

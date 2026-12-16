@@ -1,10 +1,11 @@
+import { defaultCase } from '../../../sim/cases.mjs'
 import { podium } from '../../../server/podium.mjs'
 import { league } from '../../../server/core.mjs'
 import { fail } from '../../../server/transport.mjs'
 export async function GET(req) {
   const params = new URL(req.url).searchParams
   try {
-    const seed = Number(params.get('case') || 11)
+    const seed = Number(params.get('case') || defaultCase)
     const view = params.get('view')
     let result
     if (view === 'research') result = await league().research(seed)

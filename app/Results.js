@@ -156,7 +156,7 @@ function RouteChart({ rows, metric, year, setYear, highlight, kind }) {
   )
 }
 const pageSize = 12
-export default function Results({ initial, initialView, initialWeights,panel }) {
+export default function Results({ initial, initialView, initialWeights,initialLive,panel }) {
   const { fr, href, number } = useLocale(),
     t = (en, f) => (fr ? f : en)
   const [data, set] = useState(initial),
@@ -266,12 +266,28 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
     go(0)
     select(null)
   }
-  const all = data.entries
+  const [liveOnly, setLiveOnly] = useState(initialLive)
+  const replays = data.entries.filter(r => r.replayedFrom).length
+  function toggleLive(e) {
+    reset()
+    const enabled = e.target.checked
+    setLiveOnly(enabled)
+    const url = new URL(location.href)
+    if (enabled) url.searchParams.set('live','1')
+    else url.searchParams.delete('live')
+    url.hash = ''
+    window.history.replaceState(window.history.state, '', url)
+  }
+  let position = 0
+  const all = liveOnly ? data.entries.filter(r=>!r.replayedFrom).map((r,i,rows)=>{
+    if (!i || r.index !== rows[i-1].index) position = i+1
+    return {...r,position}
+  }) : data.entries
   const test = (r) => {
     const q = filters.q?.trim().toLowerCase().replace(/^#/, '')
     if (
       q &&
-      ![label(r), r.id, r.agent, r.model, field(r, 'model'), field(r, 'agent')].some(
+      ![label(r), r.id, r.originalId, r.agent, r.model, field(r, 'model'), field(r, 'agent')].some(
         (a) => a?.toLowerCase().includes(q),
       )
     )
@@ -437,7 +453,7 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
             {fixed ? 'Q' : r.position}
           </span>
           <span className="person10">
-            <b>{label(r)}</b>{' '}
+            <b>{label(r)}</b>{r.replayedFrom && <small>{t(' · Classic replay',' · Rejeu Classique')}</small>}{' '}
             {!fixed && <small>#{r.id.slice(0, 6).toUpperCase()}</small>}
             {fixed ? (
               <small>{t('Fixed timetable', 'Horaires fixes')}</small>
@@ -477,7 +493,7 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
             </span>
           )}
         </a>
-        {!fixed && (
+        {!fixed && !r.replayedFrom && (
           <a className="rowShare14" href={href('/gallery?entry=' + r.id)}>
             <Images size={16} />
             {t('Share highlights', 'Partager les temps forts')}
@@ -517,9 +533,14 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
           />
         </label>
       </div>
-      <BoardLinks seed={seed} panel={panel}/>
+      <BoardLinks seed={seed} panel={panel} liveOnly={liveOnly}/>
+      {panel!=='research' && replays>0 && <div className="cohort23">
+        <span>{t('Standard Index','Indice Standard')} · {data.entries.length-replays} {t('live','en direct')} · {replays} {t('Classic strategies replayed with Standard demand and finances.','stratégies Classique rejouées avec la demande et les finances Standard.')} <a href={href('/methodology#scoring')}>{t('How it works','Méthode')}</a></span>
+        <label><input type="checkbox" checked={liveOnly} onChange={toggleLive}/>{t('Live runs only','Parties en direct uniquement')}</label>
+      </div>}
+      {seed<400 && panel!=='research' && <div className="cohort23"><span>{t('Archive · Original ranks use adjusted trips per day. Profiles show a retrospective Index.', 'Archives · Le classement historique repose sur les trajets ajustés par jour. Les profils affichent un indice rétrospectif.')}</span><a href={href('/leaderboard?case='+(400+seed%200))}>Standard →</a></div>}
       {panel==='research'? <Research seed={seed}/> : panel==='priorities'?
-       <Priorities key={seed} seed={seed} error={error} loading={!!data.next} runs={data.entries} initialWeights={initialWeights}/> : <>
+       <Priorities key={seed} seed={seed} error={error} loading={!!data.next} runs={all} initialWeights={initialWeights}/> : <>
       <div id="filters10" className="filter10" data-open={expanded}>
         <label>
           <Search size={17} />
@@ -542,7 +563,7 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
         />
       </div>
       {isProfile ? (
-        <Profiles key={seed} grouped={panel === 'family'} seed={seed} runs={data.entries} visible={players} loading={!!data.next} error={error} reset={reset} />
+        <Profiles key={seed+String(liveOnly)} liveOnly={liveOnly} grouped={panel === 'family'} seed={seed} runs={all} visible={players} loading={!!data.next} error={error} reset={reset} />
       ) : <>
       <h2>{t('Advanced analysis', 'Analyse avancée')}</h2>
       <div className="compareLinks13">
@@ -797,7 +818,7 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
       </div>
       <div className="columns10">
         <span>{t('Rank · Player and agent', 'Rang · Joueur et agent')}</span>
-        {header('score', t('Score / day', 'Score / jour'))}
+        {header('score', t('Adj. trips/day', 'Trajets aj./j'))}
         {cols.map((k) => header(k, sortLabels[k]))}
       </div>
       {players.slice(current * pageSize, (current + 1) * pageSize).map(row)}

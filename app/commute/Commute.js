@@ -16,6 +16,7 @@ import SiteNav from '../SiteNav'
 import Badge from '../LineBadge'
 import { AgentLogo } from '../Agent'
 import { normalize, clock } from '../../lib/engine.mjs'
+import { defaultCase } from '../../sim/cases.mjs'
 import { caseName, scenarios } from '../../lib/caseNames.mjs'
 import stations from '../../sim/stations.json'
 import { areaScores } from '../../lib/commute.mjs'
@@ -44,7 +45,7 @@ const initial = {
   from: 189,
   to: 176,
   time: '08:30',
-  seed: 11,
+  seed: defaultCase,
   tab: 'trip',
   entry: '',
   area: '',
@@ -61,7 +62,9 @@ function readLink() {
     tab,
     from,
     to: dest === from ? (from === 176 ? 189 : 176) : dest,
-    seed: scenarios[Number(q.get('case'))] ? Number(q.get('case')) : 11,
+    seed: scenarios[Number(q.get('case'))]
+      ? Number(q.get('case'))
+      : defaultCase,
     time: /^([01]\d|2[0-3]):[0-5]\d$/.test(q.get('at'))
       ? q.get('at')
       : initial.time,
@@ -623,6 +626,7 @@ export default function Commute() {
                   {list.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.agent || r.model} · {r.alias}
+                      {r.replayedFrom && t(' · Replay', ' · Rejeu')}
                     </option>
                   ))}
                 </select>

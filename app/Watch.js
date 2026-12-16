@@ -1,5 +1,5 @@
 'use client'
-import { dynamic } from '../sim/cases.mjs'
+import { dynamic, defaultCase } from '../sim/cases.mjs'
 import { caseName } from '../lib/caseNames.mjs'
 import MobilityReport from './MobilityReport'
 import { Souvenir } from './Tickets'
@@ -19,6 +19,8 @@ import {
   X,
 } from 'lucide-react'
 import { useLocale } from './locale'
+import { annual } from './AnnualStats'
+import { profileFormat } from './ResultTools'
 import RunSummary from './RunSummary'
 import ReplayHighlights from './ReplayHighlights'
 import { replayStart, storyMetric } from '../lib/replay.mjs'
@@ -108,6 +110,9 @@ export default function Watch({ target, apply, visible, exit, spot }) {
                   'borrowing',
                   'debt',
                   'ticket',
+                  'wait',
+                  'refused',
+                  'pass',
                 ].includes(chart)
               )
                 plot(chart)
@@ -219,7 +224,23 @@ export default function Watch({ target, apply, visible, exit, spot }) {
     url.searchParams.delete('focus')
     history.replaceState(history.state, '', url)
   }
+  const { wait, value } = profileFormat(fr)
   const charts = {
+    wait: [
+      fr ? 'Attente moyenne' : 'Average wait',
+      (h) => annual(h).wait,
+      wait,
+    ],
+    refused: [
+      fr ? 'Taux de refus' : 'Refusal rate',
+      (h) => annual(h).refused,
+      value[3],
+    ],
+    pass: [
+      fr ? 'Navigo mensuel' : 'Monthly Navigo',
+      (h) => h.ledger.pass,
+      value[1],
+    ],
     departures: [tr('Departures'), (h) => h.day.departures || 16853, number],
     trips: [tr('Completed trips'), (h) => h.day.completed, number],
     denied: [tr('Boarding denials'), (h) => h.day.denied, number],
@@ -248,7 +269,7 @@ export default function Watch({ target, apply, visible, exit, spot }) {
   return (
     <section className="standings watch5" data-tour={!!story}>
       <div className="rankTop">
-        <a href={href('/leaderboard?case=' + (run?.scenario || 11))}>
+        <a href={href('/leaderboard?case=' + (run?.scenario || defaultCase))}>
           <ArrowLeft size={16} />
           {fr ? 'Classement des joueurs' : 'Player leaderboard'}
         </a>
@@ -281,6 +302,17 @@ export default function Watch({ target, apply, visible, exit, spot }) {
       {error && <p role="alert">{error}</p>}
       {run && (
         <>
+          {run.replayedFrom && (
+            <a
+              className="replayed23"
+              href={href('/map?entry=' + run.originalId)}
+            >
+              {fr
+                ? 'Rejeu Standard · Voir la partie Classique d’origine'
+                : 'Standard replay · View original Classic run'}{' '}
+              ↗
+            </a>
+          )}
           <div className="signal5" aria-live="polite">
             {!final && n > 0 && <Radio size={17} />}
             {caseName(run.scenario, fr)} ·{' '}
@@ -349,14 +381,14 @@ export default function Watch({ target, apply, visible, exit, spot }) {
               )}
               {story && (
                 <ReplayHighlights
-                  entry={target.entry}
+                  entry={run.replayedFrom ? null : target.entry}
                   history={run.history}
                   index={i}
                   choose={chooseStory}
                   {...{ stories, story, jump }}
                 />
               )}
-              {!story && final && target.entry && (
+              {!story && final && target.entry && !run.replayedFrom && (
                 <a
                   className="ownerResult"
                   href={href('/gallery?entry=' + target.entry)}
@@ -579,7 +611,10 @@ export default function Watch({ target, apply, visible, exit, spot }) {
                   audit={i === 29 ? run.summary?.unattended : null}
                 />
               )}
-              <RunSummary history={run.history} {...{ i, jump, euro, spot }} />
+              <RunSummary
+                history={run.history}
+                {...{ i, jump, euro, spot, plot }}
+              />
               {story && (
                 <AgentActivity run={run} year={frame.year} jump={jump} />
               )}

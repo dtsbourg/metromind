@@ -69,10 +69,12 @@ export default function ReplayHighlights({
             <ChevronRight size={18} />
           </button>
         )}
-        <a href={href(galleryPath(entry, story.key))}>
-          <Share2 size={15} />
-          {t('Share', 'Partager')}
-        </a>
+        {entry && (
+          <a href={href(galleryPath(entry, story.key))}>
+            <Share2 size={15} />
+            {t('Share', 'Partager')}
+          </a>
+        )}
       </div>
       <div aria-live="polite" aria-atomic="true" className="storyBody">
         {line ? (

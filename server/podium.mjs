@@ -10,13 +10,16 @@ export async function podium(db, seed) {
     for (const run of entries) runs.set(run.id, run)
     offset = next
   } while (offset)
-  const reach = Object.fromEntries([...runs].map(([id, run]) => [id, run.reach]))
+  const reach = Object.fromEntries(
+    [...runs].map(([id, run]) => [id, run.reach]),
+  )
   return profiles([...runs.values()], reach)
     .slice(0, 3)
     .map(({ run, rank, index, axes }) => ({
       id: run.id,
       position: rank,
       alias: run.alias,
+      ...(run.replayedFrom ? { replayedFrom: run.replayedFrom } : {}),
       agent: run.agent,
       model: run.model,
       score: run.score,

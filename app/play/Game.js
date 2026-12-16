@@ -10,6 +10,7 @@ import {
   hasExpress,
   playerCases,
 } from '../../sim/cases.mjs'
+import Finish from './Finish'
 import MobilityReport from '../MobilityReport'
 import { ExpressSwitch } from '../Express'
 import { numberBadge } from '../../lib/metro.mjs'
@@ -762,6 +763,7 @@ export default function PlayPage() {
                       )}
                     </span>
                   </div>
+                  {done && <Finish game={g} watchUrl={watchUrl} />}
                   <div className="manage9">
                     {identity}
                     {(g.published || g.pendingAlias) &&
@@ -887,7 +889,7 @@ export default function PlayPage() {
                       </div>
                     </>
                   )}
-                  {g.summary && (
+                  {!done && g.summary && (
                     <>
                       {' '}
                       <div className="totals4">
@@ -977,12 +979,6 @@ export default function PlayPage() {
                                 <Trophy /> {t('See my rank', 'Mon classement')}
                               </a>
                             )}
-                            <a
-                              className="replayLink"
-                              href={href('/map?entry=' + id)}
-                            >
-                              <Play /> {t('Public replay', 'Revoir la partie')}
-                            </a>
                           </div>
                         </>
                       ) : (
