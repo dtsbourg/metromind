@@ -759,6 +759,13 @@ export default function Profiles({
                       {run.alias}
                       {run.agent && run.agent !== name && ' · ' + run.agent}
                     </small>
+                    {run.playMode && (
+                      <small>
+                        {run.playMode === 'agent'
+                          ? t('Agent start', 'Lancement par agent')
+                          : t('Player intervention', 'Intervention du joueur')}
+                      </small>
+                    )}
                   </span>
                 </span>
                 {[0, 1, 6, 2, 3, 4].map((i, k) => {

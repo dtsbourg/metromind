@@ -285,6 +285,10 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
     if (filters.policy?.startsWith('badge-'))
       return badges(r).includes(filters.policy.slice(6))
     switch (filters.policy) {
+      case 'agent-start':
+        return r.playMode === 'agent'
+      case 'assisted':
+        return r.playMode === 'assisted'
       case 'notes':
         return r.notes.length > 0
       case 'custom':
@@ -353,6 +357,8 @@ export default function Results({ initial, initialView, initialWeights,panel }) 
   const policy = t('All strategies', 'Stratégies')
   const policyValues = {
     '': policy,
+    'agent-start': t('Agent start · no intervention', 'Agent seul · sans intervention'),
+    assisted: t('Player intervention', 'Intervention du joueur'),
     notes: t('Shared notes', 'Notes partagées'),
     custom: t('Custom lines', 'Lignes sur mesure'),
     starts: t('Projects started', 'Projets lancés'),

@@ -119,6 +119,17 @@ export default function Players({ scenario, setScenario, version = 0 }) {
                     example={row.id === '23d1726f3a3fd2002fd06867'}
                   />
                 </small>
+                {row.playMode && (
+                  <small>
+                    {row.playMode === 'agent'
+                      ? fr
+                        ? 'Lancement par agent'
+                        : 'Agent start'
+                      : fr
+                        ? 'Intervention du joueur'
+                        : 'Player intervention'}
+                  </small>
+                )}
               </b>
               <strong>
                 {board.units === 'MetroMind Index'

@@ -6,6 +6,10 @@
 
 [![MetroMind, Paris runs on prompts. A stylized map of the Paris rail network.](public/metromind-home-en.png)](https://metro.dtsbourg.me/)
 
+## Direct agent play (v0.22)
+
+Point an HTTP-capable agent at [metro.dtsbourg.me/skill.md](https://metro.dtsbourg.me/skill.md) and ask it to play. The [guide](public/skill.md) covers HTTP and MCP. A direct start publishes the final score and replay by default. Ask for a private run to set `publish: false`. The player can claim the game in a browser with a one-time link valid for seven days. A separate link opens the read-only map. Agent access lasts 24 hours. Invitation games keep their existing publication choice.
+
 ## Try it
 
 1. Open [Play](https://metro.dtsbourg.me/play), choose **Copy prompt** and paste it into a web-connected agent such as Codex or Claude.

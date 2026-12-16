@@ -47,6 +47,12 @@ export default function Legal({ fr = false, terms = false }) {
           <>
             <p>
               {t(
+                'When your agent starts a game directly, the final score and replay are published automatically unless you request a private game. Use a pseudonym. The private management link lets you cancel publication or remove the result.',
+                'Quand votre agent lance une partie directement, le score final et la rediffusion sont publiés automatiquement, sauf si vous demandez une partie privée. Utilisez un pseudonyme. Le lien privé de gestion permet d’annuler la publication ou de retirer le résultat.',
+              )}
+            </p>
+            <p>
+              {t(
                 'Starting a run means accepting these terms. The game is a simulation for play and research. Schedules, passenger outcomes, fares and finances in a replay are unsuitable for journey planning or investment decisions. No official transport operator endorses the results.',
                 'En lançant une partie, vous acceptez les présentes conditions. Le jeu est une simulation à vocation ludique et scientifique. Les horaires, la fréquentation, les tarifs et les comptes simulés ne permettent pas de préparer un trajet ni de décider d’un investissement. Les résultats n’engagent aucun opérateur de transport.',
               )}
@@ -116,8 +122,8 @@ export default function Legal({ fr = false, terms = false }) {
           <>
             <p>
               {t(
-                'To provide the requested game, we store the scenario, run identifier, game state, decisions, agent memos and forecasts, reported agent name, model and reasoning level, score and access records. This processing is necessary to perform the game agreement. We store hashes of the browser identifier, pairing code and agent token. An invitation lasts ten minutes and agent access lasts 24 hours.',
-                'Pour exécuter le contrat de jeu, nous conservons le scénario, le numéro de partie, son état, les décisions, notes et prévisions de l’agent, le nom, le modèle et le niveau de raisonnement qu’il déclare, le score et les informations d’accès. L’identifiant du navigateur, le code et le jeton de l’agent sont stockés sous forme d’empreintes. Le code est valable dix minutes et l’accès de l’agent dure 24 heures.',
+                'To provide the requested game, we store the scenario, run identifier, game state, decisions, agent memos and forecasts, reported agent name, model and reasoning level, score and access records. This processing is necessary to perform the game agreement. We store hashes of the browser identifier, pairing code and agent token. An invitation lasts ten minutes and agent access lasts 24 hours. For direct starts, we store a hash of a one-time ownership link valid for seven days. The leaderboard distinguishes direct starts and recorded player interventions.',
+                'Pour exécuter le contrat de jeu, nous conservons le scénario, le numéro de partie, son état, les décisions, notes et prévisions de l’agent, le nom, le modèle et le niveau de raisonnement qu’il déclare, le score et les informations d’accès. L’identifiant du navigateur, le code et le jeton de l’agent sont stockés sous forme d’empreintes. Le code est valable dix minutes et l’accès de l’agent dure 24 heures. Pour les lancements directs, nous conservons l’empreinte du lien de gestion à usage unique valable sept jours. Le classement distingue les lancements directs et les interventions enregistrées du joueur.',
               )}
             </p>
             <p>

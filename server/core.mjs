@@ -79,6 +79,7 @@ function publishedStats(data) {
       ? saved.reach
       : stationReach(data.history.at(-1).ledger.network)
   const stats = measures(data)
+  if (data.playMode) stats.playMode = data.playMode
   if (data.card) {
     stats.adjustedTrips = data.card.metrics.adjustedTrips
     const { alternatives, ...counts } = exploration(data)
@@ -87,7 +88,7 @@ function publishedStats(data) {
   return { ...stats, reachVersion, reach }
 }
 
-// Only the owning browser can schedule publication. Never put the pending
+// Publish only on completion or by explicit owner action. Never put the pending
 // name in games.alias, which is also the visibility flag for every public read.
 function publication(alias, data, previous) {
   const { agent, model, reasoning } = data.profile ?? identity(previous)
@@ -104,7 +105,10 @@ const random = () => randomBytes(32).toString('base64url')
 const shortId = () => randomBytes(12).toString('hex')
 const keyHash = (value) => hash(String(value || ''))
 const codeHash = (s) => keyHash(String(s).replace(/[- ]/g, '').toUpperCase())
+// Domain separation keeps a handoff secret from ever working as a browser cookie.
+const handoffOwner = (token) => keyHash('handoff:' + token)
 const minute = 60000
+const claimLifetime = 7 * 24 * 60 * minute
 const build = JSON.parse(readFileSync('public/strategies.json'))[0].version
 // The page and API can load separate Next bundles but share the same league.
 // Share its error constructor too, so expected validation failures still return 400.
@@ -176,8 +180,9 @@ export function makeLeague(dir, databaseUrl) {
       )
       return { code, expires }
     }
-    async function grant(g, args) {
-      const data = JSON.parse(g.result)
+    async function grant(g, args, data = JSON.parse(g.result)) {
+      if (data.direct && data.validatedAt && g.score === null)
+        data.playMode = 'assisted'
       // Keep attribution stable once the first budget has been accepted.
       if (!data.history.length) data.profile = reported(args)
       const access = random(),
@@ -209,6 +214,10 @@ export function makeLeague(dir, databaseUrl) {
       const {
         state: s,
         profile,
+        playMode,
+        handoff,
+        direct,
+        pendingAlias,
         journal,
         history,
         draftLine,
@@ -227,6 +236,13 @@ export function makeLeague(dir, databaseUrl) {
         paired: Number(g.until) > Date.now(),
         trace_enabled: !!journal,
         published: identity(g.alias).alias,
+        ...(playMode ? { playMode } : {}),
+        ...(direct
+          ? {
+              owner_claimed: !handoff,
+              publish_on_finish: !!pendingAlias,
+            }
+          : {}),
         ...(done && g.id
           ? {
               result_path: g.alias
@@ -299,6 +315,9 @@ export function makeLeague(dir, databaseUrl) {
       const ranked =
         'WITH ranked AS (SELECT id,' +
         publicAlias +
+        (databaseUrl
+          ? ",result::json->'publicStats11'->>'playMode' AS mode"
+          : ",json_extract(result,'$.publicStats11.playMode') AS mode") +
         ',score,rank() OVER (ORDER BY score DESC) AS position FROM games WHERE version=? AND seed=?' +
         rankedCase(seed) +
         ' AND alias IS NOT NULL) '
@@ -312,15 +331,16 @@ export function makeLeague(dir, databaseUrl) {
       const entries = (
         await list(
           ranked +
-            'SELECT id,alias,score,position' +
+            'SELECT id,alias,score,position,mode' +
             where +
             ' ORDER BY score DESC,id LIMIT ? OFFSET ?',
           ...params,
           size,
           (page - 1) * size,
         )
-      ).map((row) => ({
+      ).map(({ mode, ...row }) => ({
         ...row,
+        ...(mode ? { playMode: mode } : {}),
         ...identity(row.alias),
         position: Number(row.position),
       }))
@@ -381,6 +401,41 @@ export function makeLeague(dir, databaseUrl) {
       if (tool === 'leaderboard')
         return await leaderboard(args.scenario ?? defaultCase, args)
       {
+        if (tool === 'start_run') {
+          const token = random()
+          const g = await create(
+            handoffOwner(token),
+            args.scenario ?? defaultCase,
+          )
+          const data = JSON.parse(g.result)
+          data.playMode = 'agent'
+          data.direct = true
+          data.handoff = true
+          if (args.publish !== false)
+            data.pendingAlias = playerName(
+              args.alias ?? 'agent-' + g.id.slice(0, 8),
+            )
+          const start = await grant(g, args, data)
+          const origin =
+            process.env.RAIL_ORIGIN?.replace(/\/$/, '') ||
+            'https://metro.dtsbourg.me'
+          return {
+            ...start,
+            watch_url:
+              origin +
+              (args.language === 'fr' ? '/fr' : '') +
+              '/map#watch=' +
+              g.spectator,
+            claim_url:
+              origin +
+              (args.language === 'fr' ? '/fr' : '') +
+              '/claim#' +
+              g.id +
+              '.' +
+              token,
+            claim_until: Number(g.created) + claimLifetime,
+          }
+        }
         if (tool === 'claim_run') {
           const g = await query(
             'SELECT * FROM games WHERE code=? AND expiry>? AND version=?' +
@@ -403,13 +458,18 @@ export function makeLeague(dir, databaseUrl) {
           build,
         )
         check(g, 'Access expired or revoked. Pair again from the browser.')
-        if (tool === 'new_run')
+        if (tool === 'new_run') {
+          check(
+            !JSON.parse(g.result).direct,
+            'Use start_run for a separate, authorized game with its own ownership link.',
+          )
           return await grant(
             await create(g.owner, args.scenario ?? defaultCase),
             args.agent || args.model || args.reasoning
               ? args
               : (JSON.parse(g.result).profile ?? {}),
           )
+        }
         if (['state', 'history', 'get_stations'].includes(tool))
           await observe(g, tool)
         if (tool === 'state') return state(g)
@@ -604,6 +664,7 @@ export function makeLeague(dir, databaseUrl) {
           const { source, topic, summary } = args.trace
           data.journal.entries.push({ year: args.year, source, topic, summary })
         }
+        if (data.steering) data.playMode = 'assisted'
         delete data.steering
         record(data, g, tool)
         if (observed) {
@@ -749,7 +810,33 @@ export function makeLeague(dir, databaseUrl) {
         const { action = 'read', id } = body
         let g,
           info = {}
-        if (action === 'create') {
+        if (action === 'claimOwner') {
+          const invalid = 'Invalid, expired or already claimed link.'
+          check(
+            typeof id === 'string' &&
+              /^[a-f0-9]{24}$/.test(id) &&
+              typeof body.token === 'string' &&
+              /^[A-Za-z0-9_-]{43}$/.test(body.token),
+            invalid,
+          )
+          // Lock against concurrent claims, agent budgets and publication.
+          g = await query(
+            'SELECT * FROM games WHERE id=? AND version=? AND owner=?' + lock,
+            id,
+            build,
+            handoffOwner(body.token),
+          )
+          check(g && Number(g.created) + claimLifetime > Date.now(), invalid)
+          const data = JSON.parse(g.result)
+          check(data.handoff, invalid)
+          delete data.handoff
+          await write(
+            'UPDATE games SET owner=?,result=?,revision=revision+1 WHERE id=?',
+            owner,
+            JSON.stringify(data),
+            id,
+          )
+        } else if (action === 'create') {
           g = await create(
             owner,
             body.scenario ?? defaultCase,
@@ -772,7 +859,7 @@ export function makeLeague(dir, databaseUrl) {
             owner,
             build,
           )
-        if (action !== 'read' && action !== 'create') {
+        if (!['read', 'create', 'claimOwner'].includes(action)) {
           check(g && id, 'Select a run first.')
           if (action === 'delete') {
             check(body.confirm === g.id, 'Confirm deletion.')

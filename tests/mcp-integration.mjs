@@ -28,7 +28,7 @@ await client.connect(
   new StreamableHTTPClientTransport(new URL(origin + '/mcp')),
 )
 const tools = await client.listTools()
-assert.equal(tools.tools.length, 21)
+assert.equal(tools.tools.length, 22)
 const published = JSON.parse(readFileSync('public/line-tools.json')).tools
 assert.deepEqual(
   tools.tools.filter((t) =>
@@ -44,7 +44,7 @@ async function call(name, args = {}, expectError = false) {
   const result = await client.callTool({
     name,
     arguments: {
-      ...(!['claim_run', 'leaderboard', 'rules'].includes(name)
+      ...(!['start_run', 'claim_run', 'leaderboard', 'rules'].includes(name)
         ? { access }
         : {}),
       ...args,
@@ -63,6 +63,24 @@ try {
   assert.equal(
     (await post('/mcp', {}, { origin: 'https://unrelated.invalid' })).status,
     403,
+  )
+  await call('start_run', { score: 123 }, true)
+  await call('start_run', { private: true }, true)
+  assert.equal(
+    (await post('/api/agent', { tool: 'start_run', publish: false })).status,
+    400,
+  )
+  assert.equal(
+    (await post('/api/agent', { tool: 'start_run', args: { score: 123 } }))
+      .status,
+    400,
+  )
+  const direct = await call('start_run', { agent: 'Ekip', publish: false })
+  assert.equal(direct.scenario, 411)
+  assert.equal(direct.publish_on_finish, false)
+  assert.equal(
+    (await call('state', { access: direct.access })).current.year,
+    2026,
   )
   const { code, game } = await browser({ action: 'create', scenario: 11 })
   const id = game.run

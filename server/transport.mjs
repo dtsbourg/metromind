@@ -187,6 +187,25 @@ export const tools = {
     },
   ],
 
+  start_run: [
+    'Start one requested game without a code. FINAL RESULTS AND REPLAY ARE PUBLIC BY DEFAULT. Set publish=false for a private run. Use claim_run instead with an invitation. Send claim_url only to the player privately. Never expose access.',
+    {
+      scenario,
+      ...profile,
+      language: z.enum(['en', 'fr']).optional(),
+      publish: z
+        .boolean()
+        .optional()
+        .describe(
+          'Publish score and replay automatically in 2055. Defaults to true.',
+        ),
+      alias: z
+        .string()
+        .regex(/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,25}$/u)
+        .optional()
+        .describe('Public pseudonym. Omit for a generated name.'),
+    },
+  ],
   claim_run: [
     'Redeem one single-use code, report your known agent, model and reasoning setting, and receive a private 24-hour access token, current conditions and rules.',
     { code: z.string().min(20).max(50), ...profile },
@@ -259,13 +278,18 @@ export const tools = {
     },
   ],
 }
-export function call(name, input) {
+export async function call(name, input, request) {
   if (!Object.hasOwn(tools, name)) throw new Invalid('Unknown tool.')
   const parsed = z.object(tools[name][1]).strict().safeParse(input)
   if (!parsed.success)
     throw new Invalid('Invalid fields. Check the schema for ' + name + '.')
+  if (name === 'start_run' || name === 'new_run') {
+    const limited = await throttle(request, 'create', 10)
+    if (limited) throw new TooManyRuns('Too many requests. Wait a minute.')
+  }
   return league().agent(name, parsed.data)
 }
+class TooManyRuns extends Invalid {}
 const limit = 65536
 export function guard(req) {
   const host = req.headers.get('host'),
@@ -328,8 +352,11 @@ export const fail = (e) =>
   Response.json(
     { error: message(e) },
     {
-      status: e instanceof Invalid ? 400 : 500,
-      headers: { 'Cache-Control': 'no-store' },
+      status: e instanceof TooManyRuns ? 429 : e instanceof Invalid ? 400 : 500,
+      headers: {
+        'Cache-Control': 'no-store',
+        ...(e instanceof TooManyRuns ? { 'Retry-After': '60' } : {}),
+      },
     },
   )
 

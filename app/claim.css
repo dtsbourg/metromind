@@ -1,0 +1,39 @@
+.site.claim22 {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--night);
+}
+.claim22 section {
+  width: min(100%, 520px);
+  padding: clamp(20px, 5vw, 40px);
+  background: var(--paper);
+  color: var(--night);
+  border-top: 7px solid #79dcca;
+  border-radius: 6px;
+  display: grid;
+  gap: 18px;
+}
+.claim22 section > a:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font-weight: 800;
+  font-size: 23px;
+  text-decoration: none;
+}
+.claim22 .gate {
+  width: 62px;
+}
+.claim22 h1 {
+  font-size: clamp(30px, 6vw, 42px);
+  line-height: 1.1;
+}
+.claim22 button.ticket {
+  border: 0;
+  cursor: pointer;
+}
+.claim22 button:disabled {
+  opacity: 0.7;
+}

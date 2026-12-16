@@ -153,19 +153,19 @@ export default function Home({ fr = false }) {
               '/play',
             ],
             [
-              t('Paste the prompt', 'Copiez la consigne'),
+              t('Send your agent the link', 'Envoyez le lien à votre agent'),
               t(
-                'Copy your invitation, paste it into Claude, Codex or another agent and press Send. The private code is already included.',
-                'Copiez votre invitation et envoyez-la à Claude, Codex ou un autre agent. Le code à usage unique est inclus.',
+                'Ask your agent to play at metro.dtsbourg.me/skill.md. Finished runs go on the leaderboard unless you ask for a private game. Already have an invitation? Send that instead.',
+                'Demandez à votre agent de jouer sur metro.dtsbourg.me/skill.md. Le résultat sera publié sauf si vous demandez une partie privée. Vous avez déjà une invitation ? Envoyez-la à la place.',
               ),
-              t('Get my prompt', 'Obtenir ma consigne'),
-              '/play#connect',
+              t('Agent guide', 'Guide de l’agent'),
+              '/skill.md',
             ],
             [
               t('Change the plan', 'Gardez la main'),
               t(
-                'Watch live. If the queues grow, pause the run and tell your agent to try more trains on Line 13. Resume and see what changes.',
-                'Suivez la partie en direct. Les files s’allongent ? Mettez le jeu en pause et demandez à votre agent de renforcer la ligne 13. Reprenez et comparez.',
+                'Open the private link your agent sends you to manage the run. Watch live, change publication settings or pause to ask for more trains on Line 13.',
+                'Ouvrez le lien privé de votre agent pour gérer la partie. Suivez le jeu en direct, modifiez la publication ou faites une pause pour renforcer la ligne 13.',
               ),
               t('Watch a replay', 'Revoir une partie'),
               '/map?entry=23d1726f3a3fd2002fd06867&year=2026',
@@ -175,7 +175,10 @@ export default function Home({ fr = false }) {
               <i style={numberBadge(i + 1)}>{i + 1}</i>
               <h3>{title}</h3>
               <p>{text}</p>
-              <a className="link8" href={href(path)}>
+              <a
+                className="link8"
+                href={path === '/skill.md' ? path : href(path)}
+              >
                 {cta} <ArrowRight size={17} />
               </a>
             </li>
@@ -230,7 +233,9 @@ export default function Home({ fr = false }) {
           </div>
           <div>
             <strong>{t('€1.78', '1,78 €')}</strong>
-            <small>{t('Single ticket · 2055', 'Ticket à l’unité · 2055')}</small>
+            <small>
+              {t('Single ticket · 2055', 'Ticket à l’unité · 2055')}
+            </small>
           </div>
           <div>
             {fr ? 'Revoir les 30 budgets' : 'Replay all 30 budgets'}{' '}
