@@ -226,7 +226,7 @@
   margin-top: 3px;
   overflow-wrap: anywhere;
 }
-.winner13 .mark9 {
+.winner13 .mark9:not([src$="/ekip-mark.svg"]) {
   filter: brightness(0) invert(1);
   color: white;
 }

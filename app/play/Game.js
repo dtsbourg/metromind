@@ -1,5 +1,5 @@
 'use client'
-import { caseName, globalBoard, newGameCase } from '../../lib/caseNames.mjs'
+import { caseName, newGameCase } from '../../lib/caseNames.mjs'
 import {
   defaultCase,
   indexed,
@@ -8,10 +8,10 @@ import {
   hasExpress,
   playerCases,
 } from '../../sim/cases.mjs'
-import Finish from './Finish'
+import Finish, { usePlacement } from './Finish'
 import MobilityReport from '../MobilityReport'
 import { ExpressSwitch } from '../Express'
-import { numberBadge } from '../../lib/metro.mjs'
+import DirectPrompt from '../DirectPrompt'
 import { suggestName } from '../../lib/nicknames.mjs'
 import { Journal, OptIn } from '../Journal'
 import { Coach, DataControls } from './Coach'
@@ -20,7 +20,6 @@ import AgentActivity from '../Activity'
 import Agent, { AgentLogo, AgentMarks } from '../Agent'
 import Footer from '../Footer'
 import { challenge } from '../challenge'
-import Chooser from '../Chooser'
 import { useEffect, useState, useRef } from 'react'
 import {
   Shuffle,
@@ -37,7 +36,7 @@ import {
 } from 'lucide-react'
 import DecisionLog from './DecisionLog'
 import './outcome.css'
-import Players from '../Players'
+import './lobby.css'
 import { useLocale } from '../locale'
 import SiteNav from '../SiteNav'
 const n = (x) => Math.round(x).toLocaleString('en-US')
@@ -83,7 +82,7 @@ function instructions(url, code, fr, scenario) {
 export default function PlayPage() {
   const { fr, href, tr } = useLocale()
   const [shared, share] = useState(false)
-  const [boardCase, showCase] = useState(globalBoard)
+  const [custom, setCustom] = useState(false)
   const previous = useRef(null)
   const [strategy, edit] = useState('')
   const [offline, reconnect] = useState(false)
@@ -97,7 +96,6 @@ export default function PlayPage() {
   const [url, origin] = useState(''),
     [data, set] = useState(null),
     [scenario, choose] = useState(defaultCase),
-    [version, rank] = useState(0),
     [alias, name] = useState(''),
     [pair, pairing] = useState(null),
     [copied, copy] = useState(false),
@@ -154,7 +152,6 @@ export default function PlayPage() {
         } catch {}
         pairing(null)
         copy(false)
-        rank((v) => v + 1)
         if (!reply.game) {
           edit('')
           recordNotes(false)
@@ -163,7 +160,6 @@ export default function PlayPage() {
       }
       if (reply.game && reply.game.run !== id) {
         choose(reply.game.scenario)
-        showCase(globalBoard)
         if (action === 'create') {
           try {
             sessionStorage.setItem(
@@ -213,15 +209,12 @@ export default function PlayPage() {
         (reply.game?.paired && pair?.id === reply.game.run)
       )
         pairing(null)
-      if (action === 'create')
-        window.history.replaceState(window.history.state, '', location.pathname)
-      if (
-        ['publish', 'unpublish'].includes(action) ||
-        (poll && reply.game?.published !== g?.published)
-      ) {
-        rank((v) => v + 1)
-        showCase(globalBoard)
-      }
+      if (action === 'create' && reply.game)
+        window.history.replaceState(
+          window.history.state,
+          '',
+          location.pathname + '?run=' + reply.game.run,
+        )
       return reply
     } catch (e) {
       if (seq === pending.current) {
@@ -241,10 +234,22 @@ export default function PlayPage() {
       if (!active || !reply) return
       if (!reply.game) name(suggestName())
       if (requestedRun) return
+      const params = new URLSearchParams(location.search)
+      if (
+        reply.game &&
+        (params.get('new') === '1' || reply.game.status === 'complete')
+      ) {
+        setup(true)
+        choose(defaultCase)
+      }
+      setCustom(
+        playerCases.includes(Number(params.get('case'))) ||
+          params.get('brief') === 'queues' ||
+          location.hash === '#connect',
+      )
       const requested = Number(new URLSearchParams(location.search).get('case'))
       if (playerCases.includes(requested)) {
         choose(newGameCase(requested))
-        showCase(globalBoard)
         if (reply.game) setup(true)
       }
       const brief =
@@ -256,7 +261,6 @@ export default function PlayPage() {
         ) {
           if (!playerCases.includes(requested)) {
             choose(defaultCase)
-            showCase(globalBoard)
           }
           setup(true)
         }
@@ -297,10 +301,11 @@ export default function PlayPage() {
     : ''
   const latest = g?.last?.ledger
   const done = g?.status === 'complete'
+  const placement = usePlacement(done ? g : null)
+  const Management = done ? 'details' : 'div'
   const archivedGpe =
     done && hasExpress(g.scenario) && !g.last?.ledger.network?.gpeDemand
   const waiting = g && !g.paired && !done
-  const step = !g || newRun ? 1 : waiting ? 2 : done ? 4 : 3
   function rename(value) {
     name(value)
     if (!id || newRun) return
@@ -309,25 +314,34 @@ export default function PlayPage() {
     } catch {}
   }
   function fresh() {
+    setCustom(false)
+    window.history.replaceState(
+      window.history.state,
+      '',
+      location.pathname + '?new=1',
+    )
     previous.current = { alias, strategy, copied }
     setAutomatic(false)
     recordNotes(false)
     name(suggestName(alias))
     edit('')
     choose(defaultCase)
-    showCase(globalBoard)
     fail('')
     setup(true)
     current.current?.focus()
   }
   function back() {
+    window.history.replaceState(
+      window.history.state,
+      '',
+      location.pathname + '?run=' + id,
+    )
     if (previous.current) {
       name(previous.current.alias)
       edit(previous.current.strategy)
       copy(previous.current.copied)
     }
     choose(g.scenario)
-    showCase(globalBoard)
     setup(false)
     fail('')
     current.current?.focus()
@@ -363,6 +377,22 @@ export default function PlayPage() {
       autoPublish: enabled,
       ...(enabled ? { alias: alias.trim() } : {}),
     })
+  const nameControl = g && (
+    <div className="manage9">
+      {identity}
+      {(g.published || g.pendingAlias) &&
+        alias.trim() !== (g.published || g.pendingAlias) && (
+          <button
+            disabled={busy || !alias.trim()}
+            onClick={() =>
+              g.pendingAlias ? schedule(true) : action('publish')
+            }
+          >
+            {t('Save name', 'Enregistrer')}
+          </button>
+        )}
+    </div>
+  )
   const starting = !g || newRun
   const scheduled = starting ? automatic : !!g.pendingAlias
   const publicationOption = (
@@ -395,13 +425,13 @@ export default function PlayPage() {
       </span>
     </label>
   )
-  const heading = [
-    null,
-    t('Play with your AI', 'Jouez avec votre IA'),
-    t('Send your invitation', 'Envoyez votre invitation'),
-    t('Your network', 'Votre réseau'),
-    t('Your final score', 'Votre résultat'),
-  ][step]
+  const heading = starting
+    ? custom
+      ? t('Custom invitation', 'Invitation personnalisée')
+      : t('One prompt, 30 years of Paris rail', 'Un prompt, 30 ans de métro')
+    : waiting
+      ? t('Send your invitation', 'Envoyez votre invitation')
+      : t('Your network', 'Votre réseau')
   function manualCopy() {
     requestAnimationFrame(() => {
       const field = invitation.current
@@ -467,7 +497,7 @@ export default function PlayPage() {
   )
   const paste = (
     <p className="paste8">
-      {t('Paste the prompt into ', 'Collez la consigne dans ')}
+      {t('Paste the prompt into ', 'Collez le prompt dans ')}
       <a href="https://claude.ai/new" rel="noreferrer" target="_blank">
         <AgentLogo name="Claude" /> Claude <ArrowUpRight size={14} />
       </a>
@@ -484,44 +514,44 @@ export default function PlayPage() {
   return (
     <div className="site">
       <SiteNav />
-      <div className="lobby4">
+      <div role="main" className="play24">
         <div className="playArea">
-          <ol className="stops6" aria-label={t('Run progress', 'Progression')}>
-            {[
-              t('Setup', 'Départ'),
-              t('Connect', 'Connexion'),
-              t('Play', 'Partie'),
-              t('Results', 'Résultats'),
-            ].map((label, i) => (
-              <li
-                key={label}
-                aria-current={i + 1 === step ? 'step' : undefined}
-                data-reached={i < step}
-              >
-                <i style={i + 1 === step ? numberBadge(step) : undefined}>
-                  {i + 1 < step ? <Check size={15} /> : i + 1}
-                </i>
-                {label}
-              </li>
-            ))}
-          </ol>
-          {data?.runs?.length > 0 && (
-            <Carnet
-              send={send}
-              count={data.runs.length}
-              revision={g?.completedYears + ':' + g?.validatedAt}
-              selected={newRun ? null : id}
-              busy={busy}
-              choose={(target) => {
-                if (newRun) back()
-                if (target !== id) action('read', target)
-                else current.current?.focus()
-              }}
-            />
+          <div className="runNav24">
+            {data?.runs?.length > 0 && (
+              <Carnet
+                send={send}
+                count={data.runs.length}
+                revision={g?.completedYears + ':' + g?.validatedAt}
+                selected={newRun ? null : id}
+                busy={busy}
+                choose={(target) => {
+                  if (newRun) back()
+                  if (target !== id) action('read', target)
+                  else current.current?.focus()
+                }}
+              />
+            )}
+            {g &&
+              (newRun ? (
+                <button disabled={busy} onClick={back}>
+                  {done
+                    ? t('See result', 'Voir le résultat') +
+                      (placement ? ' · ' + placement.label : '')
+                    : t('Back to game', 'Revenir à la partie')}
+                  <ArrowRight size={16} />
+                </button>
+              ) : (
+                <button disabled={busy} onClick={fresh}>
+                  <Plus size={17} />
+                  {tr('New run')}
+                </button>
+              ))}
+          </div>
+          {(!done || newRun) && (
+            <h1 ref={current} tabIndex={-1} aria-live="polite">
+              {!data && !error ? t('Loading runs…', 'Chargement…') : heading}
+            </h1>
           )}
-          <h1 ref={current} tabIndex={-1} aria-live="polite">
-            {!data && !error ? t('Loading runs…', 'Chargement…') : heading}
-          </h1>
           {error && (
             <p role="alert">
               {tr(error)}{' '}
@@ -561,140 +591,135 @@ export default function PlayPage() {
           )}
           {data && (!g || newRun) ? (
             <>
-              {newRun && g && (
-                <div className="return9">
-                  <button className="back6" disabled={busy} onClick={back}>
-                    {t('Return to current run', 'Revenir à la partie en cours')}
-                  </button>
-                  <small>
-                    {t(
-                      'Your other runs stay available. Any connected agents can keep playing.',
-                      'Vos autres parties restent accessibles. Les agents connectés peuvent continuer à jouer.',
-                    )}
-                  </small>
-                </div>
-              )}
-              <p>
-                {t(
-                  'Copy the prompt, paste it into Claude, Codex or your agent of choice, and send it.',
-                  'Copiez la consigne, collez-la dans Claude, Codex ou votre agent préféré et envoyez-la.',
-                )}
-              </p>
-              {identity}
-              <small className="identityNote7">
-                {t(
-                  'Optional until you publish. Your agent reports its model and reasoning setting.',
-                  'Facultatif avant publication. Votre agent indique son modèle et son niveau de raisonnement.',
-                )}
-              </small>
-              <div className="launch4">
-                <span className="scenario9">Standard v0.24</span>
-                <ExpressSwitch
-                  checked={hasExpress(scenario)}
-                  change={(enabled) => choose(caseId(defaultCase, enabled))}
-                />
+              <div className="quick24" hidden={custom}>
+                <p>
+                  {t(
+                    'Paste this prompt into Claude, Codex, Ekip or another agent with web access. Your agent will send you a private link to manage the game.',
+                    'Collez ce prompt dans Claude, Codex, Ekip ou un autre agent connecté à Internet. Il vous enverra un lien privé pour gérer la partie.',
+                  )}
+                </p>
+                <DirectPrompt />
               </div>
-              {brief}
-              {publicationOption}
-              <OptIn value={record} change={recordNotes} disabled={busy} />
-              <div className="start8" id="connect">
-                <button
-                  disabled={busy || !data}
-                  className="ticket"
-                  onClick={() => launch('create')}
-                >
-                  {busy ? t('Preparing…', 'Préparation…') : tr('Copy prompt')}{' '}
-                  <Copy size={18} />
-                </button>
-                <span className="handoff9">
-                  <AgentMarks />
-                  <small>
-                    {automatic
-                      ? t(
-                          'Automatic publication after the last budget.',
-                          'Publication automatique après le dernier budget.',
-                        )
-                      : t(
-                          'Private run. You can publish later.',
-                          'Partie privée. Vous pourrez publier le score plus tard.',
-                        )}
-                  </small>
-                </span>
-              </div>
-              <small className="notice8">
-                {t(
-                  'By starting, you accept the ',
-                  'En jouant, vous acceptez les ',
-                )}
-                <a href={href('/terms')} target="_blank" rel="noreferrer">
-                  {t('terms', 'conditions d’utilisation')}
-                </a>
-                .{' '}
-                {t(
-                  'A cookie keeps your run accessible. We record game actions, counts and timing for live tracking. ',
-                  'Un cookie permet de retrouver votre partie. Nous enregistrons les actions de jeu, leur nombre et leur durée pour le suivi en direct. ',
-                )}
-                <a href={href('/privacy')} target="_blank" rel="noreferrer">
-                  {t('Privacy', 'Confidentialité')}
-                </a>
-              </small>
-              <details className="sample8">
+              <details
+                className="advanced24"
+                open={custom}
+                onToggle={(e) => setCustom(e.currentTarget.open)}
+              >
                 <summary>
-                  {t('Preview my prompt', 'Aperçu de ma consigne')}
+                  {custom
+                    ? t('Back to one prompt', 'Revenir au prompt simple')
+                    : t(
+                        'Set up a custom invitation',
+                        'Personnaliser une invitation',
+                      )}
                 </summary>
                 <p>
                   {t(
-                    'Your private code will replace the placeholder when you create the run.',
-                    'Le code privé sera inséré à la création de la partie.',
+                    'Choose a strategy, nickname or Grand Paris Express. Copying this invitation creates a game in this browser. Send it within 10 minutes.',
+                    'Choisissez une stratégie, un pseudonyme ou le Grand Paris Express. La copie de l’invitation crée une partie dans ce navigateur. Envoyez-la sous 10 minutes.',
                   )}
                 </p>
-                <pre>
-                  {promptFor(t('[one-time code]', '[code à usage unique]'))}
-                </pre>
+                {identity}
+                <div className="launch4">
+                  <span className="scenario9">Standard v0.24</span>
+                  <ExpressSwitch
+                    checked={hasExpress(scenario)}
+                    change={(enabled) => choose(caseId(defaultCase, enabled))}
+                  />
+                </div>
+                {brief}
+                {publicationOption}
+                <OptIn value={record} change={recordNotes} disabled={busy} />
+                <div className="start8" id="connect">
+                  <button
+                    disabled={busy || !data}
+                    className="ticket"
+                    onClick={() => launch('create')}
+                  >
+                    {busy
+                      ? t('Preparing…', 'Préparation…')
+                      : t('Copy invitation', 'Copier l’invitation')}{' '}
+                    <Copy size={18} />
+                  </button>
+                  <span className="handoff9">
+                    <AgentMarks />
+                    <small>
+                      {automatic
+                        ? t(
+                            'Automatic publication after the last budget.',
+                            'Publication automatique après le dernier budget.',
+                          )
+                        : t(
+                            'Private run. You can publish later.',
+                            'Partie privée. Vous pourrez publier le score plus tard.',
+                          )}
+                    </small>
+                  </span>
+                </div>
+                <details className="sample8">
+                  <summary>
+                    {t('Preview my prompt', 'Aperçu du prompt')}
+                  </summary>
+                  <p>
+                    {t(
+                      'Your private code will replace the placeholder when you create the run.',
+                      'Le code privé sera inséré à la création de la partie.',
+                    )}
+                  </p>
+                  <pre>
+                    {promptFor(t('[one-time code]', '[code à usage unique]'))}
+                  </pre>
+                </details>
               </details>
+              <small className="notice8">
+                {t(
+                  'By playing, you accept the ',
+                  'En jouant, vous acceptez les ',
+                )}
+                <a href={href('/terms')}>
+                  {t('terms', 'conditions d’utilisation')}
+                </a>
+                .{' '}
+                <a href={href('/privacy')}>{t('Privacy', 'Confidentialité')}</a>
+              </small>
             </>
           ) : (
             g && (
               <>
                 <div key={g.run} className="game4">
-                  <div className="liveHead">
-                    <strong>
-                      {caseName(g.scenario, fr)} ·{' '}
-                      {done ? '2026 – 2055' : g.current.year}
-                    </strong>
-                    <span role="status">
-                      <Radio size={16} />
-                      {tr(
-                        done
-                          ? 'Complete'
-                          : g.status === 'paused'
+                  {done ? (
+                    <Finish
+                      game={g}
+                      placement={placement}
+                      watchUrl={watchUrl}
+                      headingRef={current}
+                    />
+                  ) : (
+                    <div className="liveHead">
+                      <strong>
+                        {caseName(g.scenario, fr)} · {g.current.year}
+                      </strong>
+                      <span role="status">
+                        <Radio size={16} />
+                        {tr(
+                          g.status === 'paused'
                             ? 'Paused'
                             : g.paired
                               ? 'Connected'
                               : 'Waiting for agent',
-                      )}
-                    </span>
-                  </div>
-                  {done && <Finish game={g} watchUrl={watchUrl} />}
-                  <div className="manage9">
-                    {identity}
-                    {(g.published || g.pendingAlias) &&
-                      alias.trim() !== (g.published || g.pendingAlias) && (
-                        <button
-                          disabled={busy || !alias.trim()}
-                          onClick={() =>
-                            g.pendingAlias ? schedule(true) : action('publish')
-                          }
-                        >
-                          {t('Save name', 'Enregistrer')}
-                        </button>
-                      )}
-                    <button className="new9" disabled={busy} onClick={fresh}>
-                      <Plus size={17} />
-                      {tr('New run')}
-                    </button>
-                  </div>
-                  {(g.paired || done || g.completedYears > 0) && (
+                        )}
+                      </span>
+                    </div>
+                  )}
+                  {!done && (
+                    <details className="name24">
+                      <summary>
+                        {t('Player name', 'Pseudonyme')} · {alias}
+                      </summary>{' '}
+                      {nameControl}
+                    </details>
+                  )}
+                  {!done && (g.paired || g.completedYears > 0) && (
                     <div className="report9">
                       <Agent profile={g} />
                     </div>
@@ -715,7 +740,7 @@ export default function PlayPage() {
                           <p>
                             {t(
                               'Copy the prompt and send it to your agent.',
-                              'Copiez la consigne et envoyez-la à votre agent.',
+                              'Copiez le prompt et envoyez-le à votre agent.',
                             )}
                           </p>
                         )}
@@ -753,7 +778,7 @@ export default function PlayPage() {
                         {brief}
                         <details>
                           <summary>
-                            {t('View full prompt', 'Voir la consigne complète')}
+                            {t('View full prompt', 'Voir le prompt complet')}
                           </summary>
                           <textarea
                             aria-label={tr('Agent prompt')}
@@ -769,7 +794,7 @@ export default function PlayPage() {
                         <p>
                           {t(
                             'If your agent hasn’t connected, copy a new prompt and send it. This replaces the previous code.',
-                            'Si votre agent ne s’est pas connecté, copiez une nouvelle consigne et envoyez-la. Elle remplace la précédente.',
+                            'Si votre agent ne s’est pas connecté, copiez un nouveau prompt et envoyez-le. Il remplace la précédente.',
                           )}
                         </p>
                         <button
@@ -778,10 +803,7 @@ export default function PlayPage() {
                           onClick={() => launch('pair')}
                         >
                           <RefreshCw />
-                          {t(
-                            'Copy a new prompt',
-                            'Copier une nouvelle consigne',
-                          )}
+                          {t('Copy a new prompt', 'Copier un nouveau prompt')}
                         </button>
                       </div>
                     ))}
@@ -834,291 +856,270 @@ export default function PlayPage() {
                       </div>
                     </>
                   )}
-                  {g.last?.ledger.modes && (
+                  {!done && g.last?.ledger.modes && (
                     <MobilityReport
                       last={g.last}
                       audit={g.summary?.unattended}
                     />
                   )}
-                  {done && (
-                    <div className="publish4">
-                      {archivedGpe && (
-                        <p>
-                          {t(
-                            'This run predates the new demand model. You can share its replay, but it is excluded from current rankings.',
-                            'Cette partie précède le nouveau modèle de fréquentation. Vous pouvez partager sa rediffusion. Elle reste hors classement.',
-                          )}
-                        </p>
-                      )}
-                      {g.published ? (
-                        <>
-                          <div className="publicationOwner">
-                            <p role="status">
-                              <Check size={17} />
-                              <span>
-                                {tr('Published as')}{' '}
-                                <strong>{g.published}</strong>{' '}
-                                <span className="runId9">
-                                  #{id.slice(0, 6).toUpperCase()}
-                                </span>
-                              </span>
-                            </p>
-                            <button
-                              disabled={busy}
-                              onClick={() => action('unpublish')}
-                            >
-                              {archivedGpe
-                                ? t('Make private', 'Rendre privée')
-                                : tr('Remove from leaderboard')}
-                            </button>
-                          </div>
-                          <div className="publicationActions">
-                            <a
-                              className="ticket"
-                              href={href('/gallery?entry=' + id)}
-                            >
-                              {t(
-                                'Share highlights',
-                                'Partager les temps forts',
-                              )}{' '}
-                              <ArrowUpRight size={18} />
-                            </a>
-                            {g.result_path?.startsWith('/leaderboard') && (
-                              <a
-                                className="replayLink"
-                                href={href(g.result_path)}
-                              >
-                                <Trophy /> {t('See my rank', 'Mon classement')}
-                              </a>
+                  <Management className={done ? 'parts23 manage24' : undefined}>
+                    {done && (
+                      <summary>
+                        {g.published
+                          ? t(
+                              'Manage game and sharing',
+                              'Gérer la partie et le partage',
+                            )
+                          : t(
+                              'Private game · Publish or manage',
+                              'Partie privée · Publier ou gérer',
                             )}
-                          </div>
-                        </>
-                      ) : (
-                        <>
+                      </summary>
+                    )}
+                    {done && (
+                      <details className="publish4">
+                        <summary>
+                          {g.published ? (
+                            <>
+                              <Check size={16} /> {tr('Published as')}{' '}
+                              {g.published}
+                            </>
+                          ) : (
+                            t('Publish my result', 'Publier mon résultat')
+                          )}
+                        </summary>
+                        {nameControl}
+                        {archivedGpe && (
                           <p>
                             {t(
-                              'Private result. Publishing shows your name, agent settings, score, replay, tested alternatives and activity stats. The gallery can feature your run. Your prompt and notes stay private.',
-                              'Résultat privé. La publication affiche votre pseudonyme, les réglages de l’agent, le score, la rediffusion, les variantes testées et les statistiques d’activité. La partie pourra figurer dans la galerie. Consigne et notes restent privées.',
+                              'This run predates the new demand model. You can share its replay, but it is excluded from current rankings.',
+                              'Cette partie précède le nouveau modèle de fréquentation. Vous pouvez partager sa rediffusion. Elle reste hors classement.',
                             )}
                           </p>
-                          <button
-                            className="ticket"
-                            disabled={busy || !alias.trim()}
-                            onClick={() => action('publish')}
-                          >
-                            <Trophy />{' '}
-                            {archivedGpe
-                              ? t('Publish replay', 'Publier la rediffusion')
-                              : t(
-                                  'Publish to leaderboard',
-                                  'Publier au classement',
-                                )}
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  )}
-                  {done && <Souvenir run={g} />}
-                  {done && <AgentActivity run={g} compact />}
-                  {!waiting && !done && !g.summary && (
-                    <p>
-                      {t(
-                        'Connected. Your first annual budget will appear here.',
-                        'Agent connecté. Le premier budget annuel apparaîtra ici.',
-                      )}
-                    </p>
-                  )}
-                  {g.status === 'paused' && (
-                    <p>
-                      {t(
-                        'The next budget is on hold.',
-                        'Le prochain budget est en attente.',
-                      )}
-                    </p>
-                  )}
-                  {!waiting && !done && g.status !== 'paused' && (
-                    <p className="coach8">
-                      {t(
-                        'Want to change course? Pause, pick a priority or tell your agent what to change, then resume.',
-                        'Pour changer de cap, faites une pause, choisissez une priorité ou écrivez à votre agent, puis reprenez.',
-                      )}
-                    </p>
-                  )}
-                  {!waiting && !done && (
-                    <div className="gameButtons">
-                      <button
-                        disabled={busy}
-                        onClick={() =>
-                          action(g.status === 'paused' ? 'play' : 'pause')
-                        }
-                      >
-                        {g.status === 'paused' ? <Play /> : <Pause />}
-                        {tr(g.status === 'paused' ? 'Resume' : 'Pause')}
-                      </button>
-                      {watchUrl && (
-                        <a
-                          className="ticket"
-                          href={watchUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {t('Watch run', 'Voir la partie')} <ArrowUpRight />
-                        </a>
-                      )}
-                    </div>
-                  )}
-                  {waiting && g.status === 'paused' && (
-                    <div className="gameButtons">
-                      <button disabled={busy} onClick={() => action('play')}>
-                        <Play />
-                        {tr('Resume')}
-                      </button>
-                    </div>
-                  )}
-                  {((!waiting && !done) || data.research) && (
-                    <Coach
-                      game={g}
-                      research={data.research}
-                      update={update}
-                      busy={busy}
-                    />
-                  )}
-                  <Journal
-                    game={g}
-                    journal={data.journal}
-                    busy={busy}
-                    update={update}
-                  />
-                  <details className="spectate6">
-                    <summary>
-                      {t('Share a read-only link', 'Partager un lien de suivi')}
-                    </summary>
-                    <div className="share5">
-                      {watchUrl ? (
-                        <>
-                          <a href={watchUrl} target="_blank" rel="noreferrer">
-                            {tr(fr ? 'Voir la partie' : 'Watch run')}{' '}
-                            <ArrowUpRight size={16} />
-                          </a>
-                          <button
-                            onClick={async () => {
-                              try {
-                                await navigator.clipboard.writeText(watchUrl)
-                                share(true)
-                                setTimeout(() => share(false), 2500)
-                              } catch {
-                                window.prompt(
-                                  fr ? 'Copier ce lien' : 'Copy this link',
-                                  watchUrl,
-                                )
-                              }
-                            }}
-                          >
-                            {tr(
-                              shared
-                                ? fr
-                                  ? 'Lien copié'
-                                  : 'Link copied'
-                                : fr
-                                  ? 'Copier le lien'
-                                  : 'Copy live link',
-                            )}
-                          </button>
-                          <button
-                            disabled={busy}
-                            onClick={() => action('hide')}
-                          >
-                            {tr(fr ? 'Désactiver le lien' : 'Disable link')}
-                          </button>
-                          <p>
-                            {tr(
-                              fr
-                                ? 'Les personnes disposant du lien peuvent suivre les budgets, le trafic et les appels aux outils en direct, sans contrôler la partie.'
-                                : 'Anyone with the link can follow budgets, traffic and tool activity live. Only you and your agent can control the run.',
-                            )}
-                          </p>
-                        </>
-                      ) : (
-                        <button disabled={busy} onClick={() => action('share')}>
-                          {tr(
-                            fr
-                              ? 'Créer un lien de suivi'
-                              : 'Create a live link',
-                          )}
-                        </button>
-                      )}
-                    </div>
-                  </details>
-                  <details>
-                    <summary>
-                      {t(
-                        'Manage runs and access',
-                        'Gérer les parties et les accès',
-                      )}
-                    </summary>
-                    {data?.runs.length > 1 && (
-                      <label className="runSelect">
-                        {tr('Your runs')}
-                        <Chooser
-                          disabled={busy}
-                          value={id}
-                          onChange={(e) => action('read', e.target.value)}
-                        >
-                          {data.runs.map((r, i) => (
-                            <option key={r.id} value={r.id}>
-                              {caseName(r.seed, fr)} · {tr(r.id.slice(0, 6))}{' '}
-                              {tr(r.score !== null ? '· Finished' : '')}
-                            </option>
-                          ))}
-                        </Chooser>
-                      </label>
+                        )}
+                        {g.published ? (
+                          <>
+                            <div className="publicationOwner">
+                              <span className="runId9">
+                                #{id.slice(0, 6).toUpperCase()}
+                              </span>
+                              <button
+                                disabled={busy}
+                                onClick={() => action('unpublish')}
+                              >
+                                {archivedGpe
+                                  ? t('Make private', 'Rendre privée')
+                                  : tr('Remove from leaderboard')}
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <p>
+                              {t(
+                                'Private result. Publishing shows your name, agent settings, score, replay, tested alternatives and activity stats. The gallery can feature your run. Your prompt and notes stay private.',
+                                'Résultat privé. La publication affiche votre pseudonyme, les réglages de l’agent, le score, la rediffusion, les variantes testées et les statistiques d’activité. La partie pourra figurer dans la galerie. Consigne et notes restent privées.',
+                              )}
+                            </p>
+                            <button
+                              className="ticket"
+                              disabled={busy || !alias.trim()}
+                              onClick={() => action('publish')}
+                            >
+                              <Trophy />{' '}
+                              {archivedGpe
+                                ? t('Publish replay', 'Publier la rediffusion')
+                                : t(
+                                    'Publish to leaderboard',
+                                    'Publier au classement',
+                                  )}
+                            </button>
+                          </>
+                        )}
+                      </details>
                     )}
-
-                    <div className="gameButtons">
-                      {waiting && prompt && (
-                        <button disabled={busy} onClick={() => action('pair')}>
-                          {tr('Fresh code')}
-                        </button>
-                      )}
-                      {(g.paired || waiting) && (
+                    {done && (
+                      <details className="activity24">
+                        <summary>
+                          {t('Agent and activity', 'Agent et activité')}
+                        </summary>
+                        <Agent profile={g} />
+                        <AgentActivity run={g} compact />
+                      </details>
+                    )}
+                    {done && <Souvenir run={g} compact />}
+                    {!waiting && !done && !g.summary && (
+                      <p>
+                        {t(
+                          'Connected. Your first annual budget will appear here.',
+                          'Agent connecté. Le premier budget annuel apparaîtra ici.',
+                        )}
+                      </p>
+                    )}
+                    {g.status === 'paused' && (
+                      <p>
+                        {t(
+                          'The next budget is on hold.',
+                          'Le prochain budget est en attente.',
+                        )}
+                      </p>
+                    )}
+                    {!waiting && !done && g.status !== 'paused' && (
+                      <p className="coach8">
+                        {t(
+                          'Want to change course? Pause, pick a priority or tell your agent what to change, then resume.',
+                          'Pour changer de cap, faites une pause, choisissez une priorité ou écrivez à votre agent, puis reprenez.',
+                        )}
+                      </p>
+                    )}
+                    {!waiting && !done && (
+                      <div className="gameButtons">
                         <button
                           disabled={busy}
-                          onClick={() => action('revoke')}
+                          onClick={() =>
+                            action(g.status === 'paused' ? 'play' : 'pause')
+                          }
                         >
-                          {tr(g.paired ? 'Disconnect agent' : 'Cancel code')}
+                          {g.status === 'paused' ? <Play /> : <Pause />}
+                          {tr(g.status === 'paused' ? 'Resume' : 'Pause')}
                         </button>
-                      )}
-                    </div>
-                    <DataControls
-                      journal={data.journal}
+                        {watchUrl && (
+                          <a
+                            className="ticket"
+                            href={watchUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {t('Watch run', 'Voir la partie')} <ArrowUpRight />
+                          </a>
+                        )}
+                      </div>
+                    )}
+                    {waiting && g.status === 'paused' && (
+                      <div className="gameButtons">
+                        <button disabled={busy} onClick={() => action('play')}>
+                          <Play />
+                          {tr('Resume')}
+                        </button>
+                      </div>
+                    )}
+                    {((!waiting && !done) || data.research) && (
+                      <Coach
+                        game={g}
+                        research={data.research}
+                        update={update}
+                        busy={busy}
+                      />
+                    )}
+                    <Journal
                       game={g}
-                      research={data.research}
-                      update={update}
+                      journal={data.journal}
                       busy={busy}
+                      update={update}
                     />
-                  </details>
-                  {g.summary && <DecisionLog history={g.history} />}
+                    <details className="spectate6">
+                      <summary>
+                        {t(
+                          'Share a read-only link',
+                          'Partager un lien de suivi',
+                        )}
+                      </summary>
+                      <div className="share5">
+                        {watchUrl ? (
+                          <>
+                            <a href={watchUrl} target="_blank" rel="noreferrer">
+                              {tr(fr ? 'Voir la partie' : 'Watch run')}{' '}
+                              <ArrowUpRight size={16} />
+                            </a>
+                            <button
+                              onClick={async () => {
+                                try {
+                                  await navigator.clipboard.writeText(watchUrl)
+                                  share(true)
+                                  setTimeout(() => share(false), 2500)
+                                } catch {
+                                  window.prompt(
+                                    fr ? 'Copier ce lien' : 'Copy this link',
+                                    watchUrl,
+                                  )
+                                }
+                              }}
+                            >
+                              {tr(
+                                shared
+                                  ? fr
+                                    ? 'Lien copié'
+                                    : 'Link copied'
+                                  : fr
+                                    ? 'Copier le lien'
+                                    : 'Copy live link',
+                              )}
+                            </button>
+                            <button
+                              disabled={busy}
+                              onClick={() => action('hide')}
+                            >
+                              {tr(fr ? 'Désactiver le lien' : 'Disable link')}
+                            </button>
+                            <p>
+                              {tr(
+                                fr
+                                  ? 'Les personnes disposant du lien peuvent suivre les budgets, le trafic et les appels aux outils en direct, sans contrôler la partie.'
+                                  : 'Anyone with the link can follow budgets, traffic and tool activity live. Only you and your agent can control the run.',
+                              )}
+                            </p>
+                          </>
+                        ) : (
+                          <button
+                            disabled={busy}
+                            onClick={() => action('share')}
+                          >
+                            {tr(
+                              fr
+                                ? 'Créer un lien de suivi'
+                                : 'Create a live link',
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </details>
+                    <details>
+                      <summary>
+                        {t('Access and data', 'Accès et données')}
+                      </summary>
+                      <div className="gameButtons">
+                        {waiting && prompt && (
+                          <button
+                            disabled={busy}
+                            onClick={() => action('pair')}
+                          >
+                            {tr('Fresh code')}
+                          </button>
+                        )}
+                        {(g.paired || waiting) && (
+                          <button
+                            disabled={busy}
+                            onClick={() => action('revoke')}
+                          >
+                            {tr(g.paired ? 'Disconnect agent' : 'Cancel code')}
+                          </button>
+                        )}
+                      </div>
+                      <DataControls
+                        journal={data.journal}
+                        game={g}
+                        research={data.research}
+                        update={update}
+                        busy={busy}
+                      />
+                    </details>
+                  </Management>
+                  {!done && g.summary && <DecisionLog history={g.history} />}
                 </div>
               </>
             )
           )}
         </div>
-        <section className="scores4" id="players">
-          <h2>
-            <Trophy size={22} />
-            {tr('Player leaderboard')}
-          </h2>
-          <Players
-            scenario={boardCase}
-            setScenario={showCase}
-            version={version}
-          />
-          <a href={href('/leaderboard?case=' + boardCase)}>
-            {t('Compare runs', 'Comparer les parties')}{' '}
-            <ArrowUpRight size={15} />
-          </a>
-          <a href={href('/methodology#scoring')}>{tr('How scoring works')}</a>
-        </section>
       </div>
       <Footer fr={fr} />
     </div>

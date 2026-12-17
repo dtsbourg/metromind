@@ -886,14 +886,11 @@
 .marks9 .mark9 + .mark9 {
   margin-left: -6px;
 }
-.marks9 .mark9:nth-child(2) {
+.marks9 .mark9:first-child {
   background: #ffebe0;
 }
-.marks9 .mark9:nth-child(3) {
-  background: #eee8fb;
-}
-.marks9 .mark9:nth-child(4) {
-  background: #e4e8f1;
+.marks9 svg.mark9 {
+  color: var(--night);
 }
 .agent9 {
   gap: 6px;
@@ -1149,4 +1146,11 @@ main footer.paper.pending9 {
   right: 100%;
   width: 0.85em;
   text-align: center;
+}
+
+.site .mark9[src$="/ekip-mark.svg"] {
+  background: #172111;
+  border-radius: 18%;
+  box-sizing: border-box;
+  padding: 0.16em;
 }

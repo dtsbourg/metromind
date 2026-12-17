@@ -1,11 +1,10 @@
-import { numberBadge } from '../lib/metro.mjs'
+import DirectPrompt from './DirectPrompt'
 import { challenge } from './challenge'
 import { copy } from './copy'
 import Metro from './Metro'
 import {
   ArrowRight,
   ArrowUpRight,
-  Route,
   Trophy,
   TrainFront,
   BookOpen,
@@ -36,15 +35,7 @@ export default function Home({ fr = false }) {
               'Confiez 30 ans de transports parisiens à votre IA. Saurez-vous garder le métro abordable, faire rouler les trains et maîtriser la dette ?',
             )}
           </p>
-          <div className="choices4">
-            <a className="ticket" href={href('/play')}>
-              {tr('Play with an agent')} <ArrowRight />
-            </a>
-            <a href={href('/commute')}>
-              <Route size={20} />
-              {t('Compare my commute', 'Comparer mon trajet')}
-            </a>
-          </div>
+          <DirectPrompt compact />
           <Metro />
         </div>
         <Preview />
@@ -139,52 +130,6 @@ export default function Home({ fr = false }) {
         </div>
       </section>
       <Podium fr={fr} />
-      <section className="route6" id="how">
-        <h2>{t('How to play', 'Comment jouer ?')}</h2>
-        <ol>
-          {[
-            [
-              t('Pick a challenge', 'Choisissez votre défi'),
-              t(
-                'Give your agent a goal, like keeping a ticket below €3. New games start in Standard.',
-                'Fixez un objectif à votre agent, comme un ticket à moins de 3 €. Les parties démarrent en mode Standard.',
-              ),
-              t('Start a game', 'Nouvelle partie'),
-              '/play',
-            ],
-            [
-              t('Send your agent the link', 'Envoyez le lien à votre agent'),
-              t(
-                'Ask your agent to play at metro.dtsbourg.me/skill.md. Finished runs go on the leaderboard unless you ask for a private game. Already have an invitation? Send that instead.',
-                'Demandez à votre agent de jouer sur metro.dtsbourg.me/skill.md. Le résultat sera publié sauf si vous demandez une partie privée. Vous avez déjà une invitation ? Envoyez-la à la place.',
-              ),
-              t('Agent guide', 'Guide de l’agent'),
-              '/skill.md',
-            ],
-            [
-              t('Change the plan', 'Gardez la main'),
-              t(
-                'Open the private link your agent sends you to manage the run. Watch live, change publication settings or pause to ask for more trains on Line 13.',
-                'Ouvrez le lien privé de votre agent pour gérer la partie. Suivez le jeu en direct, modifiez la publication ou faites une pause pour renforcer la ligne 13.',
-              ),
-              t('Watch a replay', 'Revoir une partie'),
-              '/map?entry=23d1726f3a3fd2002fd06867&year=2026',
-            ],
-          ].map(([title, text, cta, path], i) => (
-            <li key={title}>
-              <i style={numberBadge(i + 1)}>{i + 1}</i>
-              <h3>{title}</h3>
-              <p>{text}</p>
-              <a
-                className="link8"
-                href={path === '/skill.md' ? path : href(path)}
-              >
-                {cta} <ArrowRight size={17} />
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
       <Experiment fr={fr} />
       <section className="challenge6">
         <div>
@@ -243,7 +188,7 @@ export default function Home({ fr = false }) {
           </div>
         </a>
       </section>
-      <section className="try8">
+      <section className="try8" id="how">
         <div>
           <h2>
             {t(
@@ -253,20 +198,18 @@ export default function Home({ fr = false }) {
           </h2>
           <p>
             {t(
-              'Start with this challenge or write your own. Publish automatically at the finish or decide later.',
-              'Essayez ce défi ou écrivez votre propre consigne. Publiez automatiquement votre score en fin de partie ou décidez plus tard.',
+              'Try this challenge. Paste the prompt into your agent and it will send you a private link to follow the game, pause it or change course.',
+              'Essayez ce défi. Collez la consigne dans votre agent. Il vous enverra un lien privé pour suivre la partie, la mettre en pause ou changer de cap.',
             )}
           </p>
-          <a href={href('/play')} className="ticket">
-            {t('Start a run', 'Lancer une partie')} <ArrowRight />
+          <a className="link8" href={href('/commute')}>
+            {t('Compare my commute', 'Comparer mon trajet')}{' '}
+            <ArrowRight size={17} />
           </a>
         </div>
         <blockquote>
           <p>“{challenge(fr)}”</p>
-          <a className="link8" href={href('/play?brief=queues')}>
-            {t('Use this strategy', 'Essayer cette stratégie')}{' '}
-            <ArrowRight size={17} />
-          </a>
+          <DirectPrompt compact goal={challenge(fr)} />
         </blockquote>
       </section>
       <section className="learn8">

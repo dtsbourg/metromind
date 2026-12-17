@@ -1,4 +1,4 @@
-import { Bot } from 'lucide-react'
+import { Bot, Plus } from 'lucide-react'
 import { useLocale } from './locale'
 
 import { mark, modelLabel } from '../lib/agentMarks.mjs'
@@ -19,9 +19,9 @@ export function AgentLogo({ name, model }) {
 export function AgentMarks() {
   return (
     <span className="marks9" aria-hidden="true">
-      {['Codex', 'Claude', 'Gemini', 'Cursor', 'Mistral'].map((name) => (
-        <AgentLogo key={name} name={name} />
-      ))}
+      <AgentLogo name="Claude" />
+      <AgentLogo name="Codex" />
+      <Plus className="mark9" strokeWidth={2.5} />
     </span>
   )
 }

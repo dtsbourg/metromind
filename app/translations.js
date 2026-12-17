@@ -110,11 +110,11 @@ export const translations = {
   'Years completed': 'Années écoulées',
   'of 30 years completed': 'années sur 30',
   'Invite your agent': 'Invitez votre agent',
-  'Agent prompt': 'Consigne pour l’agent',
+  'Agent prompt': 'Prompt pour l’agent',
   'Select the prompt and copy it manually.':
-    'Sélectionnez la consigne et copiez-la manuellement.',
-  'Prompt copied': 'Consigne copiée',
-  'Copy prompt': 'Copier la consigne',
+    'Sélectionnez le prompt et copiez-le manuellement.',
+  'Prompt copied': 'Prompt copié',
+  'Copy prompt': 'Copier le prompt',
   'Single use · Expires at': 'Usage unique · Expiration à',
   '. Only share it with your chosen agent.':
     '. Ne partagez ce code qu’avec l’agent de votre choix.',

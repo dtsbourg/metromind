@@ -1,0 +1,99 @@
+.direct24 {
+  margin: 22px 0;
+}
+.directAction24 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+.directAction24 label,
+.directAction24 a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 40px;
+}
+.directAction24 input {
+  accent-color: var(--green);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.site .direct24 textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 124px;
+  field-sizing: content;
+  font: inherit;
+  font-weight: 525;
+  padding: 18px 22px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #8796ac;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+.direct24 small {
+  display: block;
+  margin-top: 8px;
+  color: #455775;
+  font-size: 15px;
+  font-weight: 520;
+}
+.site.home8 .intro4 .cover4 {
+  padding-bottom: max(108px, calc(8.2vw + 16px));
+}
+.home8 .cover4 .direct24 {
+  margin: 20px 0 10px;
+}
+@media (max-width: 760px) {
+  .site.home8 .intro4 .cover4 {
+    padding-bottom: max(80px, calc(16.2vw + 16px));
+  }
+  .directAction24 {
+    gap: 6px 16px;
+  }
+  .site .direct24 textarea {
+    font-size: 16px;
+    padding: 14px;
+  }
+}
+
+.direct24 .ticket {
+  gap: 10px;
+  padding-inline: 16px;
+  min-height: 50px;
+}
+.direct24 .marks9 {
+  display: inline-flex;
+  margin-left: 3px;
+}
+.direct24 .marks9 .mark9 {
+  box-sizing: border-box;
+  width: 27px;
+  height: 27px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #fffdf4;
+  border: 1px solid #dec269;
+}
+.direct24 .marks9 .mark9 + .mark9 {
+  margin-left: -5px;
+}
+@media (max-width: 440px) {
+  .direct24 .ticket {
+    width: 100%;
+    justify-content: center;
+    padding-inline: 8px;
+    gap: 7px;
+  }
+  .direct24 .marks9 .mark9 {
+    width: 24px;
+    height: 24px;
+  }
+}
