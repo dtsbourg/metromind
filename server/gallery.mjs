@@ -8,7 +8,8 @@ import { metroColors } from '../lib/metro.mjs'
 export const validEntry = (id) =>
   typeof id === 'string' && /^[a-f0-9]{24}$/.test(id)
 export const validStory = (key) =>
-  typeof key === 'string' && /^(?:[CX][123]|fare|crowding|service)$/.test(key)
+  typeof key === 'string' &&
+  /^(?:C[1-9][0-9]?|X[123]|fare|crowding|service)$/.test(key)
 function station(id) {
   const [name, x, y] = stations[id]
   return { id, name, x, y }
@@ -57,7 +58,7 @@ function lineStory(key, history, design) {
 export function highlights(history) {
   if (history?.length !== 30) return []
   const designs = history.at(-1).ledger.network?.designs || {}
-  const out = ['C1', 'C2', 'C3', 'X1', 'X2', 'X3'].flatMap((k) => {
+  const out = [...Object.keys(designs), 'X1', 'X2', 'X3'].flatMap((k) => {
     if (k.startsWith('C') && !designs[k]) return []
     const line = lineStory(k, history, designs[k])
     return line ? [line] : []

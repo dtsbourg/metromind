@@ -7,7 +7,7 @@ import legacy from './reach.json' with { type: 'json' }
 
 // Invalidate both saved and precomputed values when routing semantics change.
 export const reachVersion = 'v1-0830-30min-' + baseline.railSHA256
-const hash = bytes => createHash('sha256').update(bytes).digest('hex')
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 let rail
 export function networkProjection(plan) {
   if (!plan) return null
@@ -22,7 +22,8 @@ export function networkKey(plan) {
 export function computeReach(plan) {
   if (!rail) {
     const data = readFileSync('public/rail.bin')
-    if (hash(data) !== baseline.railSHA256) throw Error('Rail baseline mismatch')
+    if (hash(data) !== baseline.railSHA256)
+      throw Error('Rail baseline mismatch')
     rail = JSON.parse(gunzipSync(data))
   }
   const counts = schedule(rail, networkProjection(plan), 30600).access()
@@ -33,7 +34,20 @@ export function computeReach(plan) {
 // cold server can render them without scanning routes or rewriting any game.
 const warm = new Map()
 export function stationReach(plan) {
-  const key = networkKey(plan)
+  // Work progress and locked designs do not change service until opening.
+  const key = networkKey(
+    plan?.modern
+      ? {
+          ...plan,
+          designs: Object.fromEntries(
+            plan.open
+              .filter((k) => plan.designs[k])
+              .map((k) => [k, plan.designs[k]]),
+          ),
+          building: plan.building.filter((k) => k.startsWith('rail')),
+        }
+      : plan,
+  )
   if (legacy.version === reachVersion && Object.hasOwn(legacy.values, key))
     return legacy.values[key]
   if (!warm.has(key)) {

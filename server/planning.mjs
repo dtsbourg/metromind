@@ -1,8 +1,8 @@
 import { hash } from '../sim/world.mjs'
 import { basePlan, years } from '../sim/finance.mjs'
-import { advance, scorecard } from '../sim/network.mjs'
+import { advance, scorecard, modernProjects } from '../sim/network.mjs'
 import { operate } from '../sim/campaign.mjs'
-import { lab } from '../sim/cases.mjs'
+import { lab, modern } from '../sim/cases.mjs'
 import { dynamicContract } from '../sim/dispatch.mjs'
 import { scoreIndex, indexRules } from '../lib/scoreIndex.mjs'
 import { stationReach } from './reach.mjs'
@@ -20,9 +20,23 @@ export function planningRules(seed) {
   return {
     ...dynamicContract,
     task: 'Maximize the MetroMind Index over 30 annual budgets (2026–2055). Constant 2026 €m except fares. Report summary.score in Index points. Adjusted trips are one component.',
-    benchmark: '0.21',
+    benchmark: modern(seed) ? '0.24' : '0.21',
     mode: lab(seed) ? 'Planning Lab' : 'Standard',
-    indexRules,
+    ...(modern(seed)
+      ? {
+          projects: modernProjects,
+          customLines: {
+            ...dynamicContract.customLines,
+            format:
+              'Choose at least two existing S labels and optional named coordinates, spaced ≥250 m over ≤30 km. No 12-stop or lifetime cap. One design per year. Two simultaneous lines including X1–3. Heavy/light curves need 250/150 m radius. Use get_stations, quote_line, build_line and commit_works. Free quote_line includes cost, phases, top OD savings and residents within 600 m, including those outside original coverage. Compare alternatives. Use private reason and expected_effect with build_line and commit_works. Only decide bills works. Open by 2055. See current.lineSlots and current.railShock.',
+          },
+          indexRules: {
+            ...indexRules,
+            reach:
+              '75% mean yearly station reach plus 25% latest (2055 at completion). Reach measures 30 minutes from 08:30 with space available.',
+          },
+        }
+      : { indexRules }),
     diagnostics:
       'bottlenecks {}, inspect_line {line:"M13"}, inspect_station {station:"S176"}, demand {sort:"refusals"}, scorecard {}. Latest committed weekday, or 2026 reference before the first decision. Demand ranks routed origin-destination pairs by journeys, journeys requiring transfers or refusal attempts. Inspect new services using codes from bottlenecks.',
     planning: lab(seed)
@@ -30,6 +44,21 @@ export function planningRules(seed) {
       : 'Unlimited financial previews. Passenger simulation only on decide.',
     rules: dynamicContract.rules
       .filter((r) => !r.startsWith('Dynamic cases'))
+      .map((r) =>
+        modern(seed)
+          ? r.replace(
+              'Irrevocable equal annual payments',
+              'Irrevocable payments',
+            )
+          : r,
+      )
+      .concat(
+        modern(seed)
+          ? [
+              'New lines bill 5%/10%/80%/5% of civil costs across planning, engineering, construction and commissioning. Trainsets are ordered and paid three years before opening. Materials shortages add a year at launch and 12% on current line bills. Demand shocks affect both trips and revenue. All agents face the same calendar per scenario.',
+            ]
+          : [],
+      )
       .concat(
         'Separate standings by mode, scenario and GPE. Frequency changes last one year. Preview is a budget and demand estimate without passenger outcomes. Use scorecard for provisional Index contributions.',
       ),
@@ -40,7 +69,7 @@ export function budgetLeft(data, seed) {
   const active = lab(seed) && data.state.index < years
   return {
     mode: lab(seed) ? 'Planning Lab' : 'Standard',
-    benchmark: '0.21',
+    benchmark: modern(seed) ? '0.24' : '0.21',
     objective: 'MetroMind Index',
     evaluationsLeft: active
       ? annualLimit -
@@ -62,12 +91,16 @@ export function indexCard(history, state, previous) {
   )
   const sum = (f) => history.reduce((n, h) => n + f(h), 0)
   const attempts = sum((h) => h.day.completed + h.day.abandoned)
+  const latest = stationReach(history.at(-1).ledger.network)
+  const lifetime = state.modern
+    ? sum((h) => h.reach ?? stationReach(h.ledger.network)) / history.length
+    : latest
   const metrics = {
     adjustedTrips: stats.score,
     fare: sum((h) => h.ledger.ticket) / history.length,
     wait: (60 * sum((h) => h.day.queueHours)) / attempts,
     refused: (100 * sum((h) => h.day.denied)) / attempts,
-    reach: stationReach(history.at(-1).ledger.network),
+    reach: state.modern ? 0.75 * lifetime + 0.25 * latest : latest,
   }
   const { index, parts } = scoreIndex(Object.values(metrics))
   const contributions = Object.fromEntries(
@@ -76,6 +109,7 @@ export function indexCard(history, state, previous) {
   return {
     year: history.at(-1).year,
     provisional: history.length < years,
+    ...(state.modern ? { access: { lifetime, latest } } : {}),
     index,
     metrics,
     contributions,
@@ -133,7 +167,7 @@ function simulatePath(engine, data, first, horizon) {
   for (let i = 0; i < horizon && state.index < years; i++) {
     // After the known year, assume normal finances and no future incidents.
     const plan = i ? { ...first, price: 0, start: [], line: undefined } : first
-    if (i) state = { ...state, seed: 11 }
+    if (i) state = { ...state, seed: 11, calmForecast: true }
     const step = advance(state, plan)
     const day = operate(
       i ? { ...engine, day: { ...engine.day, seed: 11 } } : engine,

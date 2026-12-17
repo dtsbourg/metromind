@@ -1,3 +1,4 @@
+import { engineering, scheduleWorks, lineColor } from './construction.mjs'
 import { expressServices } from './gpe.mjs'
 import stations from './stations.json' with { type: 'json' }
 import { normalize, colors, label } from '../lib/engine.mjs'
@@ -114,7 +115,12 @@ export const sampleLine = {
   track_type: 'heavy-metro',
   depth_m: -16,
 }
-export function quoteLine(line, designs = [], historical = false) {
+export function quoteLine(
+  line,
+  designs = [],
+  historical = false,
+  modern = false,
+) {
   if (
     !line ||
     !goodName(line.name) ||
@@ -130,8 +136,17 @@ export function quoteLine(line, designs = [], historical = false) {
     track_type: type = 'heavy-metro',
     depth_m: depth = -16,
   } = line
-  if (!Array.isArray(stops) || stops.length < 2 || stops.length > 12)
-    throw Error('Choose 2–12 ordered stops.')
+  // 30 km / 250 m + the origin. Longer arrays cannot be feasible.
+  if (
+    !Array.isArray(stops) ||
+    stops.length < 2 ||
+    stops.length > (modern ? 121 : 12)
+  )
+    throw Error(
+      modern
+        ? 'Choose at least two ordered stops within 30 km at 250 m spacing.'
+        : 'Choose 2–12 ordered stops.',
+    )
   if (
     ![6, 10, 12, 15, 20].includes(tph) ||
     !['heavy-metro', 'light-metro'].includes(type) ||
@@ -187,6 +202,8 @@ export function quoteLine(line, designs = [], historical = false) {
     throw Error(
       'Include two existing interchanges and stay within 30 route-km.',
     )
+  if (modern && /^m?c[0-9]+$/.test(routeKey(name)))
+    throw Error('Use a distinct name, not a custom line code.')
   if (!historical) checkNames(name, points, designs)
   const km = metres / 1000,
     heavy = type === 'heavy-metro',
@@ -203,6 +220,10 @@ export function quoteLine(line, designs = [], historical = false) {
   const annual = Math.round(
     (2.2 * km + 2.5 * points.length + 2 * trainsets) * factor,
   )
+  const design = modern ? engineering(points, depth, heavy, stations) : null
+  const cost = design
+    ? design.track + design.platforms + fleet
+    : track + platforms + fleet
   return {
     name,
     points,
@@ -215,10 +236,16 @@ export function quoteLine(line, designs = [], historical = false) {
     track,
     platforms,
     fleet,
-    cost: track + platforms + fleet,
+    ...(design ? { ...design, costPerKm: +(cost / km).toFixed(1) } : {}),
+    cost,
     annual,
     years,
   }
+}
+export function activeLines(s) {
+  return Object.values({ ...s.presets, ...s.designs }).filter(
+    (q) => q.opens > 2026 + s.index,
+  ).length
 }
 export function assess(state, line, historical = false) {
   const designs = Object.values(state.designs || {})
@@ -232,14 +259,18 @@ export function assess(state, line, historical = false) {
       })),
     )
   }
-  const quote = quoteLine(line, designs, historical)
+  const raw = quoteLine(line, designs, historical, !!state.modern)
+  const quote = state.modern ? scheduleWorks(raw, state) : raw
   const count = Object.keys(state.designs || {}).length
-  if (count >= 3) throw Error('Three custom lines already committed.')
+  if (state.modern && activeLines(state) >= 2)
+    throw Error('Two lines already under construction.')
+  if (!state.modern && count >= 3)
+    throw Error('Three custom lines already committed.')
   if (state.index + quote.years >= 30)
     throw Error('The line would open after 2055.')
   return {
     ...quote,
     opens: 2026 + state.index + quote.years,
-    color: ['#d72f48', '#007567', '#603bc7'][count],
+    color: lineColor(count),
   }
 }

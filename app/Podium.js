@@ -18,18 +18,22 @@ export default function Podium({ fr }) {
     async function update() {
       if (document.hidden) return
       try {
-        const seed = defaultCase
-        const response = await fetch(
-          '/api/standings?case=' + seed + '&view=podium',
-          {
-            signal: c.signal,
-            cache: 'no-store',
-          },
-        )
-        if (!response.ok) throw Error()
-        const runs = await response.json()
-        if (c.signal.aborted) return
-        set({ runs, seed })
+        for (const seed of [defaultCase, 411]) {
+          const response = await fetch(
+            '/api/standings?case=' + seed + '&view=podium',
+            {
+              signal: c.signal,
+              cache: 'no-store',
+            },
+          )
+          if (!response.ok) throw Error()
+          const runs = await response.json()
+          if (c.signal.aborted) return
+          if (runs.length || seed === 411) {
+            set({ runs, seed })
+            break
+          }
+        }
       } catch {
         if (!c.signal.aborted) set({})
       }

@@ -1,5 +1,6 @@
 'use client'
 
+import { lab } from '../sim/cases.mjs'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, GitCompare, Info, X } from 'lucide-react'
 import { useLocale } from './locale'
@@ -86,8 +87,8 @@ function useCopy() {
       'Part des trajets avec au moins un refus. Écart en points de pourcentage par rapport au taux simulé de 1,53 % en 2026.',
     ),
     t(
-      'Average number of other original stations reachable in 30 minutes at 08:30 in 2055, assuming room on board.',
-      'Nombre moyen d’autres stations du réseau initial accessibles en 30 min à 8 h 30 en 2055, hors saturation.',
+      'Average number of other original stations reachable in 30 minutes at 08:30 with room on board. In v0.24, 75% comes from the annual average and 25% from 2055. Earlier versions use 2055 alone.',
+      'Nombre moyen d’autres stations du réseau initial accessibles en 30 min à 8 h 30 (75 % de la moyenne annuelle et 25 % de 2055 en v0.24, uniquement 2055 auparavant), hors saturation.',
     ),
     t(
       'Debt at the end of 2055. A minus sign means debt fell below the initial €13.2431B.',
@@ -447,7 +448,7 @@ function History({ row, year, change, scales, copy }) {
           <small>
             {run.exploration.previews} {t('budget previews', 'budgets testés')}{' '}
             · {run.exploration.quotes} {t('line quotes', 'devis')}{' '}
-            {run.seed >= 600 ||
+            {lab(run.seed) ||
             run.exploration.evaluations ||
             run.exploration.forecasts
               ? ' · ' +

@@ -59,7 +59,7 @@
               },
               "stops": {
                 "minItems": 2,
-                "maxItems": 12,
+                "maxItems": 121,
                 "type": "array",
                 "items": {
                   "anyOf": [
@@ -99,7 +99,7 @@
                     }
                   ]
                 },
-                "description": "Ordered stops including at least two existing S labels. At least 250 m apart, 30 km total maximum."
+                "description": "Ordered stops including at least two existing S labels. At least 250 m apart, 30 km total maximum. Legacy scenarios allow 12 stops."
               },
               "trains_per_hour": {
                 "description": "Each direction, default 12",
@@ -196,7 +196,7 @@
               },
               "stops": {
                 "minItems": 2,
-                "maxItems": 12,
+                "maxItems": 121,
                 "type": "array",
                 "items": {
                   "anyOf": [
@@ -236,7 +236,7 @@
                     }
                   ]
                 },
-                "description": "Ordered stops including at least two existing S labels. At least 250 m apart, 30 km total maximum."
+                "description": "Ordered stops including at least two existing S labels. At least 250 m apart, 30 km total maximum. Legacy scenarios allow 12 stops."
               },
               "trains_per_hour": {
                 "description": "Each direction, default 12",

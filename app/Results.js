@@ -534,6 +534,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
         </label>
       </div>
       <BoardLinks seed={seed} panel={panel} liveOnly={liveOnly}/>
+      {seed>=800 && <div className="cohort23"><span>{t('v0.24 · Access counts every year. Each new line takes at least seven years.', 'v0.24 · L’accès compte chaque année. Chaque ligne neuve demande au moins sept ans.')}</span><a href={href('/leaderboard?case='+(seed-400))}>{t('Previous rankings','Classement précédent')} ↗</a></div>}
       {panel!=='research' && replays>0 && <div className="cohort23">
         <span>{t('Standard Index','Indice Standard')} · {data.entries.length-replays} {t('live','en direct')} · {replays} {t('Classic strategies replayed with Standard demand and finances.','stratégies Classique rejouées avec la demande et les finances Standard.')} <a href={href('/methodology#scoring')}>{t('How it works','Méthode')}</a></span>
         <label><input type="checkbox" checked={liveOnly} onChange={toggleLive}/>{t('Live runs only','Parties en direct uniquement')}</label>

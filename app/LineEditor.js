@@ -77,8 +77,8 @@ export default function LineEditor({ draft, change, state }) {
         <summary>{t('Design a new line', 'Tracer une nouvelle ligne')}</summary>
         <p>
           {t(
-            'Edit this example. Pick 2–12 stops in order. Your line gets dedicated trains and runs both ways.',
-            'Modifiez cet exemple. Choisissez 2 à 12 arrêts dans l’ordre. La ligne a ses propres rames dans les deux sens.',
+            'Edit this example. Pick stops in travel order. Your line gets dedicated trains and runs both ways.',
+            'Modifiez cet exemple. Choisissez les arrêts dans l’ordre. La ligne a ses propres rames dans les deux sens.',
           )}
         </p>
         <label>
@@ -132,7 +132,7 @@ export default function LineEditor({ draft, change, state }) {
               <button
                 className="row"
                 key={s.id}
-                disabled={line.stops.length >= 12}
+                disabled={!state.modern && line.stops.length >= 12}
                 onClick={() => {
                   update({ stops: [...line.stops, s.id] })
                   filter('')
@@ -181,7 +181,7 @@ export default function LineEditor({ draft, change, state }) {
         {quote ? (
           <p>
             {quote.route_km.toLocaleString(fr ? 'fr-FR' : 'en-US')} km ·{' '}
-            {number(quote.cost)} M€ · {t('Opens', 'Ouverture')} {quote.opens} ·{' '}
+            {number(quote.cost)} M€ · {quote.costPerKm && <>{number(quote.costPerKm)} M€/km · </>} {t('Opens', 'Ouverture')} {quote.opens} ·{' '}
             {quote.annual} M€/{t('year', 'an')}
           </p>
         ) : (

@@ -477,7 +477,7 @@ export default function Page() {
     const line = explicit || mapped.focus
     if (!line) return
     if (
-      /^[CX][1-3]$/.test(line) &&
+      /^(?:C[1-9][0-9]?|X[123])$/.test(line) &&
       (mapped.network?.open.includes(line) ||
         mapped.network?.building.includes(line))
     )

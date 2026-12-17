@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import Badge, { ProjectName } from './LineBadge'
 import { events } from '../lib/replay.mjs'
+import Construction from './Construction'
 import { useLocale } from './locale'
 const icons = {
   start: HardHat,
@@ -54,6 +55,7 @@ export default function RunSummary({ history, i, jump, euro, spot, plot }) {
       ) : (
         <span>{title(k)}</span>
       )}
+      {network?.building.includes(k) && <Construction history={history} line={k} index={i} jump={jump} />}
       {day.lineTrips?.[k] != null && (
         <small>
           {number(day.lineTrips[k])} {tr('boardings')}

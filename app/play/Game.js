@@ -643,9 +643,13 @@ export default function PlayPage() {
                     showCase(id)
                   }}
                 >
-                  <option value="400">Standard</option>
+                  <option value="800">Standard v0.24</option>
+                  <option value="1000">
+                    {t('Planning Lab', 'Labo')} v0.24
+                  </option>
+                  <option value="400">Standard v0.23</option>
                   <option value="600">
-                    {t('Planning Lab', 'Labo de planification')}
+                    {t('Planning Lab', 'Labo de planification')} v0.23
                   </option>
                   <option value="200">
                     {t('Dynamic · v0.20', 'Dynamique · v0.20')}

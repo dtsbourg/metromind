@@ -59,7 +59,8 @@ test('localized share links contain only a validated public run ID and a story k
   const id = 'a'.repeat(24)
   for (const v of [undefined, {}, [id], '#watch=secret', '../', 'a'.repeat(43)])
     assert(!validEntry(v))
-  for (const v of ['../', 'C4', 'c2', '__proto__', ['C1']])
+  assert(validStory('C4'))
+  for (const v of ['../', 'C0', 'c2', '__proto__', ['C1']])
     assert(!validStory(v))
   for (const s of highlights(history))
     for (const fr of [true, false]) {

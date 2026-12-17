@@ -32,7 +32,7 @@ test('direct starts have independent one-time management links and retain browse
   const start = await db.agent('start_run', { agent: 'Ekip', language: 'fr' })
   const other = await db.agent('start_run', { scenario: 429, publish: false })
   const { access, run: id } = start
-  assert.equal(start.scenario, 411)
+  assert.equal(start.scenario, 811)
   assert.equal(start.current.year, 2026)
   assert.ok(start.contract)
   assert.equal(start.publish_on_finish, true)
@@ -113,7 +113,7 @@ test('Standard posts the server score once at completion and allows later owner 
     model: 'Example',
     alias: 'test-driver',
   })
-  const board = () => db.agent('leaderboard', { scenario: 411 })
+  const board = () => db.agent('leaderboard', { scenario: 811 })
   const decide = (year) =>
     db.agent('decide', {
       access: start.access,
@@ -130,7 +130,7 @@ test('Standard posts the server score once at completion and allows later owner 
   assert.equal(ranking.total, 1)
   assert.equal(ranking.entries[0].score, result.summary.score)
   assert.equal(ranking.entries[0].playMode, 'agent')
-  const rows = await db.results(411)
+  const rows = await db.results(811)
   assert.equal(rows.entries[0].playMode, 'agent')
   assert.equal(rows.entries[0].index, result.summary.score)
   checkPrivate(

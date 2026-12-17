@@ -1,3 +1,4 @@
+import { chooseJourneys } from './journeyChoice.mjs'
 import { addExpressTrips } from './expressDemand.mjs'
 import { sampleLine } from './lines.mjs'
 import { compile } from './world.mjs'
@@ -37,7 +38,8 @@ export const contract = {
   ],
 }
 
-function reindex(world, network, requests) {
+function reindex(world, network, requests, ledger) {
+  const links = new Map()
   const pairs = {}
   const { data, sources, changes, routesByPath, catalog } = timetable(
     world.data,
@@ -90,7 +92,19 @@ function reindex(world, network, requests) {
               const pair = from * world.data.stations.length + to
               // Shared express tracks can serve the same journey. Split demand
               // deterministically by route, retaining player project precedence.
-              if (catalog[key].line) {
+              if (network.modern) {
+                if (!links.has(from)) links.set(from, new Map())
+                const dest = links.get(from)
+                if (!dest.has(to)) dest.set(to, [])
+                const walk = (i, id) => {
+                  const [, x, y] = data.stations[halts[i]],
+                    [, u, v] = world.data.stations[id]
+                  return Math.ceil(Math.hypot(x - u, y - v) / 1.25)
+                }
+                dest
+                  .get(to)
+                  .push({ leg, enter: walk(a, from), exit: walk(b, to) })
+              } else if (catalog[key].line) {
                 if (!added.has(pair)) added.set(pair, [])
                 added.get(pair).push(leg)
               } else added.set(pair, leg)
@@ -129,16 +143,20 @@ function reindex(world, network, requests) {
   const extra = network.gpeDemand
     ? addExpressTrips(world, requests, routes, pairs, network.gpe)
     : null
+  const rebuilt = compile({
+    serviceCodes: data.paths.map((path) => path[0]),
+    data: { ...data, paths, patterns, stations },
+    noDrop,
+    legs,
+    routes,
+    expected: world.expected + (extra?.count ?? 0),
+  })
+  const demand = extra?.requests ?? requests
   return {
-    requests: extra?.requests ?? requests,
-    world: compile({
-      serviceCodes: data.paths.map((path) => path[0]),
-      data: { ...data, paths, patterns, stations },
-      noDrop,
-      legs,
-      routes,
-      expected: world.expected + (extra?.count ?? 0),
-    }),
+    world: rebuilt,
+    requests: links.size
+      ? chooseJourneys(rebuilt, world, demand, links, ledger)
+      : demand,
     changes,
     lineKeys: Object.fromEntries(
       Object.keys(routesByPath).map((i) => [i, data.paths[i][0].slice(1)]),
@@ -148,7 +166,7 @@ function reindex(world, network, requests) {
 export function simulate(world, day, ledger, index, snapshot = false) {
   const network = ledger.network
   if (!network) return baseSimulate(world, day, ledger, index, snapshot)
-  const rebuilt = reindex(world, network, day.requests)
+  const rebuilt = reindex(world, network, day.requests, ledger)
   const withLoads = snapshot || Object.keys(rebuilt.lineKeys).length > 0
   const result = baseSimulate(
     rebuilt.world,

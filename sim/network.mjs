@@ -1,4 +1,11 @@
-import { assess } from './lines.mjs'
+import {
+  conditions,
+  installment,
+  status,
+  scheduleWorks,
+} from './construction.mjs'
+import { modern } from './cases.mjs'
+import { assess, quoteLine, activeLines } from './lines.mjs'
 // Optional player actions. Costs in constant €m are scenario assumptions.
 // Base decisions use the original audited finance path unchanged.
 import {
@@ -8,6 +15,7 @@ import {
   scorecard as baseScore,
   money,
   externalCapital,
+  idfm,
   years,
   projects as original,
 } from './finance.mjs'
@@ -17,6 +25,7 @@ import { expressEntries } from './expressDemand.mjs'
 import { expressLines, schedule } from './gpe.mjs'
 export function initial(id) {
   const s = baseInitial(baseCase(id))
+  if (modern(id)) s.modern = true
   if (dynamic(id)) s.mobility = { memory: 0 }
   if (hasExpress(id)) {
     s.gpe = true
@@ -77,13 +86,54 @@ export const works = {
     color: '#7634d1',
   },
 }
+// Presets must face the same economics, delivery calendar and crew constraints.
+const templates = Object.fromEntries(
+  Object.entries(works)
+    .filter(([, p]) => p.stock)
+    .map(([id, p]) => {
+      const q = quoteLine(
+        {
+          name: 'Preset ' + id,
+          stops: p.stops.map((n) => 'S' + n),
+          track_type: p.stock === 'M14' ? 'heavy-metro' : 'light-metro',
+        },
+        [],
+        false,
+        true,
+      )
+      return [id, { ...q, name: p.name }]
+    }),
+)
+export const modernProjects = {
+  ...original,
+  ...works,
+  ...Object.fromEntries(
+    Object.entries(templates).map(([id, q]) => [
+      id,
+      { ...works[id], years: q.civil + 3, cost: q.cost, annual: q.annual },
+    ]),
+  ),
+}
 export const projects = { ...original, ...works }
 export const frequencyCosts = Object.fromEntries(
   Object.keys(colors).map((k) => [k, [32, 75, 42, 25][mode(k)]]),
 )
 export function outlook(state) {
   const o = baseOutlook(state)
-  for (const [id, p] of Object.entries(works)) {
+  if (state.modern) {
+    const conditionsNow = state.calmForecast
+      ? { capital: 1, demand: 1, delay: 0 }
+      : conditions(state.seed, state.index)
+    o.railShock = conditionsNow
+    if (conditionsNow.shock) o.shock += ' · ' + conditionsNow.shock
+    o.lineSlots = 2 - activeLines(state)
+  }
+  for (const [id, project] of Object.entries(works)) {
+    const p =
+      state.modern && templates[id]
+        ? (state.presets?.[id] ?? scheduleWorks(templates[id], state))
+        : project
+    if (p.phases && !state.presets?.[id] && !o.lineSlots) continue
     const first = state.works?.[id]
     if (first !== undefined)
       o.projects.push({ id, opens: 2026 + first + p.years })
@@ -101,6 +151,7 @@ export function outlook(state) {
 }
 export function advance(s, plan, options) {
   const step = budget(s, plan, options)
+  if (s.modern) step.next.modern = true
   if (s.mobility) {
     const l = step.ledger
     step.next.mobility = {
@@ -144,13 +195,21 @@ function budget(s, plan, { historical = false, unattended = false } = {}) {
       throw Error('Use +25 or -20 on a listed line.')
     service += frequencyCosts[line] * (delta === 25 ? 1 : -0.5)
   }
-  const available = outlook(s).available
+  const o = outlook(s)
+  const available = o.available
   if (
     p.start.length + (line !== undefined ? 1 : 0) > 2 ||
     new Set(p.start).size !== p.start.length ||
     p.start.some((id) => !available.includes(id))
   )
     throw Error('Choose at most two distinct available projects.')
+  const presets = { ...s.presets }
+  if (s.modern) {
+    const starts = p.start.filter((k) => templates[k])
+    if (activeLines(s) + starts.length + Number(line !== undefined) > 2)
+      throw Error('Only two new lines can be built at a time.')
+    for (const id of starts) presets[id] = scheduleWorks(templates[id], s)
+  }
   const work = { ...s.works },
     designs = { ...s.designs }
   if (line !== undefined) {
@@ -159,20 +218,33 @@ function budget(s, plan, { historical = false, unattended = false } = {}) {
     work[id] = s.index
   }
   for (const k of p.start) if (Object.hasOwn(works, k)) work[k] = s.index
-  if (!Object.keys(work).length && !Object.keys(frequency).length)
+  if (!s.modern && !Object.keys(work).length && !Object.keys(frequency).length)
     return baseAdvance(s, p, unattended)
   const old = { ...p, start: p.start.filter((k) => Object.hasOwn(original, k)) }
   // The base engine validates the complete budget, including its borrowing ceiling.
   const { ledger: l, next } = baseAdvance(s, old, unattended)
-  const o = baseOutlook(s)
   const annualBase = l.investment
+  const progress = {}
+  if (s.modern) {
+    next.presets = presets
+    l.shock = o.shock
+    l.demand = +(l.demand * o.railShock.demand).toFixed(6)
+    l.farebox = money(idfm.farebox * l.demand * l.priceIndex)
+    l.receipts = money(l.publicFunds + l.farebox)
+  }
   const fees = {}
   for (const [id, first] of Object.entries(work)) {
-    const a = works[id] || designs[id]
+    const a = presets[id] || works[id] || designs[id]
+    if (a.phases) progress[id] = status(a, l.year)
     if (s.index - first >= a.years) {
       l.delivered.push(id)
       if (a.annual) fees[id] = a.annual
-    } else l.bills[id] = money((a.cost / a.years) * o.worksMultiplier)
+    } else
+      l.bills[id] = money(
+        installment(a, s.index - first) *
+          o.worksMultiplier *
+          (a.phases ? o.railShock.capital : 1),
+      )
   }
   const running = Object.values(fees).reduce((a, b) => a + b, 0)
   const capital = money(
@@ -202,6 +274,7 @@ function budget(s, plan, { historical = false, unattended = false } = {}) {
   next.works = work
   next.designs = designs
   l.network = {
+    ...(s.modern ? { modern: true, progress } : {}),
     designs,
     frequency,
     service,

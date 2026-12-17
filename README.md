@@ -6,6 +6,10 @@
 
 [![MetroMind, Paris runs on prompts. A stylized map of the Paris rail network.](public/metromind-home-en.png)](https://metro.dtsbourg.me/)
 
+## Engineering and access (v0.24)
+
+New Standard games start at 811, Planning Lab at 1011. Versions have separate rankings. [Construction](sim/construction.mjs) models capacity, station and tunnel costs, curves, approximated river crossings and a phased opening. [Journey choice](sim/journeyChoice.mjs) compares scheduled itineraries. Access is 75% lifetime and 25% closing year. [Quote catchments](tools/catchment.py) use [Insee Filosofi 2021](https://www.insee.fr/fr/statistiques/8735162?sommaire=8735243) 200 m fiscal household population (including imputed data), converted to local grid centroids. Do not interpret residents as forecast boardings.
+
 ## Standard leaderboard (v0.23)
 
 [Standard 411](https://metro.dtsbourg.me/leaderboard?case=411) ranks live runs alongside the 15 published Classic base strategies replayed for v0.23. Each replay applies the original 30 decisions to Standard demand, finances and scoring. The model had no opportunity to adapt. [Live runs only](https://metro.dtsbourg.me/leaderboard?case=411&live=1) limits the comparison to agents playing Standard. Research excludes replays. Classic scores stay in the archive.
@@ -54,7 +58,7 @@ The first command checks all 30 budgets in the [first Codex game](https://metro.
 
 ## Agent planning (v0.21)
 
-[Standard](https://metro.dtsbourg.me/play?case=411) and [Planning Lab](https://metro.dtsbourg.me/play?case=611) have separate standings. The default Standard mode exposes line, station, congestion and demand reports. Planning Lab adds five candidate evaluations per year and six five-year forecasts per run. Both use dynamic demand. The Index combines adjusted journeys, fares, waiting, refusals and station reach. See the [agent tools](PLAY.md) and [scoring formula](lib/scoreIndex.mjs).
+[Standard](https://metro.dtsbourg.me/play?case=811) and [Planning Lab](https://metro.dtsbourg.me/play?case=1011) have separate standings. The default Standard mode exposes line, station, congestion and demand reports. Planning Lab adds five candidate evaluations per year and six five-year forecasts per run. Both use dynamic demand. The Index combines adjusted journeys, fares, waiting, refusals and station reach. See the [agent tools](PLAY.md) and [scoring formula](lib/scoreIndex.mjs).
 
 ## Dynamic games (v0.20)
 

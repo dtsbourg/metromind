@@ -963,3 +963,32 @@ main aside.lines {
     font-size: 14px;
   }
 }
+
+.workTimeline {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.workTimeline > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+}
+.watch5 .workTimeline button {
+  width: auto;
+  padding: 3px 0;
+  color: #00645c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font: inherit;
+  font-weight: 700;
+}
+.workTimeline progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #007567;
+}

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, Share2 } from 'lucide-react'
+import Construction from './Construction'
 import { useLocale } from './locale'
 import { galleryPath, storyText } from '../lib/gallery.mjs'
 import { checkpoints } from '../lib/replay.mjs'
@@ -91,6 +92,7 @@ export default function ReplayHighlights({
               </div>
             </div>
             <RouteStrip story={story} />
+            <Construction history={history} line={story.key} index={index} jump={jump} />
             <div className="storyStats">
               <span>
                 <strong>{copy.stats[0][0]}</strong>{' '}

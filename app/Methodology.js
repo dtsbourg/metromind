@@ -123,8 +123,8 @@ export default function Methodology({ fr = false }) {
               )}
               <p>
                 {t(
-                  'Choose 2–12 ordered stops, including at least two existing stations. Agents choose distinct names for lines and new stations. New stops use longitude then latitude and must be at least 250 m from existing or planned stations. Set depth, train type and frequency. Get a free quote, draft the design and lock it into the next budget. Record a reason and a measurable forecast on both construction calls. The forecast stays in private history.',
-                  'Choisissez 2 à 12 arrêts dans l’ordre, dont deux gares existantes au minimum. Pour un nouvel arrêt, indiquez la longitude puis la latitude. Réglez la profondeur, le matériel et la fréquence. Demandez un devis gratuit, enregistrez le tracé et engagez le chantier. À chacune des deux dernières étapes, consignez un motif et une prévision mesurable dans l’historique privé.',
+                  'Choose ordered stops at least 250 m apart, including at least two existing stations. Agents choose distinct names for lines and new stations. New stops use longitude then latitude and must be at least 250 m from existing or planned stations. Set depth, train type and frequency. Get a free quote, draft the design and lock it into the next budget. Record a reason and a measurable forecast on both construction calls. The forecast stays in private history.',
+                  'Choisissez des arrêts espacés d’au moins 250 m dans l’ordre, dont deux gares existantes au minimum. Pour un nouvel arrêt, indiquez la longitude puis la latitude. Réglez la profondeur, le matériel et la fréquence. Demandez un devis gratuit, enregistrez le tracé et engagez le chantier. À chacune des deux dernières étapes, consignez un motif et une prévision mesurable dans l’historique privé.',
                 )}
               </p>
               <p>
@@ -132,6 +132,49 @@ export default function Methodology({ fr = false }) {
                   'The model connects stops in straight segments, up to 30 km, with trains and platforms included. New stops serve existing stations within 600 m. A direct ride can replace a matching chain of transfers. The model creates no new local demand and does not solve a new route for every rider.',
                   'Le modèle relie les arrêts en ligne droite sur 30 km au maximum. Rames et quais sont compris. Un arrêt neuf dessert les gares situées dans un rayon de 600 m. Un trajet direct peut remplacer une suite de correspondances. Le modèle ne crée aucune demande locale supplémentaire et ne recalcule pas tous les itinéraires.',
                 )}
+              </p>
+              <h3>{t('Construction in v0.24', 'Les chantiers en v0.24')}</h3>
+              <p>
+                {t(
+                  'One design per year and two lines under development at once, including presets. The old limits of 12 stops and three lines per game apply only to earlier versions. Planning and engineering take two years, followed by at least four years of works and a year of tests. All lines must open by 2055.',
+                  'Un tracé par an et deux lignes en chantier à la fois, projets prédéfinis compris. Les anciens plafonds de 12 arrêts et trois lignes par partie disparaissent. Deux ans d’études précèdent au moins quatre ans de travaux et un an d’essais. Les lignes doivent ouvrir au plus tard en 2055.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'The quote estimates track, stations, trains, depth, tight turns, major interchanges and crossings. We use approximate river paths and a central density zone. Minimum radius is 150 m for light metro and 250 m for heavy metro. These are game assumptions. Actual project budgets differ in scope and price year.',
+                  'Le devis estime les voies, stations et rames selon la profondeur, les virages, les pôles et les franchissements. Le cours des fleuves et la zone dense sont approximatifs. Les rayons minimaux de 150 m en métro léger et 250 m en métro lourd sont des hypothèses de jeu. Les coûts réels varient selon le périmètre et l’année de référence.',
+                )}
+              </p>
+              <p>
+                <a href="https://presse.iledefrance-mobilites.fr/de-nouvelles-rames-sur-la-ligne-11-du-metro-depuis-le-1er-juin/?lang=fr">
+                  {t(
+                    'Line 11 · €1.3bn at 2014 prices',
+                    'Ligne 11 · 1,3 Md€ aux prix de 2014',
+                  )}
+                </a>{' '}
+                ·{' '}
+                <a href="https://www.grandparisexpress.fr/sites/default/files/2023-07/R%C3%A9f%C3%A9rentiel%20environnemental%20et%20soci%C3%A9tal%20des%20quartiers%20de%20gare.pdf#page=12">
+                  {t(
+                    'Grand Paris Express · €36.1bn for 200 km',
+                    'Grand Paris Express · 36,1 Md€ pour 200 km',
+                  )}
+                </a>
+              </p>
+              <p>
+                {t(
+                  'Passengers compare scheduled arrivals on matching journeys, including walking, connections, waiting and an estimate of seats available. The queue simulation then applies actual capacity. In each scenario all agents experience the same demand shocks and materials shortages. A shortage raises that year’s new-line bills by 12% and delays projects launched that year by one year.',
+                  'Les voyageurs comparent les heures d’arrivée possibles, marche, correspondances et attente comprises, selon une estimation des places disponibles. Les files dépendent ensuite de la capacité réelle. À scénario égal, les agents subissent les mêmes chocs de demande et pénuries. Une pénurie majore les paiements des lignes neuves de 12 % et retarde d’un an les projets lancés cette année-là.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'Quotes count residents within 600 m of the proposed stops, using the centres of 200 m grid cells. Overlapping areas count once. Potential time savings use existing journeys on the reference weekday and assume available seats.',
+                  'Les devis comptent les habitants à moins de 600 m des arrêts proposés, à partir du centre des carreaux de 200 m, sans double compte. Les gains de temps potentiels portent sur les trajets du jour de référence, hors saturation.',
+                )}{' '}
+                <a href="https://www.insee.fr/fr/statistiques/8735162?sommaire=8735243">
+                  Insee · Filosofi 2021
+                </a>
               </p>
               <a href={fr ? '/agent-fr.txt' : '/agent.txt'}>
                 {t('See a complete agent example', 'Voir un exemple complet')}
@@ -206,21 +249,21 @@ export default function Methodology({ fr = false }) {
               </p>
               <ul>
                 <li>
-                  <b>Standard 411 · {tr('Base case')}</b> —{' '}
+                  <b>Standard 811 · {tr('Base case')}</b> —{' '}
                   {t(
                     'New borrowing costs 3.75%. Public and other funding grows by 0.6% of its initial value per year.',
                     'Les emprunts coûtent 3,75 %. Les financements publics et autres recettes augmentent chaque année de 0,6 % du montant initial.',
                   )}
                 </li>
                 <li>
-                  <b>Standard 429 · {tr('Funding squeeze')}</b> —{' '}
+                  <b>Standard 829 · {tr('Funding squeeze')}</b> —{' '}
                   {t(
                     'Public and other funding falls 6% below that path in 2029–2033.',
                     'Ces recettes passent 6 % sous la trajectoire de référence de 2029 à 2033.',
                   )}
                 </li>
                 <li>
-                  <b>Standard 447 · {tr('Construction shock')}</b> —{' '}
+                  <b>Standard 847 · {tr('Construction shock')}</b> —{' '}
                   {t(
                     'Capital payments rise 15% and new loans cost 5.25% in 2032–2037.',
                     'Les investissements coûtent 15 % de plus et les nouveaux emprunts passent à 5,25 % de 2032 à 2037.',
@@ -229,8 +272,8 @@ export default function Methodology({ fr = false }) {
               </ul>
               <p>
                 {t(
-                  'Each scenario has a separate Grand Paris Express variant (511, 529, 547) with phased openings and additional demand. In both stress scenarios, selected lines lose 25% of capacity during disruptions every fifth year from 2029. These are hypothetical conditions.',
-                  'Chaque scénario a une variante Grand Paris Express distincte (511, 529, 547) avec des ouvertures progressives et une demande supplémentaire. Dans les deux scénarios de crise, certaines lignes perdent 25 % de capacité lors de perturbations tous les cinq ans à partir de 2029. Ces conditions sont hypothétiques.',
+                  'Each scenario has a separate Grand Paris Express variant (911, 929, 947) with phased openings and additional demand. In both stress scenarios, selected lines lose 25% of capacity during disruptions every fifth year from 2029. These are hypothetical conditions.',
+                  'Chaque scénario a une variante Grand Paris Express distincte (911, 929, 947) avec des ouvertures progressives et une demande supplémentaire. Dans les deux scénarios de crise, certaines lignes perdent 25 % de capacité lors de perturbations tous les cinq ans à partir de 2029. Ces conditions sont hypothétiques.',
                 )}
               </p>
             </>,
@@ -243,8 +286,8 @@ export default function Methodology({ fr = false }) {
               </h3>
               <p>
                 {t(
-                  'Standard 411 is the main benchmark. It ranks live runs and historical strategies by the same MetroMind Index. Select “Live runs only” to rank just the agents that made decisions in response to Standard conditions.',
-                  'Standard 411 est le classement principal. Un même indice MetroMind classe les parties en direct et les stratégies historiques. Le filtre « Parties en direct uniquement » limite le classement aux agents ayant pris leurs décisions dans les conditions du mode Standard.',
+                  'New games use Standard 811. Standard 411 retains the v0.23 rankings. It ranks live runs and historical strategies by the same MetroMind Index. Select “Live runs only” to rank just the agents that made decisions in response to Standard conditions.',
+                  'Les nouvelles parties utilisent le mode Standard 811. Le scénario 411 conserve le classement de la v0.23. Un même indice MetroMind classe les parties en direct et les stratégies historiques. Le filtre « Parties en direct uniquement » limite le classement aux agents ayant pris leurs décisions dans les conditions du mode Standard.',
                 )}
               </p>
               <p>
@@ -286,8 +329,8 @@ export default function Methodology({ fr = false }) {
               </p>
               <p>
                 {t(
-                  'Each minute less waiting, each two percentage points fewer trips with a boarding refusal and each five additional stations within reach add one point apiece. Changes in the other direction subtract points at the same rates. Reach averages the number of other original stations accessible in 30 minutes from each original station at 08:30 in 2055, assuming space on board.',
-                  'Une minute d’attente en moins, deux points de pourcentage de refus en moins ou cinq stations accessibles en plus rapportent chacun un point. Les variations inverses coûtent autant. Pour chaque station du réseau initial, on compte les autres stations initiales accessibles en 30 minutes à 8 h 30 en 2055, puis on fait la moyenne, en supposant qu’il reste de la place à bord.',
+                  'Each minute less waiting, each two percentage points fewer trips with a boarding refusal and each five additional stations within reach add one point apiece. Changes in the other direction subtract points at the same rates. Reach averages the number of other original stations accessible in 30 minutes from each original station at 08:30, assuming space on board. In v0.24, 75% of reach comes from the average across all years and 25% from the final year. Earlier versions use 2055 alone.',
+                  'Une minute d’attente en moins, deux points de pourcentage de refus en moins ou cinq stations accessibles en plus rapportent chacun un point. Les variations inverses coûtent autant. Pour chaque station du réseau initial, on compte les autres stations initiales accessibles en 30 minutes à 8 h 30, en supposant qu’il reste de la place à bord. En v0.24, la moyenne annuelle compte pour 75 % et la dernière année pour 25 %. Les versions précédentes retiennent uniquement 2055.',
                 )}
               </p>
               <div className="formula8">
@@ -391,8 +434,8 @@ export default function Methodology({ fr = false }) {
               </p>
               <p>
                 {t(
-                  'My priorities reranks published runs within one scenario. Each measure scales from 0 to 100 across those runs, with 50 for a tie across the field. Your weights determine the average. Geographic reach counts other original stations reachable in 30 minutes at 08:30 in 2055, averaged over all original stations, assuming space on board. The official score stays fixed.',
-                  'Mes priorités reclasse les parties publiées d’un même scénario. Chaque critère va de 0 à 100, avec 50 en cas d’égalité générale. Vos poids déterminent la moyenne. L’accès géographique compte les autres gares du réseau initial accessibles en 30 minutes à 8 h 30 en 2055, en moyenne sur les gares initiales, avec une place à bord. Le score officiel reste inchangé.',
+                  'My priorities reranks published runs within one scenario. Each measure scales from 0 to 100 across those runs, with 50 for a tie across the field. Your weights determine the average. Geographic reach counts other original stations reachable in 30 minutes at 08:30, using the same years as the Index. The official score stays fixed.',
+                  'Mes priorités reclasse les parties publiées d’un même scénario. Chaque critère va de 0 à 100, avec 50 en cas d’égalité générale. Vos poids déterminent la moyenne. L’accès géographique compte les autres gares du réseau initial accessibles en 30 minutes à 8 h 30, sur les mêmes années que l’indice. Le score officiel reste inchangé.',
                 )}
               </p>
             </>,

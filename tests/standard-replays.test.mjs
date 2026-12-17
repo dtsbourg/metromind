@@ -64,12 +64,18 @@ test('Standard ranks before pagination and search, honors renames and withdrawal
   assert.equal((await league.competitors(411))[1].id, projected)
   assert.equal((await league.results(611)).entries.length, 0)
   sql.prepare('UPDATE games SET alias=? WHERE id=?').run('renamed', original)
-  const found = await league.agent('leaderboard', { search: 'renamed' })
+  const found = await league.agent('leaderboard', {
+    scenario: 411,
+    search: 'renamed',
+  })
   assert.equal(found.total, 1)
   assert.equal(found.entries[0].position, 2)
   assert.equal(found.entries[0].replayedFrom, 11)
   sql.prepare('UPDATE games SET alias=NULL WHERE id=?').run(original)
-  assert.equal((await league.browser('', { action: 'board' })).total, 2)
+  assert.equal(
+    (await league.browser('', { action: 'board', scenario: 411 })).total,
+    2,
+  )
   assert.equal((await league.networks(411, 0, projected)).entries.length, 0)
   await assert.rejects(
     league.browser('', { action: 'watch', entry: projected }),

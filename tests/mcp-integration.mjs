@@ -76,8 +76,17 @@ try {
     400,
   )
   const direct = await call('start_run', { agent: 'Ekip', publish: false })
-  assert.equal(direct.scenario, 411)
+  assert.equal(direct.scenario, 811)
   assert.equal(direct.publish_on_finish, false)
+  const estimate = await call('quote_line', {
+    access: direct.access,
+    year: 2026,
+    line: direct.contract.customLines.example,
+  })
+  assert.ok(estimate.estimate.catchment.residents > 0)
+  assert.ok(estimate.quote.phases.commissioning < estimate.quote.opens)
+  assert.equal(estimate.quote.opens, 2034)
+  assert.equal(estimate.firstPayment, 69.95)
   assert.equal(
     (await call('state', { access: direct.access })).current.year,
     2026,
@@ -291,9 +300,9 @@ try {
     'Verified journal opt-in, redaction, selective publication, revocation, and leaderboard metrics.',
   )
   const dynamic = await call('new_run')
-  assert.equal(dynamic.scenario, 411)
+  assert.equal(dynamic.scenario, 811)
   assert.equal(dynamic.current.serviceMemory, 0)
-  assert.equal((await call('leaderboard')).scenario, 411)
+  assert.equal((await call('leaderboard')).scenario, 811)
   assert.ok(dynamic.contract.rules.some((rule) => rule.includes('2056')))
   assert.ok(
     !dynamic.contract.rules.some((rule) => rule.startsWith('End penalty')),

@@ -185,8 +185,8 @@ export function Priorities({ runs, initialWeights, seed, error, loading }) {
           </p>
           <p>
             {t(
-              'Reach averages the number of other original stations within 30 minutes from each original station at 08:30 in 2055, assuming room on board. It measures geographic access only.',
-              'L’accès mesure le nombre moyen d’autres gares du réseau initial accessibles en 30 minutes depuis chaque gare initiale à 8 h 30 en 2055, avec une place à bord. Il mesure uniquement la desserte géographique.',
+              'Reach averages the number of other original stations within 30 minutes from each original station at 08:30 with room on board. In v0.24, 75% comes from the annual average and 25% from 2055. Earlier versions use 2055 alone. It measures geographic access only.',
+              'L’accès mesure le nombre moyen d’autres gares du réseau initial accessibles en 30 minutes depuis chaque gare initiale à 8 h 30 (75 % de la moyenne annuelle et 25 % de 2055 en v0.24, uniquement 2055 auparavant), avec une place à bord. Il mesure uniquement la desserte géographique.',
             )}
           </p>
         </details>

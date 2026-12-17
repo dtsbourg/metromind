@@ -88,9 +88,9 @@ const line = z
         ]),
       )
       .min(2)
-      .max(12)
+      .max(121)
       .describe(
-        'Ordered stops including at least two existing S labels. At least 250 m apart, 30 km total maximum.',
+        'Ordered stops including at least two existing S labels. At least 250 m apart, 30 km total maximum. Legacy scenarios allow 12 stops.',
       ),
     trains_per_hour: z
       .union([

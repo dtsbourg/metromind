@@ -23,6 +23,9 @@ import { record, activityView } from './activity.mjs'
 import { baselines, measures } from './results.mjs'
 import { sharedNotes } from '../lib/trace.mjs'
 import { priorities } from '../lib/priorities.mjs'
+import { population } from './catchment.mjs'
+import { demandEstimate } from '../sim/journeyChoice.mjs'
+import { installment } from '../sim/construction.mjs'
 import { assess, searchStations } from '../sim/lines.mjs'
 import { sqlite, postgres } from './storage.mjs'
 import { randomBytes } from 'node:crypto'
@@ -82,9 +85,10 @@ function playerName(alias) {
 function publishedStats(data) {
   const saved = data.publicStats11
   const reach =
-    saved?.reachVersion === reachVersion && Number.isFinite(saved.reach)
+    data.card?.metrics?.reach ??
+    (saved?.reachVersion === reachVersion && Number.isFinite(saved.reach)
       ? saved.reach
-      : stationReach(data.history.at(-1).ledger.network)
+      : stationReach(data.history.at(-1).ledger.network))
   const stats = measures(data)
   if (data.playMode) stats.playMode = data.playMode
   if (data.card) {
@@ -560,13 +564,25 @@ export function makeLeague(dir, databaseUrl) {
           } catch (e) {
             throw new Invalid(e.message)
           }
+          const o = outlook(s)
           const result = {
             line,
             quote,
             year: args.year,
+            ...(s.modern
+              ? {
+                  estimate: {
+                    ...demandEstimate(railEngine(g.seed), quote),
+                    catchment: population(quote.points),
+                  },
+                }
+              : {}),
             firstPayment:
               Math.round(
-                (quote.cost / quote.years) * outlook(s).worksMultiplier * 1000,
+                installment(quote, 0) *
+                  o.worksMultiplier *
+                  (o.railShock?.capital ?? 1) *
+                  1000,
               ) / 1000,
           }
           if (tool === 'quote_line') {
@@ -657,6 +673,7 @@ export function makeLeague(dir, databaseUrl) {
           plan,
           ledger,
           day: metrics,
+          ...(s.modern ? { reach: stationReach(ledger.network) } : {}),
         })
         if (data.steering && data.research && data.steering.contribute) {
           const measure = (h) =>

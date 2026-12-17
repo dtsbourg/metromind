@@ -14,9 +14,11 @@ import {
   parseWeights,
 } from '../lib/ranking.mjs'
 
-test('new campaigns default to Standard and keep the eight scenario families separate', () => {
-  assert.equal(defaultCase, 411)
-  for (const first of [11, 111, 211, 311, 411, 511, 611, 711]) {
+test('new campaigns default to Standard and keep the twelve scenario families separate', () => {
+  assert.equal(defaultCase, 811)
+  for (const first of [
+    11, 111, 211, 311, 411, 511, 611, 711, 811, 911, 1011, 1111,
+  ]) {
     const cases = family(first)
     assert.deepEqual(cases, [first, first + 18, first + 36])
     for (const id of cases) {
