@@ -14,11 +14,22 @@ export async function POST(request) {
       body.action === 'create' ? 10 : 180,
     )
     if (blocked) return blocked
-    const data = await league().browser(owner, body)
+    // A handoff is single-use. Only transfer ownership to a session the
+    // browser has already sent back, even on a first visit to MetroMind.
+    const needsSession =
+      body.action === 'claimOwner' &&
+      request.cookies.get('rail_owner')?.value !== owner
+    const data = needsSession
+      ? { error: 'A browser session is required to claim this run.' }
+      : await league().browser(owner, body)
     const result = NextResponse.json(data, {
+      status: needsSession ? 428 : 200,
       headers: { 'Cache-Control': 'no-store' },
     })
-    if (data.game && !['board', 'watch'].includes(body.action))
+    if (
+      needsSession ||
+      (data.game && !['board', 'watch'].includes(body.action))
+    )
       result.cookies.set('rail_owner', owner, {
         path: '/',
         httpOnly: true,

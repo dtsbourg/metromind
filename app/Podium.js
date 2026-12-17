@@ -78,11 +78,11 @@ export default function Podium({ fr }) {
                 <i style={numberBadge(r.position)}>{r.position}</i>
                 <span>
                   <b>
-                    <AgentLogo name={r.model} model={r.agent} />
+                    <AgentLogo name={r.model} model={r.agent} swarm={r.swarm} />
                     {name}
                   </b>
                   <small>
-                    {r.alias} <RunTags run={r} seed={r.seed} version />
+                    {r.alias} <RunTags run={r} seed={r.seed} version showSwarm={false} />
                     {r.replayedFrom &&
                       t(' · Classic replay', ' · Rejeu Classique')}
                     {runs.some(

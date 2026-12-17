@@ -92,6 +92,19 @@ try {
   assert.deepEqual(direct.swarm, swarm)
   assert.equal(direct.scenario, 811)
   assert.equal(direct.publish_on_finish, false)
+  // A browser that rejects the session cookie must not spend the claim link.
+  const [run, token] = new URL(direct.claim_url).hash.slice(1).split('.')
+  const claim = { action: 'claimOwner', id: run, token }
+  const prepare = await post('/api/game', claim)
+  assert.equal(prepare.status, 428)
+  assert.equal((await post('/api/game', claim)).status, 428)
+  assert.equal((await call('state', { access: direct.access })).owner_claimed, false)
+  const session = { cookie: prepare.headers.get('set-cookie').split(';')[0] }
+  assert.equal((await post('/api/game', claim, session)).status, 200)
+  const read = { action: 'read', id: run }
+  assert.equal((await post('/api/game', read, session)).status, 200)
+  assert.equal((await post('/api/game', read)).status, 400)
+  assert.equal((await post('/api/game', claim, session)).status, 400)
   const estimate = await call('quote_line', {
     access: direct.access,
     year: 2026,

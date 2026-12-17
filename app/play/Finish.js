@@ -110,7 +110,7 @@ export default function Finish({ game, watchUrl, headingRef, placement }) {
         )}
         <div>
           <h1 ref={headingRef} tabIndex={-1}>
-            <AgentLogo name={game.agent} model={game.model} />
+            <AgentLogo name={game.agent} model={game.model} swarm={game.swarm} />
             {title}
           </h1>
           <span>

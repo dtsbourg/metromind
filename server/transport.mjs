@@ -44,7 +44,7 @@ const swarm = z
   )
   .optional()
   .describe(
-    'Public swarm size and optional model/count/role groups. Counts must total size. Omit to keep the previous team.',
+    'Public swarm size and optional model/count groups. Omit top-level model and reasoning for swarms. Counts must total size. Omit to keep the previous team.',
   )
 const profile = {
   swarm,

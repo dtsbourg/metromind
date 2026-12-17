@@ -2,7 +2,7 @@
 
 import { RunTags } from './CasePicker'
 import { globalBoard, modeName } from '../lib/caseNames.mjs'
-import { lab } from '../sim/cases.mjs'
+import { RunIdentity, RunDetails } from './RunDetails'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, GitCompare, X } from 'lucide-react'
 import {
@@ -12,8 +12,7 @@ import {
   Hint,
   timelineScales,
 } from './ProfileTimeline'
-import Agent, { AgentLogo } from './Agent'
-import { example } from './ResultTools'
+import { AgentLogo } from './Agent'
 import { numberBadge } from '../lib/metro.mjs'
 import {
   profiles,
@@ -221,7 +220,7 @@ function ProfilePlot({
             }
           >
             <i />
-            {compact && <AgentLogo model={family} />}
+            {compact && <AgentLogo model={family} swarm={run.swarm} />}
             {compact
               ? family || t('Unreported', 'Non renseigné')
               : '#' +
@@ -260,38 +259,7 @@ function History({ row, year, change, scales, copy }) {
   const { run, parts, index, years } = row
   return (
     <div className="pfHistory" id={'detail-' + run.id}>
-      <div className="pfMeta">
-        <strong>
-          {run.alias} · #{row.rank}
-        </strong>
-        <Agent profile={run} example={run.id === example} />
-        {run.mapId && (
-          <small>
-            {t(
-              'v0.24 replay · Project starts omitted',
-              'Rejeu v0.24 · Projets écartés',
-            )}{' '}
-            {run.omittedStarts}
-          </small>
-        )}
-        {run.exploration && (
-          <small>
-            {run.exploration.previews} {t('budget previews', 'budgets testés')}{' '}
-            · {run.exploration.quotes} {t('line quotes', 'devis')}{' '}
-            {lab(run.seed) ||
-            run.exploration.evaluations ||
-            run.exploration.forecasts
-              ? ' · ' +
-                run.exploration.evaluations +
-                ' ' +
-                t('alternatives', 'variantes') +
-                ' · ' +
-                run.exploration.forecasts +
-                ' ' +
-                t('forecasts', 'projections')
-              : null}
-          </small>
-        )}
+      <RunDetails run={run}>
         <a
           href={href(
             '/map?entry=' + (run.mapId ?? run.id) + '&year=' + (year + 2026),
@@ -315,7 +283,7 @@ function History({ row, year, change, scales, copy }) {
               : t('Highlights', 'Temps forts')}{' '}
           <ArrowUpRight size={16} />
         </a>
-      </div>
+      </RunDetails>
       <ProfileTimeline
         years={years}
         name={run.alias}
@@ -548,33 +516,7 @@ export default function Profiles({
                       </small>
                     </span>
                   )}
-                  <span>
-                    <strong>
-                      <AgentLogo name={family} model={run.agent} />
-                      {name || t('Unreported', 'Non renseigné')}
-                    </strong>
-                    <small>
-                      {run.alias}
-                      {run.agent && run.agent !== name && ' · ' + run.agent}
-                    </small>
-                    <RunTags
-                      run={run}
-                      seed={run.seed}
-                      version={seed === globalBoard}
-                    />
-                    {run.replayedFrom && (
-                      <small className="replayed23">
-                        {t('Classic replay', 'Rejeu Classique')}
-                      </small>
-                    )}
-                    {run.playMode && (
-                      <small>
-                        {run.playMode === 'agent'
-                          ? t('Agent start', 'Lancement par agent')
-                          : t('Player intervention', 'Intervention du joueur')}
-                      </small>
-                    )}
-                  </span>
+                  <RunIdentity run={run} family={family} name={name} />
                 </span>
                 {[0, 1, 6, 2, 3, 4].map((i, k) => {
                   const v = i === 6 ? row.pass : axes[i]
@@ -593,7 +535,10 @@ export default function Profiles({
                   {money(debt)}
                   <Change metric={4} amount={debt} copy={copy} />
                 </span>
-                <strong className="pfIndex">{num(index)}</strong>
+                <strong className="pfIndex">
+                  {num(index)}
+                  <RunTags run={run} seed={run.seed} showSwarm={false} />
+                </strong>
                 <ChevronDown size={18} />
               </button>
               {detail && (
@@ -797,7 +742,7 @@ export default function Profiles({
                   }}
                 >
                   <strong>
-                    <AgentLogo model={g.name} />
+                    <AgentLogo model={g.name} swarm={g.list[0].run.swarm} />
                     {g.name || t('Unreported', 'Non renseigné')}
                   </strong>
                   <span>{g.list.length}</span>

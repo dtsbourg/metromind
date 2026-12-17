@@ -268,16 +268,23 @@ button.pfGroup[aria-expanded='true'] {
 }
 .pfHistory {
   background: #e1f1eb;
-  padding: 0 22px 10px;
+  padding: 0 12px 10px 8px;
   border-left: 4px solid var(--tone);
 }
 .pfMeta {
   gap: 5px 22px;
   padding: 12px 0;
 }
-.pfMeta strong {
-  margin-right: auto;
+.pfOrigin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
   overflow-wrap: anywhere;
+}
+.pfOrigin span + span::before {
+  content: '·';
+  margin-inline: 8px;
 }
 .pfTrack {
   display: grid;
@@ -512,7 +519,7 @@ button.pfGroup[aria-expanded='true'] {
     gap: 4px;
   }
   .pfHistory {
-    padding-inline: 7px;
+    padding-inline: 4px 8px;
   }
   .pfLegend {
     gap: 0 12px;
@@ -563,17 +570,13 @@ button.pfGroup[aria-expanded='true'] {
 .profiles .pfGroup > :nth-child(2) {
   text-align: center;
 }
-.profiles .pfMeta .agent9 {
-  font-size: 14px;
-  margin: 0;
-}
-.profiles .pfMeta strong {
-  margin-right: 0;
-}
 .profiles .pfMeta a:first-of-type {
   margin-left: auto;
 }
 @media (max-width: 760px) {
+  .pfOrigin {
+    width: 100%;
+  }
   .profiles .pfMeta a:first-of-type {
     margin-left: 0;
   }
@@ -633,6 +636,10 @@ button.pfGroup[aria-expanded='true'] {
   }
 }
 @media (max-width: 420px) {
+  .pfPerson {
+    grid-column: 1 / -1;
+    margin-right: 84px;
+  }
   .pfTrips .pfMobile {
     display: block;
   }
@@ -689,6 +696,11 @@ button.pfGroup[aria-expanded='true'] {
   font-weight: 700;
 }
 @media (min-width: 851px) and (max-width: 1130px) {
+  .profiles .pfGrid {
+    grid-template-columns:
+      minmax(210px, 2.95fr)
+      1.24fr 0.9fr 1fr 0.9fr 1fr 0.82fr 1.2fr 0.9fr 18px;
+  }
   .pfGrid .pfHint {
     gap: 2px;
     font-size: 12px;
@@ -742,5 +754,166 @@ button.pfGroup[aria-expanded='true'] {
   .pfActions {
     flex: 1 0 100%;
     justify-content: space-between;
+  }
+}
+
+.pfIdentity {
+  container-type: inline-size;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  line-height: 20px;
+}
+.pfModel,
+.pfHarness,
+.pfIdentity .pfByline {
+  min-width: 0;
+  white-space: nowrap;
+}
+.pfModel > span:first-of-type,
+.pfHarness > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pfLevel,
+.pfIdentity .pfByline {
+  color: var(--shade);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 18px;
+}
+.pfLevel {
+  flex: none;
+  margin-left: 2px;
+}
+.pfIdentity .pfByline,
+.pfHarness,
+.pfRoster > span {
+  display: flex;
+  align-items: center;
+}
+.pfIdentity .pfByline {
+  margin: 0;
+}
+.pfByline > span + span {
+  flex: none;
+}
+.pfByline > span + span::before {
+  content: '·';
+  margin-inline: 6px;
+}
+.pfHarness,
+.pfRoster > span {
+  gap: 6px;
+}
+.pfModel .mark9 {
+  width: 17px;
+  height: 17px;
+}
+.pfHarness .mark9 {
+  width: 15px;
+  height: 15px;
+  margin-inline: 1px;
+  position: relative;
+  top: -1px;
+}
+.pfHarness:not(:has(.mark9)) {
+  padding-left: 23px;
+}
+@container (max-width: 210px) {
+  .pfIdentity .pfByline,
+  .pfLevel {
+    font-size: 12px;
+  }
+  .pfByline > span + span::before {
+    margin-inline: 4px;
+  }
+}
+@container (max-width: 190px) {
+  .pfHarness:not(:has(.mark9)) {
+    padding-left: 0;
+  }
+  .pfByline > span + span::before {
+    margin-inline: 3px;
+  }
+
+  .pfIdentity .pfModel,
+  .pfHarness {
+    gap: 4px;
+  }
+  .pfIdentity .pfModel {
+    font-size: 14px;
+  }
+}
+.pfIndex {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.pfIndex > span {
+  font-size: 12px;
+  margin: 3px 0 0;
+  letter-spacing: 0;
+}
+.pfRoster,
+.pfActivity {
+  border-top: 1px solid #12204023;
+  padding: 12px 0;
+  margin: 0;
+  font-size: 14px;
+}
+.pfRoster {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 24px;
+}
+.pfRoster > span {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.pfActivity {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15%, 1fr));
+  gap: 12px;
+}
+.pfActivity > div {
+  display: flex;
+  flex-direction: column;
+}
+.pfActivity dt {
+  flex: 1;
+  color: var(--shade);
+  font-weight: 560;
+}
+.pfActivity dd {
+  font-size: 17px;
+  font-weight: 740;
+  margin: 2px 0 0;
+}
+@media (max-width: 1060px) {
+  .pfActivity {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 610px) {
+  .pfActivity {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pfRoster {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 510px) {
+  .pfHistory .pfTrack {
+    grid-template-columns: 105px minmax(0, 1fr) 82px;
+  }
+  .pfHistory .pfHint button {
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    max-width: 100%;
   }
 }

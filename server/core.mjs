@@ -88,6 +88,7 @@ function playerName(alias) {
   )
   return alias
 }
+
 function publishedStats(data) {
   const saved = data.publicStats11
   const reach =
@@ -1291,7 +1292,7 @@ export function makeLeague(dir, databaseUrl) {
           ? '(seed=? OR (seed=? AND ' + demand + '))'
           : 'seed=?' + rankedCase(seed)
       const rows = await db.read(
-        'SELECT id,seed,' +
+        'SELECT id,seed,created,' +
           publicAlias +
           ',score,rank() OVER (ORDER BY score DESC) AS position,' +
           network +
@@ -1312,8 +1313,10 @@ export function makeLeague(dir, databaseUrl) {
       )
       // Scores stored before the Index are in trips/day. Project the same
       // public metrics used by Profiles before sorting and paginating.
+      // Report elapsed whole minutes, never the owner's private connection stamp.
+      const now = Date.now()
       let entries = rows.map(
-        ({ id, seed: source, alias, score, position, payload, network }) => {
+        ({ id, seed: source, created, alias, score, position, payload, network }) => {
           const data = JSON.parse(payload)
           const {
             reachVersion: version,
@@ -1325,6 +1328,7 @@ export function makeLeague(dir, databaseUrl) {
             ...stats,
             ...pool.meta(id),
             ...projected,
+            ageMinutes: Math.max(0, Math.floor((now - Number(created)) / minute)),
             ...(global || scope === 'version' || indexed(source)
               ? { seed: source }
               : {}),

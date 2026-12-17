@@ -483,7 +483,7 @@ time {
   text-align: right;
 }
 .tip,
-[role='alert'] {
+.explorer > [role='alert'] {
   position: absolute;
   background: var(--ink);
   color: white;
@@ -494,7 +494,7 @@ time {
   transform: translate(-50%, -100%);
   pointer-events: none;
 }
-[role='alert'] {
+.explorer > [role='alert'] {
   left: 50%;
   top: 25%;
 }

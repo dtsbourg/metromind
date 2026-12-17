@@ -150,6 +150,11 @@ test('Standard posts the server score once at completion and allows later owner 
   assert.equal(rows.entries[0].index, result.summary.score)
   assert.equal(result.swarm.size, 3)
   assert.deepEqual(rows.entries[0].swarm, result.swarm)
+  assert.ok(Number.isSafeInteger(rows.entries[0].ageMinutes))
+  assert.ok(
+    (await db.results('global')).entries[0].ageMinutes >=
+      rows.entries[0].ageMinutes,
+  )
   assert.deepEqual(ranking.entries[0].swarm, result.swarm)
   const watch = await db.browser('viewer', {
     action: 'watch',

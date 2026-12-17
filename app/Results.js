@@ -305,9 +305,13 @@ export default function Results({ initial, initialView, initialWeights,initialLi
     const q = filters.q?.trim().toLowerCase().replace(/^#/, '')
     if (
       q &&
-      ![label(r), r.id, r.originalId, r.agent, r.model, field(r, 'model'), field(r, 'agent')].some(
-        (a) => a?.toLowerCase().includes(q),
-      )
+      ![
+        label(r), r.id, r.originalId, r.agent, r.swarm ? modelLabel(r, fr) : r.model,
+        field(r, 'model'), field(r, 'agent'),
+        ...(r.swarm?.composition || []).flatMap((member) => [
+          member.model, modelLabel(member, fr),
+        ]),
+      ].some((a) => a?.toLowerCase().includes(q))
     )
       return false
     if (
@@ -319,8 +323,8 @@ export default function Results({ initial, initialView, initialWeights,initialLi
     if (filters.policy?.startsWith('badge-'))
       return badges(r).includes(filters.policy.slice(6))
     switch (filters.policy) {
-      case 'agent-start':
-        return r.playMode === 'agent'
+      case 'swarm':
+        return !!r.swarm
       case 'assisted':
         return r.playMode === 'assisted'
       case 'notes':
@@ -337,9 +341,12 @@ export default function Results({ initial, initialView, initialWeights,initialLi
         return !filters.policy || r.notes.some((n) => n[1] === filters.policy)
     }
   }
-  const field = (r, k) =>
-    k === 'model' ? modelLabel(r, fr) || '—'
-      : r.id === example && k === 'agent' ? 'Codex' : r[k] || '—'
+  const field = (r, k) => {
+    // A team has no single model or reasoning setting. Search its roster instead.
+    if (r.swarm && (k === 'model' || k === 'reasoning')) return null
+    if (k === 'model') return modelLabel(r, fr) || '—'
+    return r.id === example && k === 'agent' ? 'Codex' : r[k] || '—'
+  }
   const rows = all.filter(test).sort((a, b) => {
     const x = value(a, order[0]),
       y = value(b, order[0])
@@ -355,7 +362,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
     : players.slice(0, 3)
   const list = selected.length ? selected : ordered.slice(0, 5)
   const pair = list.filter((r) => r.baseline == null).slice(0, 2)
-  const valuesFor = (k) => [...new Set(all.map((r) => field(r, k)))].sort()
+  const valuesFor = (k) => [...new Set(all.map((r) => field(r, k)).filter(Boolean))].sort()
   const effort = {
     high: 'Élevé',
     medium: 'Moyen',
@@ -391,7 +398,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
   const policy = t('All strategies', 'Stratégies')
   const policyValues = {
     '': policy,
-    'agent-start': t('Agent start · no intervention', 'Agent seul · sans intervention'),
+    ...(all.some((r) => r.swarm) ? { swarm: t('Swarm', 'Essaim') } : {}),
     assisted: t('Player intervention', 'Intervention du joueur'),
     notes: t('Shared notes', 'Notes partagées'),
     custom: t('Custom lines', 'Lignes sur mesure'),
@@ -471,7 +478,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
             {fixed ? 'Q' : r.position}
           </span>
           <span className="person10">
-            <b>{label(r)}</b><RunTags run={r} seed={r.seed} version={seed === globalBoard} />{r.replayedFrom && <small>{t(' · Classic replay',' · Rejeu Classique')}</small>}{' '}
+            <b>{label(r)}</b><RunTags run={r} seed={r.seed} version={seed === globalBoard} showSwarm={false} />{r.replayedFrom && <small>{t(' · Classic replay',' · Rejeu Classique')}</small>}{' '}
             {!fixed && <small>#{r.id.slice(0, 6).toUpperCase()}</small>}
             {fixed ? (
               <small>{t('Fixed timetable', 'Horaires fixes')}</small>

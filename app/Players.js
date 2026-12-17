@@ -116,20 +116,12 @@ export default function Players({
                     example={row.id === '23d1726f3a3fd2002fd06867'}
                   />
                 </small>
-                {row.seed && <RunTags run={row} seed={row.seed} version />}
+                {row.seed && <RunTags run={row} seed={row.seed} version showSwarm={false} />}
                 {row.replayedFrom && (
                   <small>{fr ? 'Rejeu Classique' : 'Classic replay'}</small>
                 )}
-                {row.playMode && (
-                  <small>
-                    {row.playMode === 'agent'
-                      ? fr
-                        ? 'Lancement par agent'
-                        : 'Agent start'
-                      : fr
-                        ? 'Intervention du joueur'
-                        : 'Player intervention'}
-                  </small>
+                {row.playMode === 'assisted' && (
+                  <small>{fr ? 'Intervention du joueur' : 'Player intervention'}</small>
                 )}
               </b>
               <strong>

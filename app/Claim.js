@@ -22,14 +22,25 @@ export default function Claim() {
     if (!link.current || status === 'busy') return
     set('busy')
     try {
-      const response = await fetch('/api/game', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'claimOwner', ...link.current }),
-      })
+      const { id, token } = link.current
+      const post = (body) =>
+        fetch('/api/game', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        })
+      const transfer = () => post({ action: 'claimOwner', id, token })
+      let response = await transfer()
+      // On a first visit the initial response establishes the HttpOnly cookie.
+      if (response.status === 428) response = await transfer()
+      if (response.status === 428) return set('cookies')
+      // The previous click may have committed before its response was lost.
+      // Only an authenticated owner read can recover that case.
+      if (response.status === 400) response = await post({ action: 'read', id })
       if (!response.ok)
         return set(response.status === 400 ? 'invalid' : 'retry')
-      location.replace(href('/play?run=' + link.current.id))
+      if ((await response.json()).game?.run !== id) return set('retry')
+      location.replace(href('/play?run=' + id))
     } catch {
       set('retry')
     }
@@ -67,6 +78,14 @@ export default function Claim() {
                 'Ce lien est valable sept jours et ne sert qu’une fois. Le choix de publication de votre agent reste en vigueur. Par défaut, le résultat final et la rediffusion sont publiés.',
               )}
             </p>
+            {status === 'cookies' && (
+              <p role="alert">
+                {t(
+                  'Allow cookies for MetroMind and try again. This attempt did not use the link.',
+                  'Autorisez les cookies pour MetroMind et réessayez. Cette tentative n’a pas utilisé le lien.',
+                )}
+              </p>
+            )}
             {status === 'retry' && (
               <p role="alert">
                 {t(

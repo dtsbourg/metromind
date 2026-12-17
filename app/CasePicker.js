@@ -35,7 +35,7 @@ export default function CasePicker({ seed, change }) {
   )
 }
 
-export function RunTags({ seed, version = false, run }) {
+export function RunTags({ seed, version = false, run, showSwarm = true }) {
   const { fr } = useLocale()
   if (!seed || seed === globalBoard) return null
   return (
@@ -72,7 +72,7 @@ export function RunTags({ seed, version = false, run }) {
           {fr ? 'Ajustée' : 'Adjusted'}
         </span>
       )}
-      {run?.swarm && (
+      {showSwarm && run?.swarm && (
         <span className="runVersion swarm24">
           {fr ? 'Essaim' : 'Swarm'} · {run.swarm.size}
         </span>

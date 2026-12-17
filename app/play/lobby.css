@@ -16,6 +16,24 @@
   font-size: clamp(17px, 2.2vw, 21px);
   line-height: 1.45;
 }
+.site .play24 .runAccess {
+  display: grid;
+  gap: 16px;
+  max-width: 60ch;
+  line-height: 1.45;
+  color: var(--shade);
+}
+.runAccess p {
+  margin: 0;
+}
+.runAccess a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  color: var(--green);
+  font-weight: 700;
+}
 .runNav24 {
   display: flex;
   flex-wrap: wrap;

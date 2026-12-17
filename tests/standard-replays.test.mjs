@@ -56,7 +56,15 @@ test('Standard ranks before pagination and search, honors renames and withdrawal
   await add(11, original, 'old', 8000000)
   await add(411, 'a'.repeat(24), 'winner', 110)
   await add(411, 'b'.repeat(24), 'third', 99)
+  // The replay inherits the original run's age, not a replay or publication date.
+  sql
+    .prepare('UPDATE games SET created=? WHERE id=?')
+    .run(Date.now() - 75 * 60000 - 1000, original)
   const second = await league.results(411, 1, 1)
+  assert.equal(second.entries[0].ageMinutes, 75)
+  assert.equal((await league.results(11)).entries[0].ageMinutes, 75)
+  assert.ok(!('created' in second.entries[0]))
+  assert.ok(!('validatedAt' in second.entries[0]))
   assert.equal(second.next, 2)
   assert.equal(second.entries[0].id, projected)
   assert.equal(second.entries[0].originalId, original)

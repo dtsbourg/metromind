@@ -1,8 +1,9 @@
-import { Bot, Plus } from 'lucide-react'
+import { Bot, Plus, Waypoints } from 'lucide-react'
 import { useLocale } from './locale'
 
-import { mark, modelLabel } from '../lib/agentMarks.mjs'
-export function AgentLogo({ name, model }) {
+import { mark, modelLabel, swarmModels } from '../lib/agentMarks.mjs'
+export function AgentLogo({ name, model, swarm }) {
+  if (swarm) return <Waypoints className="mark9" size={17} aria-hidden />
   const icon = mark(model) === 'ekip' ? 'ekip' : mark(name) || mark(model)
   return icon ? (
     <img
@@ -40,6 +41,13 @@ const effortFr = {
   enabled: 'activé',
   disabled: 'désactivé',
 }
+export function reasoningSetting(level, fr) {
+  if (!level) return '—'
+  const raw =
+    (fr ? effortFr[level] : level === 'xhigh' ? 'extra high' : level) || level
+  return raw[0].toUpperCase() + raw.slice(1).replaceAll('_', ' ')
+}
+
 export default function Agent({ profile, example = false }) {
   const { fr } = useLocale()
   const { agent, model, reasoning, swarm } = example
@@ -47,35 +55,17 @@ export default function Agent({ profile, example = false }) {
     : profile || {}
   const parts = [
     agent,
-    model !== agent && modelLabel({ agent, model }, fr),
-    reasoning &&
-      (fr
-        ? 'Raisonnement ' + effortFr[reasoning]
-        : {
-            none: 'no reasoning',
-            off: 'reasoning off',
-            disabled: 'reasoning disabled',
-            enabled: 'reasoning enabled',
-            xhigh: 'extra high reasoning',
-            auto: 'automatic reasoning',
-          }[reasoning] || reasoning.replace('_', ' ') + ' reasoning'),
-    swarm &&
-      (fr ? 'Essaim' : 'Swarm') +
-        ' · ' +
-        swarm.size +
-        (swarm.size === 1 ? ' agent' : ' agents'),
-    ...(swarm?.composition || []).map(
-      ({ model, count, role }) =>
-        count +
-        ' × ' +
-        modelLabel({ model }, fr) +
-        (role ? ' (' + role + ')' : ''),
-    ),
+    (swarm || model !== agent) && modelLabel({ agent, model, swarm }, fr),
+    !swarm &&
+      reasoning &&
+      (fr ? 'Raisonnement · ' : 'Reasoning · ') +
+        reasoningSetting(reasoning, fr),
+    ...swarmModels(swarm, fr).map(({ model, count }) => count + ' × ' + model),
     example && (fr ? 'horaires fixes' : 'fixed timetable'),
   ].filter(Boolean)
   return (
     <span className="agent9">
-      <AgentLogo name={agent} model={model} />
+      <AgentLogo name={agent} model={swarm ? undefined : model} />
       <span className="agentParts">
         {parts.length
           ? parts.map((part, i) => <span key={i}>{part}</span>)

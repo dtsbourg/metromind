@@ -163,3 +163,21 @@ test('financial values in millions use local euro notation and stable precision'
   assert.equal(compactEuros(12900, true), '12,90 Md€')
   assert.equal(compactEuros(-342.2, true), '−342,2 M€')
 })
+
+test('a swarm keeps its own identity even with a top-level model and effort', () => {
+  const team = {
+    ...base,
+    id: 'b',
+    agent: 'Ekip',
+    reasoning: 'high',
+    swarm: { size: 4 },
+  }
+  const rows = profiles([base, team], { a: 156, b: 156 })
+  assert.deepEqual(rows.map((row) => row.family), ['GPT', 'Swarms'])
+  assert.equal(familyGroups(rows).length, 2)
+  assert.equal(rows[1].name, '4-agent swarm')
+  assert.equal(rows[0].index, rows[1].index)
+  const [fr] = profiles([team], { b: 156 }, true)
+  assert.equal(fr.name, 'Essaim de 4 agents')
+  assert.equal(fr.family, 'Essaims')
+})

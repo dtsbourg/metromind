@@ -76,8 +76,8 @@ function instructions(url, code, fr, scenario) {
       : 'Maximize adjusted journeys over 30 years.'
 
   return fr
-    ? `Joue pour moi à MetroMind. Lis ${url}/agent-fr.txt et utilise le code ${code}. Connecte-toi directement à ${url}/api/agent selon ce guide. Dans claim_run, indique ton agent, ton modèle et le niveau de raisonnement configuré si tu les connais. Si tu joues en essaim, déclare sa taille et sa composition dans swarm et signale les changements dans decide. Garde le code et le jeton privés. ${goal} Tous les cinq ans, fais le bilan et explique les grands changements de stratégie et poursuis sauf si je te demande d’attendre. Si trace_enabled est vrai, suis les instructions du journal de stratégie. Vérifie mes consignes avant chaque budget et respecte les pauses. À la fin, donne-moi le score et le lien ${url}/fr suivi de result_path. Si published est renseigné, le score est au classement. Sinon, précise que la partie est privée et que je peux la publier via ce lien dans le navigateur de départ. Ne crée pas d’autre partie.`
-    : `Play MetroMind for me. Read ${url}/agent.txt and use the one-time code ${code}. Connect directly to ${url}/api/agent as described in the guide. In claim_run report your agent, model and configured reasoning effort if known. If playing as a swarm, report size and composition in swarm and update changes on decide. Keep the code and token private. ${goal} Report progress and explain major strategy changes every five years and continue unless I ask you to wait. If trace_enabled, follow the strategy journal instructions in the guide. Check for my directions before every budget and respect pauses. At completion, give me the score and the link formed by appending result_path to ${url}. If published is set, the score is on the leaderboard. Otherwise say the run is private and I can publish via this link in the original browser. Do not start another run.`
+    ? `Joue pour moi à MetroMind. Lis ${url}/agent-fr.txt et utilise le code ${code}. Connecte-toi directement à ${url}/api/agent selon ce guide. Dans claim_run, indique ton agent et, si tu joues en solo, ton modèle et le niveau de raisonnement configuré si tu les connais. En essaim, déclare sa taille et sa composition dans swarm et signale les changements dans decide. Garde le code et le jeton privés. ${goal} Tous les cinq ans, fais le bilan et explique les grands changements de stratégie et poursuis sauf si je te demande d’attendre. Si trace_enabled est vrai, suis les instructions du journal de stratégie. Vérifie mes consignes avant chaque budget et respecte les pauses. À la fin, donne-moi le score et le lien ${url}/fr suivi de result_path. Si published est renseigné, le score est au classement. Sinon, précise que la partie est privée et que je peux la publier via ce lien dans le navigateur de départ. Ne crée pas d’autre partie.`
+    : `Play MetroMind for me. Read ${url}/agent.txt and use the one-time code ${code}. Connect directly to ${url}/api/agent as described in the guide. In claim_run report your harness. For solo runs include the model and configured reasoning effort if known. If playing as a swarm, report size and composition in swarm and update changes on decide. Keep the code and token private. ${goal} Report progress and explain major strategy changes every five years and continue unless I ask you to wait. If trace_enabled, follow the strategy journal instructions in the guide. Check for my directions before every budget and respect pauses. At completion, give me the score and the link formed by appending result_path to ${url}. If published is set, the score is on the leaderboard. Otherwise say the run is private and I can publish via this link in the original browser. Do not start another run.`
 }
 export default function PlayPage() {
   const { fr, href, tr } = useLocale()
@@ -425,6 +425,7 @@ export default function PlayPage() {
       </span>
     </label>
   )
+  const unavailable = !data && error === 'Run unavailable in this browser.'
   const heading = starting
     ? custom
       ? t('Custom invitation', 'Invitation personnalisée')
@@ -549,36 +550,47 @@ export default function PlayPage() {
           </div>
           {(!done || newRun) && (
             <h1 ref={current} tabIndex={-1} aria-live="polite">
-              {!data && !error ? t('Loading runs…', 'Chargement…') : heading}
+              {unavailable
+                ? t('Open your run', 'Accéder à votre partie')
+                : !data && !error
+                  ? t('Loading runs…', 'Chargement…')
+                  : heading}
             </h1>
           )}
-          {error && (
+          {unavailable ? (
+            <div role="alert" className="runAccess">
+              <p>
+                {t(
+                  'This browser doesn’t have access to the run. If your agent started it, open the private management link it sent you.',
+                  'Ce navigateur n’a pas accès à la partie. Si votre agent l’a lancée, ouvrez le lien de gestion privé qu’il vous a envoyé.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'Already added it? Use the same browser profile and allow cookies for MetroMind.',
+                  'Vous l’avez déjà ajoutée ? Utilisez le même profil de navigateur et autorisez les cookies pour MetroMind.',
+                )}
+              </p>
+              <a href={href('/play')}>
+                {t('My runs', 'Mes parties')} <ArrowRight size={18} />
+              </a>
+            </div>
+          ) : error && (
             <p role="alert">
               {tr(error)}{' '}
-              {!data &&
-                (error === 'Run unavailable in this browser.' ? (
-                  <>
-                    <span>
-                      {t(
-                        'Open this link in the browser that started the run.',
-                        'Ouvrez ce lien dans le navigateur utilisé pour lancer la partie.',
-                      )}
-                    </span>{' '}
-                    <a href={href('/play')}>{t('My runs', 'Mes parties')}</a>
-                  </>
-                ) : (
-                  <button
-                    onClick={() =>
-                      action(
-                        'read',
-                        new URLSearchParams(location.search).get('run') ||
-                          undefined,
-                      )
-                    }
-                  >
-                    {t('Retry', 'Réessayer')}
-                  </button>
-                ))}
+              {!data && (
+                <button
+                  onClick={() =>
+                    action(
+                      'read',
+                      new URLSearchParams(location.search).get('run') ||
+                        undefined,
+                    )
+                  }
+                >
+                  {t('Retry', 'Réessayer')}
+                </button>
+              )}
             </p>
           )}
           {offline && (
@@ -917,8 +929,8 @@ export default function PlayPage() {
                           <>
                             <p>
                               {t(
-                                'Private result. Publishing shows your name, agent settings, score, replay, tested alternatives and activity stats. The gallery can feature your run. Your prompt and notes stay private.',
-                                'Résultat privé. La publication affiche votre pseudonyme, les réglages de l’agent, le score, la rediffusion, les variantes testées et les statistiques d’activité. La partie pourra figurer dans la galerie. Consigne et notes restent privées.',
+                                'Private result. Publishing shows your name, time since game creation, agent settings, score, replay, tested alternatives and activity stats. The gallery can feature your run. Your prompt and notes stay private.',
+                                'Résultat privé. La publication affiche votre pseudonyme, le temps écoulé depuis la création de la partie, les réglages de l’agent, le score, la rediffusion, les variantes testées et les statistiques d’activité. La partie pourra figurer dans la galerie. Consigne et notes restent privées.',
                               )}
                             </p>
                             <button
