@@ -1,9 +1,7 @@
 'use client'
-import { playerCases } from '../sim/cases.mjs'
-import { caseName } from '../lib/caseNames.mjs'
+import CasePicker, { RunTags } from './CasePicker'
 import { numberBadge } from '../lib/metro.mjs'
 import Agent from './Agent'
-import Chooser from './Chooser'
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, ArrowUpRight, Search } from 'lucide-react'
 import { useLocale } from './locale'
@@ -22,10 +20,13 @@ export default function Players({ scenario, setScenario, version = 0 }) {
     async function update() {
       if (document.hidden) return
       try {
-        const res = await fetch('/api/game', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'board', scenario, search, page }),
+        const params = new URLSearchParams({
+          view: 'board',
+          case: scenario,
+          page,
+          search,
+        })
+        const res = await fetch('/api/standings?' + params, {
           signal: c.signal,
         })
         if (!res.ok) throw Error()
@@ -49,17 +50,7 @@ export default function Players({ scenario, setScenario, version = 0 }) {
   }, [page, search, scenario, version])
   return (
     <div className="players5">
-      <Chooser
-        aria-label={fr ? 'Scénario du classement' : 'Leaderboard scenario'}
-        value={scenario}
-        onChange={(e) => setScenario(+e.target.value)}
-      >
-        {playerCases.map((n) => (
-          <option key={n} value={n}>
-            {caseName(n, fr)}
-          </option>
-        ))}
-      </Chooser>
+      <CasePicker seed={scenario} change={setScenario} />
       {
         <label>
           <Search size={18} />
@@ -119,6 +110,7 @@ export default function Players({ scenario, setScenario, version = 0 }) {
                     example={row.id === '23d1726f3a3fd2002fd06867'}
                   />
                 </small>
+                {row.seed && <RunTags seed={row.seed} version />}
                 {row.replayedFrom && (
                   <small>{fr ? 'Rejeu Classique' : 'Classic replay'}</small>
                 )}
@@ -150,7 +142,7 @@ export default function Players({ scenario, setScenario, version = 0 }) {
                   : 'No matches.'
                 : fr
                   ? 'Aucun score publié. À vous de jouer !'
-                  : 'No scores yet. Be the first to finish this scenario.'}
+                  : 'No scores yet. Be the first to finish.'}
             </p>
           )}
           {board.total > board.size && (

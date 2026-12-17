@@ -1,4 +1,7 @@
 'use client'
+import CasePicker, { RunTags } from './CasePicker'
+import { globalBoard, modeName } from '../lib/caseNames.mjs'
+import { indexed, modern } from '../sim/cases.mjs'
 import Profiles from './Profiles'
 import { modelLabel } from '../lib/agentMarks.mjs'
 import { BoardLinks, Priorities, Research } from './Rankings'
@@ -22,7 +25,6 @@ import {
   example,
   label,
   names,
-  scenarios,
   format,
   show,
   Pick,
@@ -188,6 +190,15 @@ export default function Results({ initial, initialView, initialWeights,initialLi
     }
   }, [data.entries, page, panel])
   const seed = initial.seed
+  function changeCase(id) {
+    if (id === seed) return
+    const url = new URL(location.href)
+    if (id === globalBoard) url.searchParams.delete('case')
+    else url.searchParams.set('case', id)
+    url.searchParams.delete('live')
+    url.hash = ''
+    location.assign(url)
+  }
   const isProfile = panel === 'profiles' || panel === 'family'
   const [view, switchView] = useState(initialView),
     [preset, choose] = useState('overview')
@@ -218,7 +229,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
           offset = start?.next ?? 0
         do {
           const res = await fetch(
-            '/api/standings?case=' + seed + '&offset=' + offset,
+            '/api/standings?scope=version&case=' + seed + '&offset=' + offset,
             { signal: controller.signal, cache: 'no-store' },
           )
           if (!res.ok) throw Error()
@@ -453,7 +464,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
             {fixed ? 'Q' : r.position}
           </span>
           <span className="person10">
-            <b>{label(r)}</b>{r.replayedFrom && <small>{t(' · Classic replay',' · Rejeu Classique')}</small>}{' '}
+            <b>{label(r)}</b><RunTags seed={r.seed} version={seed === globalBoard} />{r.replayedFrom && <small>{t(' · Classic replay',' · Rejeu Classique')}</small>}{' '}
             {!fixed && <small>#{r.id.slice(0, 6).toUpperCase()}</small>}
             {fixed ? (
               <small>{t('Fixed timetable', 'Horaires fixes')}</small>
@@ -516,30 +527,40 @@ export default function Results({ initial, initialView, initialWeights,initialLi
           {t('Filters', 'Filtres')}{' '}
           {Object.values(filters).filter(Boolean).length || ''}
         </button>}
-        <label>
-          {t('Scenario', 'Scénario')}
-          <Pick
-            label={t('Scenario', 'Scénario')}
-            value={seed}
-            values={selectLabels(scenarios, fr)}
-            onChange={(s) => {
-              if(+s!==seed){
-                const url=new URL(location.href)
-                url.searchParams.set('case',s)
-                url.hash=''
-                location.assign(url)
-              }
-            }}
-          />
-        </label>
+        {panel !== 'research' && (
+          <div className="caseScope">
+            <RunTags seed={seed} />
+            <CasePicker seed={seed} change={changeCase} />
+          </div>
+        )}
       </div>
       <BoardLinks seed={seed} panel={panel} liveOnly={liveOnly}/>
-      {seed>=800 && <div className="cohort23"><span>{t('v0.24 · Access counts every year. Each new line takes at least seven years.', 'v0.24 · L’accès compte chaque année. Chaque ligne neuve demande au moins sept ans.')}</span><a href={href('/leaderboard?case='+(seed-400))}>{t('Previous rankings','Classement précédent')} ↗</a></div>}
+      {panel !== 'research' && (
+        <div className="cohort23" data-archive={seed !== globalBoard && !modern(seed)}>
+          {seed === globalBoard ? (
+            <span>{t(
+              'Each run counts once. Rules vary by version.',
+              'Chaque partie compte une fois. Les règles varient selon la version.',
+            )}</span>
+          ) : (
+            <span>
+              {!modern(seed) && <strong>Archives · {modeName(seed, fr)}</strong>}
+              {modern(seed)
+                ? t('Standard v0.24 counts station access every year.', 'Standard v0.24 tient compte de l’accès aux gares chaque année.')
+                : indexed(seed)
+                  ? t('Station access counted only in 2055.', 'Seul l’accès aux gares en 2055 comptait.')
+                  : t('Original rankings use adjusted trips per day. Profiles show a retrospective Index.', 'Le classement historique repose sur les trajets ajustés par jour. Les profils affichent un indice rétrospectif.')}
+            </span>
+          )}
+          {seed === globalBoard
+            ? <a href={href('/methodology#scoring')}>{t('Scoring rules', 'Calcul du score')}</a>
+            : <button type="button" onClick={() => changeCase(globalBoard)}>{t('All versions', 'Classement général')} →</button>}
+        </div>
+      )}
       {panel!=='research' && replays>0 && <div className="cohort23">
         <span>{t('Standard Index','Indice Standard')} · {data.entries.length-replays} {t('live','en direct')} · {replays} {t('Classic strategies replayed with Standard demand and finances.','stratégies Classique rejouées avec la demande et les finances Standard.')} <a href={href('/methodology#scoring')}>{t('How it works','Méthode')}</a></span>
         <label><input type="checkbox" checked={liveOnly} onChange={toggleLive}/>{t('Live runs only','Parties en direct uniquement')}</label>
       </div>}
-      {seed<400 && panel!=='research' && <div className="cohort23"><span>{t('Archive · Original ranks use adjusted trips per day. Profiles show a retrospective Index.', 'Archives · Le classement historique repose sur les trajets ajustés par jour. Les profils affichent un indice rétrospectif.')}</span><a href={href('/leaderboard?case='+(400+seed%200))}>Standard →</a></div>}
       {panel==='research'? <Research seed={seed}/> : panel==='priorities'?
        <Priorities key={seed} seed={seed} error={error} loading={!!data.next} runs={all} initialWeights={initialWeights}/> : <>
       <div id="filters10" className="filter10" data-open={expanded}>
@@ -826,7 +847,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
       {!players.length && !filters.policy && !error && !data.entries.length && (
         <p>
           {t('No player scores yet.', 'Aucun score publié pour le moment.')}{' '}
-          <a href={href('/play?case=' + seed)}>
+          <a href={href('/play')}>
             {t('Play this scenario', 'Jouer ce scénario')}
           </a>
         </p>

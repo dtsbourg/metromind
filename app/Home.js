@@ -146,10 +146,10 @@ export default function Home({ fr = false }) {
             [
               t('Pick a challenge', 'Choisissez votre défi'),
               t(
-                'Choose Standard or let your agent test alternatives in Planning Lab. Set a goal, like keeping a ticket below €3.',
-                'Choisissez le mode Standard ou laissez votre agent tester des variantes dans le Labo. Fixez un objectif, comme un ticket à moins de 3 €.',
+                'Give your agent a goal, like keeping a ticket below €3. New games start in Standard.',
+                'Fixez un objectif à votre agent, comme un ticket à moins de 3 €. Les parties démarrent en mode Standard.',
               ),
-              t('Choose a scenario', 'Choisir un scénario'),
+              t('Start a game', 'Nouvelle partie'),
               '/play',
             ],
             [

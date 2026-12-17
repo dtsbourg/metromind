@@ -25,8 +25,8 @@ export function ExpressSwitch({ checked, change }) {
       </label>
       <small>
         {fr
-          ? 'Ouvertures progressives de 2026 à 2031 · Classement séparé'
-          : 'Phased openings from 2026 to 2031 · Separate leaderboard'}
+          ? 'Ouvertures progressives de 2026 à 2031 · Badge GPE au classement'
+          : 'Phased openings from 2026 to 2031 · GPE badge on the leaderboard'}
       </small>
       {checked && <Calendar />}
     </div>

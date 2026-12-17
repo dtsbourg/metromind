@@ -1,3 +1,6 @@
+import { DatabaseSync } from 'node:sqlite'
+import { initial } from '../sim/network.mjs'
+import { lab } from '../sim/cases.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -16,8 +19,20 @@ async function setup(t, scenario) {
   })
   const { game, code } = await db.browser('owner', {
     action: 'create',
-    scenario,
+    scenario: lab(scenario) ? 411 : scenario,
   })
+  // Simulate a previously issued invitation without reopening Lab creation.
+  if (lab(scenario)) {
+    const sql = new DatabaseSync(join(dir, 'league.sqlite'))
+    const stored = JSON.parse(
+      sql.prepare('SELECT result FROM games WHERE id=?').get(game.run).result,
+    )
+    stored.state = initial(scenario)
+    sql
+      .prepare('UPDATE games SET seed=?,result=? WHERE id=?')
+      .run(scenario, JSON.stringify(stored), game.run)
+    sql.close()
+  }
   const claim = await db.agent('claim_run', { code })
   return {
     db,

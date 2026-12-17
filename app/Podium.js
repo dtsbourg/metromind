@@ -3,8 +3,7 @@ import { modelLabel } from '../lib/agentMarks.mjs'
 import { numberBadge, metroColors } from '../lib/metro.mjs'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, ArrowRight, Trophy } from 'lucide-react'
-import { defaultCase } from '../sim/cases.mjs'
-import { caseName } from '../lib/caseNames.mjs'
+import { RunTags } from './CasePicker'
 import { copy } from './copy'
 import { AgentLogo } from './Agent'
 import { profileFormat } from './ResultTools'
@@ -12,30 +11,20 @@ import { profileFormat } from './ResultTools'
 export default function Podium({ fr }) {
   const { href } = copy(fr)
   const t = (en, f) => (fr ? f : en)
-  const [{ runs, seed }, set] = useState({})
+  const [runs, set] = useState(null)
   useEffect(() => {
     const c = new AbortController()
     async function update() {
       if (document.hidden) return
       try {
-        for (const seed of [defaultCase, 411]) {
-          const response = await fetch(
-            '/api/standings?case=' + seed + '&view=podium',
-            {
-              signal: c.signal,
-              cache: 'no-store',
-            },
-          )
-          if (!response.ok) throw Error()
-          const runs = await response.json()
-          if (c.signal.aborted) return
-          if (runs.length || seed === 411) {
-            set({ runs, seed })
-            break
-          }
-        }
+        const response = await fetch('/api/standings?case=global&view=podium', {
+          signal: c.signal, cache: 'no-store',
+        })
+        if (!response.ok) throw Error()
+        const results = await response.json()
+        if (!c.signal.aborted) set(results)
       } catch {
-        if (!c.signal.aborted) set({})
+        if (!c.signal.aborted) set(null)
       }
     }
     update()
@@ -60,13 +49,13 @@ export default function Podium({ fr }) {
           <h2>
             <Trophy aria-hidden /> {t('Top runs', 'Le podium')}
           </h2>
-          <a className="link8" href={href('/leaderboard?case=' + seed)}>
+          <a className="link8" href={href('/leaderboard')}>
             {t('Full leaderboard', 'Tout le classement')}{' '}
             <ArrowRight size={17} />
           </a>
         </div>
         <div className="podiumGrid13 podiumLabel13">
-          <span>{caseName(seed, fr)}</span>
+          <span>{t('All versions', 'Classement général')}</span>
           <span className="podiumStats">
             {labels.map((label) => (
               <span key={label}>{label}</span>
@@ -92,7 +81,7 @@ export default function Podium({ fr }) {
                     {name}
                   </b>
                   <small>
-                    {r.alias}
+                    {r.alias} <RunTags seed={r.seed} version />
                     {r.replayedFrom &&
                       t(' · Classic replay', ' · Rejeu Classique')}
                     {runs.some(
@@ -130,9 +119,7 @@ export default function Podium({ fr }) {
           {runs.length > 1 && (
             <a
               href={href(
-                '/map?case=' +
-                  seed +
-                  '&compare=' +
+                '/map?case=global&compare=' +
                   runs
                     .slice(0, 2)
                     .map((r) => r.id)

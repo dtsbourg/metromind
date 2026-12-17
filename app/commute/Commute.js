@@ -17,7 +17,8 @@ import Badge from '../LineBadge'
 import { AgentLogo } from '../Agent'
 import { normalize, clock } from '../../lib/engine.mjs'
 import { defaultCase } from '../../sim/cases.mjs'
-import { caseName, scenarios } from '../../lib/caseNames.mjs'
+import { RunTags } from '../CasePicker'
+import { scenarios } from '../../lib/caseNames.mjs'
 import stations from '../../sim/stations.json'
 import { areaScores } from '../../lib/commute.mjs'
 import TripMap from './TripMap'
@@ -568,21 +569,7 @@ export default function Commute() {
                 if (e.target.value) update({ time: e.target.value })
               }}
             />
-            <select
-              aria-label={t('Scenario', 'Scénario')}
-              value={seed}
-              onChange={(e) => {
-                load(null)
-                show(null)
-                update({ seed: +e.target.value, entry: '', area: '' })
-              }}
-            >
-              {Object.keys(scenarios).map((id) => (
-                <option key={id} value={id}>
-                  {caseName(id, fr)}
-                </option>
-              ))}
-            </select>
+            <RunTags seed={seed} version />
           </div>
           {error ? (
             <button onClick={() => location.reload()}>

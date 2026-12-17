@@ -1,5 +1,7 @@
 'use client'
 
+import { RunTags } from './CasePicker'
+import { globalBoard, modeName } from '../lib/caseNames.mjs'
 import { lab } from '../sim/cases.mjs'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, GitCompare, Info, X } from 'lucide-react'
@@ -608,8 +610,8 @@ export default function Profiles({
   if (!runs.length && !loading)
     return (
       <p>
-        {t('No published runs yet.', 'Aucune partie publiée pour ce scénario.')}{' '}
-        <a href={href('/play?case=' + seed)}>{t('Play', 'Jouer')}</a>
+        {t('No published runs yet.', 'Aucune partie publiée pour le moment.')}{' '}
+        <a href={href('/play')}>{t('Play', 'Jouer')}</a>
       </p>
     )
   if (!visible.length && !loading)
@@ -771,6 +773,7 @@ export default function Profiles({
                       {run.alias}
                       {run.agent && run.agent !== name && ' · ' + run.agent}
                     </small>
+                    <RunTags seed={run.seed} version={seed === globalBoard} />
                     {run.replayedFrom && (
                       <small className="replayed23">
                         {t('Classic replay', 'Rejeu Classique')}
@@ -889,6 +892,7 @@ export default function Profiles({
                   >
                     #{rank} · {name || t('Unreported', 'Non renseigné')} ·{' '}
                     {run.alias}
+                    {seed === globalBoard && ' · ' + modeName(run.seed, copy.fr)}
                     {run.replayedFrom && t(' · Replay', ' · Rejeu')} #
                     {run.id.slice(0, 6).toUpperCase()}
                   </option>

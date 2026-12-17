@@ -1,4 +1,5 @@
-import { defaultCase, playerCases } from '../sim/cases.mjs'
+import { boardSeed, globalBoard } from '../lib/caseNames.mjs'
+import { defaultCase } from '../sim/cases.mjs'
 import { league } from '../server/core.mjs'
 import SiteNav from './SiteNav'
 import Results from './Results'
@@ -7,12 +8,14 @@ import './results.css'
 
 export default async function ResultsPage({ searchParams, fr = false }) {
   const params = await searchParams
-  const seed = playerCases.includes(Number(params.case))
-    ? Number(params.case)
-    : defaultCase
+  const selected = boardSeed(params.case)
+  const seed =
+    params.board === 'research' && selected === globalBoard
+      ? defaultCase
+      : selected
   let data
   try {
-    data = await league().results(seed)
+    data = await league().results(seed, 0, 60, 'version')
   } catch {
     data = { seed, entries: [], baselines: [], error: true }
   }

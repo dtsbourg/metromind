@@ -16,7 +16,8 @@ import {
 } from 'lucide-react'
 import { useLocale } from './locale'
 import { AgentLogo } from './Agent'
-import { scenarios } from './ResultTools'
+import { RunTags } from './CasePicker'
+import { newGameCase } from '../lib/caseNames.mjs'
 import { normalize } from '../lib/engine.mjs'
 import {
   storyText,
@@ -180,7 +181,7 @@ function Feature({ row, large = false }) {
         </dl>
         <a className="gReplay" href={replay}>
           <Map size={18} />
-          {fr ? 'Revoir' : 'Replay'} {s.year} · {scenarios[seed][+fr]}{' '}
+          {fr ? 'Revoir' : 'Replay'} {s.year} <RunTags seed={seed} version />{' '}
           <ArrowUpRight size={17} />
         </a>
         <Actions row={row} c={c} />
@@ -241,8 +242,8 @@ export default function Gallery({ entries, focus, page, more }) {
             <ArrowLeft size={19} />
             {t('All highlights', 'Toute la galerie')}
           </a>
-          <a href={href('/play?case=' + featured.seed)}>
-            {t('Play this scenario', 'Jouer ce scénario')}{' '}
+          <a href={href('/play?case=' + newGameCase(featured.seed))}>
+            {t('Start a game', 'Nouvelle partie')}{' '}
             <ArrowRight size={18} />
           </a>
         </div>

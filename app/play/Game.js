@@ -1,11 +1,9 @@
 'use client'
-import { caseName } from '../../lib/caseNames.mjs'
+import { caseName, globalBoard, newGameCase } from '../../lib/caseNames.mjs'
 import {
   defaultCase,
   indexed,
   lab,
-  tier,
-  baseCase,
   caseId,
   hasExpress,
   playerCases,
@@ -42,11 +40,6 @@ import './outcome.css'
 import Players from '../Players'
 import { useLocale } from '../locale'
 import SiteNav from '../SiteNav'
-const cases = {
-  11: 'Base case',
-  29: 'Funding squeeze',
-  47: 'Construction shock',
-}
 const n = (x) => Math.round(x).toLocaleString('en-US')
 const eur = (x) =>
   (x < 0 ? '−' : '') +
@@ -90,7 +83,7 @@ function instructions(url, code, fr, scenario) {
 export default function PlayPage() {
   const { fr, href, tr } = useLocale()
   const [shared, share] = useState(false)
-  const [boardCase, showCase] = useState(defaultCase)
+  const [boardCase, showCase] = useState(globalBoard)
   const previous = useRef(null)
   const [strategy, edit] = useState('')
   const [offline, reconnect] = useState(false)
@@ -170,7 +163,7 @@ export default function PlayPage() {
       }
       if (reply.game && reply.game.run !== id) {
         choose(reply.game.scenario)
-        showCase(reply.game.scenario)
+        showCase(globalBoard)
         if (action === 'create') {
           try {
             sessionStorage.setItem(
@@ -227,7 +220,7 @@ export default function PlayPage() {
         (poll && reply.game?.published !== g?.published)
       ) {
         rank((v) => v + 1)
-        showCase(reply.game.scenario)
+        showCase(globalBoard)
       }
       return reply
     } catch (e) {
@@ -250,8 +243,8 @@ export default function PlayPage() {
       if (requestedRun) return
       const requested = Number(new URLSearchParams(location.search).get('case'))
       if (playerCases.includes(requested)) {
-        choose(requested)
-        showCase(requested)
+        choose(newGameCase(requested))
+        showCase(globalBoard)
         if (reply.game) setup(true)
       }
       const brief =
@@ -263,7 +256,7 @@ export default function PlayPage() {
         ) {
           if (!playerCases.includes(requested)) {
             choose(defaultCase)
-            showCase(defaultCase)
+            showCase(globalBoard)
           }
           setup(true)
         }
@@ -308,20 +301,6 @@ export default function PlayPage() {
     done && hasExpress(g.scenario) && !g.last?.ledger.network?.gpeDemand
   const waiting = g && !g.paired && !done
   const step = !g || newRun ? 1 : waiting ? 2 : done ? 4 : 3
-  const scenarioHint = {
-    11: t(
-      'Standard funding and construction costs. Compete with other players and their agents.',
-      'Financement et coûts de référence. Défiez les autres joueurs et leurs agents.',
-    ),
-    29: t(
-      'Public funding falls 6% below the base case from 2029 to 2033.',
-      'De 2029 à 2033, les financements publics baissent de 6 % par rapport au scénario de référence.',
-    ),
-    47: t(
-      'From 2032 to 2037, project costs rise 15% and new loans cost 5.25%.',
-      'De 2032 à 2037, les travaux coûtent 15 % de plus et le taux des nouveaux emprunts passe à 5,25 %.',
-    ),
-  }
   function rename(value) {
     name(value)
     if (!id || newRun) return
@@ -336,7 +315,7 @@ export default function PlayPage() {
     name(suggestName(alias))
     edit('')
     choose(defaultCase)
-    showCase(defaultCase)
+    showCase(globalBoard)
     fail('')
     setup(true)
     current.current?.focus()
@@ -348,7 +327,7 @@ export default function PlayPage() {
       copy(previous.current.copied)
     }
     choose(g.scenario)
-    showCase(g.scenario)
+    showCase(globalBoard)
     setup(false)
     fail('')
     current.current?.focus()
@@ -609,81 +588,10 @@ export default function PlayPage() {
                 )}
               </small>
               <div className="launch4">
-                <span className="scenario9">{tr('Scenario')}</span>
-                <Chooser
-                  aria-label={tr('New run scenario')}
-                  value={baseCase(scenario)}
-                  onChange={(e) => {
-                    const id = caseId(
-                      +e.target.value,
-                      hasExpress(scenario),
-                      false,
-                    )
-                    choose(id + tier(scenario))
-                    showCase(id + tier(scenario))
-                  }}
-                >
-                  {Object.entries(cases).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {tr(v)}
-                    </option>
-                  ))}
-                </Chooser>
-                <p className="note6">{scenarioHint[baseCase(scenario)]}</p>
-                <span className="scenario9">
-                  {t('Game mode', 'Mode de jeu')}
-                </span>
-                <Chooser
-                  aria-label={t('Game mode', 'Mode de jeu')}
-                  value={tier(scenario)}
-                  onChange={(e) => {
-                    const id =
-                      scenario - tier(scenario) + Number(e.target.value)
-                    choose(id)
-                    showCase(id)
-                  }}
-                >
-                  <option value="800">Standard v0.24</option>
-                  <option value="1000">
-                    {t('Planning Lab', 'Labo')} v0.24
-                  </option>
-                  <option value="400">Standard v0.23</option>
-                  <option value="600">
-                    {t('Planning Lab', 'Labo de planification')} v0.23
-                  </option>
-                  <option value="200">
-                    {t('Dynamic · v0.20', 'Dynamique · v0.20')}
-                  </option>
-                  <option value="0">
-                    {t('Classic · original', 'Classique · original')}
-                  </option>
-                </Chooser>
-                <p className="note6">
-                  {lab(scenario)
-                    ? t(
-                        'Test five alternatives a year and make six five-year forecasts. Compete on a separate Index leaderboard. Replays show tested budgets.',
-                        'Testez cinq variantes par an et lancez six projections sur cinq ans. Le Labo a son propre classement par indice. Les rediffusions montrent les budgets testés.',
-                      )
-                    : indexed(scenario)
-                      ? t(
-                          'Inspect demand and congestion, then commit one budget per year. The Index rewards journeys, affordable fares, short waits, fewer refusals and access.',
-                          'Analysez la demande et la saturation avant de valider un budget par an. L’indice récompense les trajets, les tarifs abordables, une attente courte, moins de refus et l’accès aux stations.',
-                        )
-                      : t(
-                          'Legacy rules and adjusted trips per day.',
-                          'Anciennes règles et trajets ajustés par jour.',
-                        )}{' '}
-                  <a href={href('/methodology#scoring')}>
-                    {t('Scoring', 'Calcul du score')}
-                  </a>
-                </p>
+                <span className="scenario9">Standard v0.24</span>
                 <ExpressSwitch
                   checked={hasExpress(scenario)}
-                  change={(enabled) => {
-                    const id = caseId(scenario, enabled)
-                    choose(id)
-                    showCase(id)
-                  }}
+                  change={(enabled) => choose(caseId(defaultCase, enabled))}
                 />
               </div>
               {brief}

@@ -1,3 +1,4 @@
+import { globalBoard } from '../lib/caseNames.mjs'
 import { profiles } from '../lib/profiles.mjs'
 
 // The database pages are ordered by adjusted trips. Index winners can be
@@ -6,10 +7,14 @@ export async function podium(db, seed) {
   const runs = new Map()
   let offset = 0
   do {
-    const { entries, next } = await db.results(seed, offset)
+    const { entries, next } = await db.results(
+      seed,
+      offset,
+      seed === globalBoard ? 3 : undefined,
+    )
     for (const run of entries) runs.set(run.id, run)
     offset = next
-  } while (offset)
+  } while (offset && seed !== globalBoard)
   const reach = Object.fromEntries(
     [...runs].map(([id, run]) => [id, run.reach]),
   )
@@ -17,6 +22,7 @@ export async function podium(db, seed) {
     .slice(0, 3)
     .map(({ run, rank, index, axes }) => ({
       id: run.id,
+      ...(seed === globalBoard ? { seed: run.seed } : {}),
       position: rank,
       alias: run.alias,
       ...(run.replayedFrom ? { replayedFrom: run.replayedFrom } : {}),

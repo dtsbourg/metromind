@@ -2,12 +2,11 @@
 import { modelLabel } from '../lib/agentMarks.mjs'
 import {
   indexed,
-  defaultCase,
   dynamic,
   playerCases as seeds,
   hasExpress,
 } from '../sim/cases.mjs'
-import { caseName } from '../lib/caseNames.mjs'
+import { caseName, globalBoard, boardSeed } from '../lib/caseNames.mjs'
 import { numberBadge } from '../lib/metro.mjs'
 import Chooser from './Chooser'
 import { useLocale } from './locale'
@@ -20,6 +19,7 @@ import {
   Check,
   TrainFront,
 } from 'lucide-react'
+import CasePicker, { RunTags } from './CasePicker'
 import Players from './Players'
 import { projects } from '../sim/network.mjs'
 
@@ -212,7 +212,7 @@ async function read(url, signal, body) {
 export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   const { tr, href, fr, number: count } = useLocale()
   const [mode, choose] = useState(''),
-    [scenario, changeScenario] = useState(seeds.indexOf(defaultCase)),
+    [scenario, changeScenario] = useState(-1),
     [year, setYear] = useState(29),
     [metric, setMetric] = useState('Completed trips'),
     [tab, setTab] = useState('Decisions'),
@@ -224,7 +224,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
     [retry, setRetry] = useState(0),
     [error, setError] = useState(''),
     [loading, setLoading] = useState(false)
-  const seed = seeds[scenario],
+  const seed = seeds[scenario] ?? globalBoard,
     archive = mode === 'archive',
     players = mode === 'players'
   const again = () => setRetry((v) => v + 1)
@@ -249,7 +249,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   }
   useEffect(() => {
     const params = new URLSearchParams(location.search)
-    const s = seeds.indexOf(Number(params.get('players') || params.get('case')))
+    const s = seeds.indexOf(boardSeed(params.get('players') || params.get('case')))
     if (s < 0 && params.has('model')) changeScenario(0)
     if (s >= 0) changeScenario(params.has('model') && s >= cases.length ? 0 : s)
     const y = Number(params.get('year')) - 2026
@@ -293,7 +293,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
           if (!c.signal.aborted) setError('list')
         })
     } else {
-      read('/api/standings?view=players&case=' + seed, c.signal)
+      read('/api/standings?view=players&scope=version&case=' + seed, c.signal)
         .then((entries) => {
           if (c.signal.aborted) return
           setOptions(entries)
@@ -328,8 +328,9 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
           action: 'watch',
           entry: id,
         })
+        const selected = options.find((o) => o.id === id)
         if (
-          run.scenario !== seed ||
+          run.scenario !== (selected.seed ?? seed) ||
           run.status !== 'complete' ||
           run.history.length !== 30
         )
@@ -337,7 +338,8 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
         return {
           ...run,
           agent: id === '23d1726f3a3fd2002fd06867' ? 'Codex' : run.agent,
-          seed,
+          seed: run.scenario,
+          boardScore: selected.index ?? run.summary.score,
           name:
             run.alias +
             (run.replayedFrom ? (fr ? ' · Rejeu' : ' · Replay') : ''),
@@ -375,16 +377,17 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
     }
     if (!rows) return
     const run = rows[index],
+      replaySeed = archive ? seed : run.seed,
       c = new AbortController()
     setLoading(true)
     setError('')
     const timer = setTimeout(async () => {
       try {
         const result = await read('/api/operate', c.signal, {
-          seed,
+          seed: replaySeed,
           horizon: 'annual',
           replay: true,
-          ...(dynamic(seed) ? { entry: run.id } : {}),
+          ...(dynamic(replaySeed) ? { entry: run.id } : {}),
           legacyExpress: !run.history[0].ledger.network?.gpeDemand,
           plans: run.history.slice(0, year + 1).map((h) => h.plan),
         })
@@ -394,7 +397,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
           apply({
             ...result,
             model: archive ? run.name : run.size + ' · ' + run.name,
-            caseName: caseName(seed, fr),
+            caseName: caseName(replaySeed, fr),
           })
       } catch {
         if (!c.signal.aborted) setError('Map replay failed.')
@@ -410,15 +413,18 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   if (!visible || !mode) return null
   const selected = rows?.map((r) => r.history[year])
   // Subtract the same rounded scores the player sees on the two rows.
-  const units = indexed(seed) ? 100 : 1
+  const isIndex = seed === globalBoard || indexed(seed)
+  const score = (row) => row.boardScore ?? row.summary.score
+  const units = isIndex ? 100 : 1
   const displayScore = (v) =>
-    indexed(seed) ? v.toFixed(2).replace('.', fr ? ',' : '.') : count(v)
+    isIndex ? v.toFixed(2).replace('.', fr ? ',' : '.') : count(v)
   const gap = rows
-    ? (Math.round(rows[0].summary.score * units) -
-        Math.round(rows[1].summary.score * units)) /
+    ? (Math.round(score(rows[0]) * units) -
+        Math.round(score(rows[1]) * units)) /
       units
     : 0
-  const archiveLink = !dynamic(seed) && !hasExpress(seed) && (
+  const changeCase = (id) => setScenario(seeds.indexOf(id))
+  const archiveLink = seed !== globalBoard && !dynamic(seed) && !hasExpress(seed) && (
     <a className="archive13" href={href('/map?model=0&case=' + seed)}>
       {fr
         ? 'Expérience Qwen à horaires fixes'
@@ -446,6 +452,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
           {label}
         </button>
       </div>
+      {mode === 'compare' && <CasePicker seed={seed} change={changeCase} />}
       {players ? (
         <>
           <a className="demoLink7" href={href('/leaderboard?case=' + seed)}>
@@ -457,17 +464,14 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
               ? 'La carte affiche le service de référence. Sélectionnez une partie pour voir ses effets sur le réseau.'
               : 'The map shows baseline service. Select a run to see how it changed the network.'}
           </p>
-          <Players
-            scenario={seed}
-            setScenario={(value) => setScenario(seeds.indexOf(value))}
-          />
+          <Players scenario={seed} setScenario={changeCase} />
           <a className="demoLink7" href={href('/map?demo=x2&year=2031')}>
             {fr
               ? 'Voir une nouvelle ligne en service'
               : 'See a new line in service'}{' '}
             <TrainFront size={16} />
           </a>
-          <a className="ticket5" href={href('/play?case=' + seed)}>
+          <a className="ticket5" href={href('/play')}>
             {tr('Play with an agent')}
           </a>
         </>
@@ -478,23 +482,12 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
         </p>
       ) : !archive && options && options.length < 2 ? (
         <div className="empty13">
-          <Chooser
-            aria-label={fr ? 'Scénario' : 'Scenario'}
-            value={scenario}
-            onChange={(e) => setScenario(+e.target.value)}
-          >
-            {(archive ? seeds.slice(0, cases.length) : seeds).map((v, i) => (
-              <option key={v} value={i}>
-                {caseName(v, fr)}
-              </option>
-            ))}
-          </Chooser>
           <p>
             {fr
-              ? 'Il faut deux parties publiées dans ce scénario. Essayez un autre scénario ou jouez une partie.'
-              : 'This scenario needs two published runs. Try another scenario or play a run.'}
+              ? 'Il faut deux parties publiées pour les comparer.'
+              : 'Two published runs are needed to compare.'}
           </p>
-          <a className="ticket5" href={href('/play?case=' + seed)}>
+          <a className="ticket5" href={href('/play')}>
             {tr('Play with an agent')}
           </a>
         </div>
@@ -595,7 +588,8 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
                         .filter(Boolean)
                         .join(' · ') || '#' + r.id.slice(0, 6).toUpperCase()}
                     </span>
-                    <strong>{displayScore(r.summary.score)} ↗</strong>
+                    <RunTags seed={r.seed} version={seed === globalBoard} />
+                    <strong>{displayScore(score(r))} ↗</strong>
                   </a>
                 </div>
               ))}
@@ -629,21 +623,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
                 <ChevronRight />
               </button>
             </div>
-            <label>
-              <Chooser
-                aria-label={fr ? 'Scénario' : 'Scenario'}
-                value={scenario}
-                onChange={(e) => setScenario(+e.target.value)}
-              >
-                {(archive ? seeds.slice(0, cases.length) : seeds).map(
-                  (v, i) => (
-                    <option key={v} value={i}>
-                      {caseName(v, fr)}
-                    </option>
-                  ),
-                )}
-              </Chooser>
-            </label>
+
           </div>
           <div className="metric4">
             <label>
@@ -775,8 +755,8 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
                 ['Trips / day', (r) => number(r.summary.meanCompleted)],
                 ['Deduction / day', (r) => number(r.summary.penaltyPerDay)],
                 [
-                  indexed(seed) ? 'Index' : 'Score',
-                  (r) => displayScore(r.summary.score),
+                  isIndex ? 'Index' : 'Score',
+                  (r) => displayScore(score(r)),
                 ],
               ]}
             />

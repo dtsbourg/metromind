@@ -1,5 +1,5 @@
 'use client'
-import { dynamic, defaultCase } from '../sim/cases.mjs'
+import { dynamic } from '../sim/cases.mjs'
 import { caseName } from '../lib/caseNames.mjs'
 import MobilityReport from './MobilityReport'
 import { Souvenir } from './Tickets'
@@ -269,7 +269,7 @@ export default function Watch({ target, apply, visible, exit, spot }) {
   return (
     <section className="standings watch5" data-tour={!!story}>
       <div className="rankTop">
-        <a href={href('/leaderboard?case=' + (run?.scenario || defaultCase))}>
+        <a href={href('/leaderboard')}>
           <ArrowLeft size={16} />
           {fr ? 'Classement des joueurs' : 'Player leaderboard'}
         </a>

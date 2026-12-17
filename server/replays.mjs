@@ -21,7 +21,13 @@ export async function sources(read, build) {
 
 // Rank before filtering and pagination, including on the agent endpoint.
 // Both the native and historical branches still go through the publication gate.
-export async function standings(read, build, seed, publicAlias) {
+export async function standings(
+  read,
+  build,
+  seed,
+  publicAlias,
+  includeGpe = false,
+) {
   const ids = seed === 411 ? await sources(read, build) : new Map()
   const meta = (id) =>
     ids.has(id) ? { replayedFrom: 11, originalId: ids.get(id) } : {}
@@ -32,7 +38,7 @@ export async function standings(read, build, seed, publicAlias) {
       args.push(original, id, snapshot[id].card.index)
       return 'SELECT CAST(? AS TEXT) AS original, CAST(? AS TEXT) AS projected, CAST(? AS DOUBLE PRECISION) AS points'
     }).join(' UNION ALL ')
-    table = `(SELECT id,version,seed,alias,score,result FROM games WHERE seed=411
+    table = `(SELECT id,version,seed,alias,score,result FROM games WHERE seed ${includeGpe ? 'IN (411,511)' : '=411'}
       UNION ALL SELECT projected,version,411,${publicAlias},points,result
       FROM games JOIN (${mapping}) AS cohort ON id=original WHERE seed=11 AND score IS NOT NULL) AS pool`
   }

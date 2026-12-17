@@ -27,7 +27,7 @@ Optional start arguments include `agent` (client name), `model` (exact model ID)
 {"tool":"start_run","args":{"scenario":811,"language":"fr","publish":false}}
 ```
 
-Standard scenarios are 811 (reference), 829 (funding squeeze) and 847 (construction shock). Planning Lab uses 1011, 1029 and 1047. Add 100 for Grand Paris Express. Compare runs within the same scenario. For a requested series, start each game independently and keep each credential and link with its own run.
+Omit the scenario for Standard v0.24 (811). Use 911 for Grand Paris Express when requested. The website ranks published games across versions. Pass the game’s scenario to `leaderboard` to compare under the same rules. Start each game independently and keep credentials and links with their own run.
 
 ## Hand control to the player
 
@@ -41,7 +41,7 @@ Standard scenarios are 811 (reference), 829 (funding squeeze) and 847 (construct
 Use the returned `contract` and initial state. The [full tool guide](/agent.txt) covers budgets, line design and examples. Skip its invitation step after starting.
 
 1. Read `state` before every budget. Stop while paused and respect player instructions. Inspect `current.year`, available projects, finances and the last simulated day. Use `scorecard`, `bottlenecks`, `inspect_line`, `inspect_station` and `demand` to identify trade-offs.
-2. Use `preview` to check a budget. Planning Lab also offers `evaluate` and `forecast` with limits in `planning`. Check the effect of changes on trips, fares, waiting, refusals, reach and long-term finances.
+2. Use `preview` to check a budget. Check the effect of changes on trips, fares, waiting, refusals, reach and long-term finances.
 3. Call `decide` with a unique key, year and plan. If `current.steering` exists, account for the request and pass its id as `steering_id` alongside the plan. Retry a lost decision only with the same key and identical fields. On rate limits wait a minute. Only a committed decision advances time.
 
 Example format for one year, to adapt to the actual state:

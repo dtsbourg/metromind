@@ -4,7 +4,6 @@ import {
   Layers,
   ChartNoAxesCombined,
   SlidersHorizontal,
-  FlaskConical,
   ArrowUpRight,
   ChevronDown,
   Link2,
@@ -13,7 +12,8 @@ import {
 import { useLocale } from './locale'
 import { numberBadge } from '../lib/metro.mjs'
 import { family, indexed } from '../sim/cases.mjs'
-import { caseName } from '../lib/caseNames.mjs'
+import { RunTags } from './CasePicker'
+import { globalBoard, scenarioName } from '../lib/caseNames.mjs'
 import { mixes, parseWeights, personalize } from '../lib/ranking.mjs'
 import Agent from './Agent'
 import './rankings.css'
@@ -49,7 +49,6 @@ export function BoardLinks({ seed, panel, liveOnly }) {
         ['profiles', ChartNoAxesCombined, 'Profiles', 'Profils'],
         ['family', Layers, 'By family', 'Par famille'],
         ['priorities', SlidersHorizontal, 'My priorities', 'Mes priorités'],
-        ['research', FlaskConical, 'Research', 'Recherche'],
       ].map(([key, Icon, en, f]) => (
         <a
           key={key}
@@ -242,6 +241,7 @@ export function Priorities({ runs, initialWeights, seed, error, loading }) {
                     </span>
                     <span className="name20">
                       <b>{run.alias}</b>
+                      <RunTags seed={run.seed} version={seed === globalBoard} />
                       {run.replayedFrom && (
                         <small>
                           {t(' · Classic replay', ' · Rejeu Classique')}
@@ -310,7 +310,7 @@ function Empty({ seed }) {
   return (
     <p>
       {t('No published runs yet. ', 'Aucune partie publiée. ')}
-      <a href={href('/play?case=' + seed)}>
+      <a href={href('/play')}>
         {t('Play this scenario', 'Jouer ce scénario')}
       </a>
     </p>
@@ -355,7 +355,7 @@ export function Research({ seed }) {
       <div className="studies20">
         {ids.map((id) => (
           <a key={id} href={href('/play?case=' + id)}>
-            {caseName(id, fr)} <ArrowUpRight size={15} />
+            {scenarioName(id, fr)} <ArrowUpRight size={15} />
           </a>
         ))}
       </div>
@@ -402,7 +402,7 @@ export function Research({ seed }) {
                     {r.cells.map((cell, i) => (
                       <div key={i}>
                         <small>
-                          {caseName(ids[i], fr).split(' · ').at(-1)}
+                          {scenarioName(ids[i], fr)}
                         </small>
                         {cell ? (
                           <>

@@ -5,7 +5,9 @@ import {
   replayWatch,
   projectedStats,
 } from './replays.mjs'
-import { indexed } from '../sim/cases.mjs'
+import { indexed, lab } from '../sim/cases.mjs'
+import { boardModes, globalBoard } from '../lib/caseNames.mjs'
+import { profiles } from '../lib/profiles.mjs'
 import {
   observationTools,
   planningRules,
@@ -137,15 +139,16 @@ export function railEngine(id) {
 export function makeLeague(dir, databaseUrl) {
   const db = databaseUrl ? postgres(databaseUrl) : sqlite(dir)
   // Transfer-only GPE games remain replayable, outside the new demand rankings.
-  function rankedCase(seed) {
-    if (!hasExpress(seed)) return ''
-    return databaseUrl
-      ? " AND result::json->'state'->>'gpeDemand'='1'"
-      : " AND json_extract(result,'$.state.gpeDemand')=1"
-  }
+  const demand = databaseUrl
+    ? "result::json->'state'->>'gpeDemand'='1'"
+    : "json_extract(result,'$.state.gpeDemand')=1"
+  const rankedCase = (seed) => hasExpress(seed) ? ' AND ' + demand : ''
+  const eligible = seeds.filter((id) => !lab(id))
+  const globalSelection = 'seed IN (' + eligible.join(',') + ') AND (seed % 200 < 100 OR ' + demand + ')'
   function scope({ query, write, list, lock, ownerLock }) {
     async function create(owner, seed, record = false, pendingAlias = null) {
       check(seeds.includes(seed), 'Unknown scenario.')
+      check(!lab(seed), 'Planning Lab is closed to new runs. Use Standard 811.')
       await ownerLock(owner)
       check(
         (
@@ -1211,9 +1214,11 @@ export function makeLeague(dir, databaseUrl) {
         ...pool.meta(id),
       }))
     },
-    async results(seed, offset = 0, size = 60) {
+    async results(seed, offset = 0, size = 60, scope = 'case') {
+      const includeGpe = scope === 'version' && boardModes.includes(seed - 11)
+      const global = seed === globalBoard
       check(
-        seeds.includes(seed) &&
+        (global || seeds.includes(seed)) &&
           Number.isSafeInteger(offset) &&
           offset >= 0 &&
           offset <= 1000000,
@@ -1226,9 +1231,22 @@ export function makeLeague(dir, databaseUrl) {
       const network = databaseUrl
         ? "CASE WHEN result::json->'publicStats11'->>'reachVersion' = ? THEN NULL ELSE result::json->'history'->(-1)->'ledger'->>'network' END"
         : "CASE WHEN json_extract(result,'$.publicStats11.reachVersion') = ? THEN NULL ELSE json_extract(result,'$.history[#-1].ledger.network') END"
-      const pool = await standings(db.read, build, seed, publicAlias)
+      const pool = await standings(
+        db.read,
+        build,
+        seed,
+        publicAlias,
+        includeGpe,
+      )
+      // Read each original publication once. Synthetic Classic replays only
+      // belong to 411. The transfer-only GPE pilot is still unranked.
+      const selection = global
+        ? globalSelection
+        : includeGpe
+          ? '(seed=? OR (seed=? AND ' + demand + '))'
+          : 'seed=?' + rankedCase(seed)
       const rows = await db.read(
-        'SELECT id,' +
+        'SELECT id,seed,' +
           publicAlias +
           ',score,rank() OVER (ORDER BY score DESC) AS position,' +
           network +
@@ -1236,47 +1254,65 @@ export function makeLeague(dir, databaseUrl) {
           field +
           ' AS payload FROM ' +
           pool.table +
-          ' WHERE version=? AND seed=?' +
-          rankedCase(seed) +
-          ' AND alias IS NOT NULL ORDER BY score DESC,id LIMIT ? OFFSET ?',
+          ' WHERE version=? AND ' +
+          selection +
+          ' AND alias IS NOT NULL AND score IS NOT NULL ORDER BY score DESC,id' +
+          (global ? '' : ' LIMIT ? OFFSET ?'),
         reachVersion,
         ...pool.args,
         build,
-        seed,
-        size + 1,
-        offset,
+        ...(global
+          ? []
+          : [seed, ...(includeGpe ? [seed + 100] : []), size + 1, offset]),
       )
+      // Scores stored before the Index are in trips/day. Project the same
+      // public metrics used by Profiles before sorting and paginating.
+      let entries = rows.map(
+        ({ id, seed: source, alias, score, position, payload, network }) => {
+          const data = JSON.parse(payload)
+          const {
+            reachVersion: version,
+            reach,
+            ...stats
+          } = data.points ? data : measures(data)
+          const projected = projectedStats(id)
+          return {
+            ...stats,
+            ...pool.meta(id),
+            ...projected,
+            ...(global || scope === 'version' || indexed(source)
+              ? { seed: source }
+              : {}),
+            reach:
+              projected?.reach ??
+              (version === reachVersion && Number.isFinite(reach)
+                ? reach
+                : stationReach(network ? JSON.parse(network) : null)),
+            id,
+            ...identity(alias),
+            score: projected?.adjustedTrips ?? stats.adjustedTrips ?? score,
+            ...(indexed(source) ? { index: score } : {}),
+            position: Number(position),
+          }
+        },
+      )
+      if (global) {
+        const reach = Object.fromEntries(
+          entries.map((row) => [row.id, row.reach]),
+        )
+        entries = profiles(entries, reach)
+          .map(({ run, index, rank }) => ({
+            ...run,
+            index,
+            position: rank,
+          }))
+          .slice(offset)
+      }
       return {
         seed,
-        next: rows.length > size ? offset + size : null,
-        entries: rows
-          .slice(0, size)
-          .map(({ id, alias, score, position, payload, network }) => {
-            const data = JSON.parse(payload)
-            const {
-              reachVersion: version,
-              reach,
-              ...stats
-            } = data.points ? data : measures(data)
-            const projected = projectedStats(id)
-            return {
-              ...stats,
-              ...pool.meta(id),
-              ...projected,
-              ...(indexed(seed) ? { seed } : {}),
-              reach:
-                projected?.reach ??
-                (version === reachVersion && Number.isFinite(reach)
-                  ? reach
-                  : stationReach(network ? JSON.parse(network) : null)),
-              id,
-              ...identity(alias),
-              score: projected?.adjustedTrips ?? stats.adjustedTrips ?? score,
-              ...(indexed(seed) ? { index: score } : {}),
-              position: Number(position),
-            }
-          }),
-        baselines: offset || size === 3 ? [] : baselines(seed),
+        next: entries.length > size ? offset + size : null,
+        entries: entries.slice(0, size),
+        baselines: global || offset || size === 3 ? [] : baselines(seed),
       }
     },
     agent: (tool, args) => db.tx((ops) => scope(ops).agent(tool, args)),

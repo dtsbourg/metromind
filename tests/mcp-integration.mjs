@@ -314,26 +314,25 @@ try {
     { access: dynamic.access, year: 2026, key: 'test', candidates: [{}] },
     true,
   )
-  const lab = await call('new_run', { scenario: 611 })
-  const labAccess = { access: lab.access }
-  const hotspots = await call('bottlenecks', labAccess)
+  await call('new_run', { scenario: 611 }, true)
+  await call('start_run', { scenario: 1011 }, true)
+  const standardAccess = { access: dynamic.access }
+  const hotspots = await call('bottlenecks', standardAccess)
   assert.ok(hotspots.stations.length)
   assert.equal(
-    (await call('inspect_line', { ...labAccess, line: 'M13' })).windows.length,
+    (await call('inspect_line', { ...standardAccess, line: 'M13' })).windows
+      .length,
     4,
   )
   assert.ok(
-    (await call('inspect_station', { ...labAccess, station: 'S176' })).boards,
+    (await call('inspect_station', { ...standardAccess, station: 'S176' }))
+      .boards,
   )
-  assert.ok((await call('demand', labAccess)).flows.length)
-  const test = await call('evaluate', {
-    ...labAccess,
-    year: 2026,
-    key: 'cost',
-    candidates: [{ frequency: { M13: 25 } }],
-  })
-  assert.equal(test.results[0].delta[0].denied, -2470)
-  assert.equal((await call('scorecard', labAccess)).planning.evaluationsLeft, 4)
+  assert.ok((await call('demand', standardAccess)).flows.length)
+  assert.equal(
+    (await call('scorecard', standardAccess)).planning.evaluationsLeft,
+    0,
+  )
   const child = await call('new_run', { scenario: 47 })
   assert.equal(child.trace_enabled, false)
   assert.notEqual(child.run, id)

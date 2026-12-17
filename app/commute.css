@@ -163,11 +163,11 @@
   border-radius: 50%;
 }
 .rideOptions {
+  flex-wrap: wrap;
   gap: 9px;
   margin: 10px 0 16px;
 }
 .rideOptions input,
-.rideOptions select,
 .areaFilter {
   padding: 7px 10px;
   min-height: 41px;
@@ -177,9 +177,6 @@
   font-size: 15px;
   font-weight: 660;
   min-width: 0;
-}
-.rideOptions select {
-  flex: 1;
 }
 .areaFilter {
   width: 100%;
