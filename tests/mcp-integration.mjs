@@ -75,7 +75,21 @@ try {
       .status,
     400,
   )
-  const direct = await call('start_run', { agent: 'Ekip', publish: false })
+  const swarm = {
+    size: 4,
+    composition: [
+      { model: 'A', count: 3 },
+      { model: 'B', count: 1, role: 'planner' },
+    ],
+  }
+  await call('start_run', { swarm: { ...swarm, size: 3 } }, true)
+  await call('start_run', { swarm: { size: 0 } }, true)
+  const direct = await call('start_run', {
+    agent: 'Ekip',
+    swarm,
+    publish: false,
+  })
+  assert.deepEqual(direct.swarm, swarm)
   assert.equal(direct.scenario, 811)
   assert.equal(direct.publish_on_finish, false)
   const estimate = await call('quote_line', {

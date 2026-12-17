@@ -5,8 +5,11 @@ import {
   replayWatch,
   projectedStats,
 } from './replays.mjs'
-import { indexed, lab } from '../sim/cases.mjs'
+import { indexed, lab, modern } from '../sim/cases.mjs'
 import { boardModes, globalBoard } from '../lib/caseNames.mjs'
+import { publicName, directName } from '../lib/nicknames.mjs'
+import { replayKey, watch24 } from './replay24.mjs'
+import snapshots from './standard24.json' with { type: 'json' }
 import { profiles } from '../lib/profiles.mjs'
 import {
   observationTools,
@@ -56,14 +59,15 @@ const publicAlias = `CASE WHEN id='23d1726f3a3fd2002fd06867'
 function identity(value) {
   const [alias, agent, model, reasoning] = value?.split('|') || []
   return {
-    alias: alias || null,
+    alias: publicName(alias) || null,
     agent: agent || null,
     model: model || null,
     reasoning: reasoning || null,
   }
 }
-function reported({ agent, model, reasoning }) {
+function reported({ agent, model, reasoning, swarm }) {
   return {
+    ...(swarm ? { swarm } : {}),
     agent: agent || null,
     model: model || null,
     reasoning: reasoning || null,
@@ -92,6 +96,7 @@ function publishedStats(data) {
       ? saved.reach
       : stationReach(data.history.at(-1).ledger.network))
   const stats = measures(data)
+  if (data.profile?.swarm) stats.swarm = data.profile.swarm
   if (data.playMode) stats.playMode = data.playMode
   if (data.card) {
     stats.adjustedTrips = data.card.metrics.adjustedTrips
@@ -142,9 +147,14 @@ export function makeLeague(dir, databaseUrl) {
   const demand = databaseUrl
     ? "result::json->'state'->>'gpeDemand'='1'"
     : "json_extract(result,'$.state.gpeDemand')=1"
-  const rankedCase = (seed) => hasExpress(seed) ? ' AND ' + demand : ''
+  const rankedCase = (seed) => (hasExpress(seed) ? ' AND ' + demand : '')
   const eligible = seeds.filter((id) => !lab(id))
-  const globalSelection = 'seed IN (' + eligible.join(',') + ') AND (seed % 200 < 100 OR ' + demand + ')'
+  const globalSelection =
+    'seed IN (' +
+    eligible.join(',') +
+    ') AND (seed % 200 < 100 OR ' +
+    demand +
+    ')'
   function scope({ query, write, list, lock, ownerLock }) {
     async function create(owner, seed, record = false, pendingAlias = null) {
       check(seeds.includes(seed), 'Unknown scenario.')
@@ -255,6 +265,7 @@ export function makeLeague(dir, databaseUrl) {
           ? {
               owner_claimed: !handoff,
               publish_on_finish: !!pendingAlias,
+              ...(pendingAlias ? { alias: pendingAlias } : {}),
             }
           : {}),
         ...(done && g.id
@@ -332,8 +343,8 @@ export function makeLeague(dir, databaseUrl) {
         'WITH ranked AS (SELECT id,' +
         publicAlias +
         (databaseUrl
-          ? ",result::json->'publicStats11'->>'playMode' AS mode"
-          : ",json_extract(result,'$.publicStats11.playMode') AS mode") +
+          ? ",result::json->'publicStats11'->>'playMode' AS mode,result::json->'publicStats11'->>'swarm' AS team"
+          : ",json_extract(result,'$.publicStats11.playMode') AS mode,json_extract(result,'$.publicStats11.swarm') AS team") +
         ',score,rank() OVER (ORDER BY score DESC) AS position FROM ' +
         pool.table +
         ' WHERE version=? AND seed=?' +
@@ -355,14 +366,15 @@ export function makeLeague(dir, databaseUrl) {
       const entries = (
         await list(
           ranked +
-            'SELECT id,alias,score,position,mode' +
+            'SELECT id,alias,score,position,mode,team' +
             where +
             ' ORDER BY score DESC,id LIMIT ? OFFSET ?',
           ...params,
           size,
           (page - 1) * size,
         )
-      ).map(({ mode, ...row }) => ({
+      ).map(({ mode, team, ...row }) => ({
+        ...(team ? { swarm: JSON.parse(team) } : {}),
         ...row,
         ...(mode ? { playMode: mode } : {}),
         ...identity(row.alias),
@@ -437,9 +449,7 @@ export function makeLeague(dir, databaseUrl) {
           data.direct = true
           data.handoff = true
           if (args.publish !== false)
-            data.pendingAlias = playerName(
-              args.alias ?? 'agent-' + g.id.slice(0, 8),
-            )
+            data.pendingAlias = playerName(directName(args))
           const start = await grant(g, args, data)
           const origin =
             process.env.RAIL_ORIGIN?.replace(/\/$/, '') ||
@@ -490,7 +500,7 @@ export function makeLeague(dir, databaseUrl) {
           )
           return await grant(
             await create(g.owner, args.scenario ?? defaultCase),
-            args.agent || args.model || args.reasoning
+            args.agent || args.model || args.reasoning || args.swarm
               ? args
               : (JSON.parse(g.result).profile ?? {}),
           )
@@ -618,6 +628,8 @@ export function makeLeague(dir, databaseUrl) {
           if (prior) {
             check(
               prior.year === args.year &&
+                (!args.swarm ||
+                  JSON.stringify(prior.swarm) === JSON.stringify(args.swarm)) &&
                 JSON.stringify(prior.plan) ===
                   JSON.stringify(
                     prior.plan.line
@@ -660,7 +672,9 @@ export function makeLeague(dir, databaseUrl) {
           : null
         const metrics =
           observed?.day ?? operate(railEngine(g.seed), scenarioStep, plan)
+        if (args.swarm) data.profile = { ...data.profile, swarm: args.swarm }
         data.history.push({
+          ...(data.profile?.swarm ? { swarm: data.profile.swarm } : {}),
           year: args.year,
           key: args.key,
           ...(data.committedLine
@@ -740,11 +754,25 @@ export function makeLeague(dir, databaseUrl) {
         const published = !!body.entry
         const projected =
           published && typeof body.entry === 'string' && isReplay(body.entry)
-        const value = projected
-          ? (await sources(list, build)).get(body.entry)
-          : published
-            ? body.entry
-            : body.spectator
+        const snapshot =
+          published &&
+          typeof body.entry === 'string' &&
+          Object.hasOwn(snapshots, body.entry)
+            ? snapshots[body.entry]
+            : null
+        // Resolve only while the original is published, including after a rename.
+        const value = snapshot
+          ? (
+              await list(
+                'SELECT id,seed FROM games WHERE version=? AND seed IN (11,211,411) AND alias IS NOT NULL AND score IS NOT NULL',
+                build,
+              )
+            ).find((row) => replayKey(row.id, row.seed) === body.entry)?.id
+          : projected
+            ? (await sources(list, build)).get(body.entry)
+            : published
+              ? body.entry
+              : body.spectator
         check(
           typeof value === 'string' &&
             (published ? /^[a-f0-9]{24}$/ : /^[A-Za-z0-9_-]{43}$/).test(value),
@@ -775,9 +803,11 @@ export function makeLeague(dir, databaseUrl) {
         check(g, 'This link is no longer active.')
         const actual = state(g, true)
         const { status, revision } = actual
-        const { summary, history, scenario } = projected
-          ? replayWatch(body.entry, actual.history)
-          : actual
+        const { summary, history, scenario } = snapshot
+          ? watch24(snapshot, actual.history)
+          : projected
+            ? replayWatch(body.entry, actual.history)
+            : actual
         const stories = published ? highlights(history) : []
         const progress = {
           revision,
@@ -798,6 +828,14 @@ export function makeLeague(dir, databaseUrl) {
         return {
           scenario,
           ...progress,
+          ...(actual.swarm ? { swarm: actual.swarm } : {}),
+          ...(snapshot
+            ? {
+                replayedFrom: g.seed,
+                originalId: value,
+                omittedStarts: snapshot.omitted,
+              }
+            : {}),
           ...(projected ? { replayedFrom: 11, originalId: value } : {}),
           ...(!published && g.owner === keyHash(secret)
             ? { ownerRun: g.id }
@@ -811,7 +849,8 @@ export function makeLeague(dir, databaseUrl) {
               }
             : {}),
           summary,
-          history: history.map(({ year, plan, day, ledger }) => ({
+          history: history.map(({ year, plan, day, ledger, swarm }) => ({
+            ...(swarm ? { swarm } : {}),
             year,
             day,
             ledger,
@@ -1214,7 +1253,13 @@ export function makeLeague(dir, databaseUrl) {
         ...pool.meta(id),
       }))
     },
-    async results(seed, offset = 0, size = 60, scope = 'case') {
+    async results(
+      seed,
+      offset = 0,
+      size = 60,
+      scope = 'case',
+      original = false,
+    ) {
       const includeGpe = scope === 'version' && boardModes.includes(seed - 11)
       const global = seed === globalBoard
       check(
@@ -1297,6 +1342,20 @@ export function makeLeague(dir, databaseUrl) {
         },
       )
       if (global) {
+        if (!original)
+          entries = entries.map((run) => {
+            if (modern(run.seed)) return run
+            const mapId = replayKey(run.id, run.seed)
+            const replay = snapshots[mapId]
+            if (!replay) return { ...run, originalOnly: true }
+            return {
+              ...run,
+              ...replay.stats,
+              score: replay.stats.adjustedTrips,
+              mapId,
+              omittedStarts: replay.omitted,
+            }
+          })
         const reach = Object.fromEntries(
           entries.map((row) => [row.id, row.reach]),
         )

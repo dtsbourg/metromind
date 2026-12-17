@@ -18,7 +18,8 @@ export default function Podium({ fr }) {
       if (document.hidden) return
       try {
         const response = await fetch('/api/standings?case=global&view=podium', {
-          signal: c.signal, cache: 'no-store',
+          signal: c.signal,
+          cache: 'no-store',
         })
         if (!response.ok) throw Error()
         const results = await response.json()
@@ -55,7 +56,7 @@ export default function Podium({ fr }) {
           </a>
         </div>
         <div className="podiumGrid13 podiumLabel13">
-          <span>{t('All versions', 'Classement général')}</span>
+          <span>{t('Global', 'Classement général')} · v0.24</span>
           <span className="podiumStats">
             {labels.map((label) => (
               <span key={label}>{label}</span>
@@ -71,7 +72,7 @@ export default function Podium({ fr }) {
               key={r.id}
               className="podiumGrid13 podiumLine13"
               style={{ '--route': metroColors['M' + r.position] }}
-              href={href('/map?entry=' + r.id)}
+              href={href('/map?entry=' + (r.mapId ?? r.id))}
             >
               <span className="winner13">
                 <i style={numberBadge(r.position)}>{r.position}</i>
@@ -81,7 +82,7 @@ export default function Podium({ fr }) {
                     {name}
                   </b>
                   <small>
-                    {r.alias} <RunTags seed={r.seed} version />
+                    {r.alias} <RunTags run={r} seed={r.seed} version />
                     {r.replayedFrom &&
                       t(' · Classic replay', ' · Rejeu Classique')}
                     {runs.some(

@@ -39,3 +39,12 @@
     flex: 1;
   }
 }
+
+.runVersion.adjusted24 {
+  background: #ffe6a4;
+  color: #613b00;
+}
+.runVersion.swarm24 {
+  background: #e3f6c5;
+  color: #305206;
+}

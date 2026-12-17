@@ -3,7 +3,7 @@ import { useLocale } from './locale'
 
 import { mark, modelLabel } from '../lib/agentMarks.mjs'
 export function AgentLogo({ name, model }) {
-  const icon = mark(name) || mark(model)
+  const icon = mark(model) === 'ekip' ? 'ekip' : mark(name) || mark(model)
   return icon ? (
     <img
       className="mark9"
@@ -42,7 +42,7 @@ const effortFr = {
 }
 export default function Agent({ profile, example = false }) {
   const { fr } = useLocale()
-  const { agent, model, reasoning } = example
+  const { agent, model, reasoning, swarm } = example
     ? { agent: 'Codex', model: profile?.model }
     : profile || {}
   const parts = [
@@ -59,6 +59,18 @@ export default function Agent({ profile, example = false }) {
             xhigh: 'extra high reasoning',
             auto: 'automatic reasoning',
           }[reasoning] || reasoning.replace('_', ' ') + ' reasoning'),
+    swarm &&
+      (fr ? 'Essaim' : 'Swarm') +
+        ' · ' +
+        swarm.size +
+        (swarm.size === 1 ? ' agent' : ' agents'),
+    ...(swarm?.composition || []).map(
+      ({ model, count, role }) =>
+        count +
+        ' × ' +
+        modelLabel({ model }, fr) +
+        (role ? ' (' + role + ')' : ''),
+    ),
     example && (fr ? 'horaires fixes' : 'fixed timetable'),
   ].filter(Boolean)
   return (

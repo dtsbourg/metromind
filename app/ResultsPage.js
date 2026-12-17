@@ -13,9 +13,10 @@ export default async function ResultsPage({ searchParams, fr = false }) {
     params.board === 'research' && selected === globalBoard
       ? defaultCase
       : selected
+  const original = seed === globalBoard && params.scores === 'original'
   let data
   try {
-    data = await league().results(seed, 0, 60, 'version')
+    data = await league().results(seed, 0, 60, 'version', original)
   } catch {
     data = { seed, entries: [], baselines: [], error: true }
   }
@@ -24,6 +25,7 @@ export default async function ResultsPage({ searchParams, fr = false }) {
       <SiteNav />
       <Results
         initial={data}
+        original={original}
         initialLive={seed === 411 && params.live === '1'}
         initialWeights={params.weights}
         panel={

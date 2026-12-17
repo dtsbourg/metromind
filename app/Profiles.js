@@ -446,6 +446,15 @@ function History({ row, year, change, scales, copy }) {
           {run.alias} · #{row.rank}
         </strong>
         <Agent profile={run} example={run.id === example} />
+        {run.mapId && (
+          <small>
+            {t(
+              'v0.24 replay · Project starts omitted',
+              'Rejeu v0.24 · Projets écartés',
+            )}{' '}
+            {run.omittedStarts}
+          </small>
+        )}
         {run.exploration && (
           <small>
             {run.exploration.previews} {t('budget previews', 'budgets testés')}{' '}
@@ -464,19 +473,27 @@ function History({ row, year, change, scales, copy }) {
               : null}
           </small>
         )}
-        <a href={href('/map?entry=' + run.id + '&year=' + (year + 2026))}>
+        <a
+          href={href(
+            '/map?entry=' + (run.mapId ?? run.id) + '&year=' + (year + 2026),
+          )}
+        >
           {t('Replay', 'Revoir la partie')} <ArrowUpRight size={16} />
         </a>
         <a
           href={href(
-            run.originalId
-              ? '/leaderboard?case=11#run-' + run.originalId
-              : '/gallery?entry=' + run.id,
+            run.mapId
+              ? '/map?entry=' + run.id
+              : run.originalId
+                ? '/leaderboard?case=11#run-' + run.originalId
+                : '/gallery?entry=' + run.id,
           )}
         >
-          {run.originalId
-            ? t('Original Classic run', 'Partie Classique d’origine')
-            : t('Highlights', 'Temps forts')}{' '}
+          {run.mapId
+            ? t('Original run', 'Partie d’origine')
+            : run.originalId
+              ? t('Original Classic run', 'Partie Classique d’origine')
+              : t('Highlights', 'Temps forts')}{' '}
           <ArrowUpRight size={16} />
         </a>
       </div>
@@ -564,6 +581,7 @@ export default function Profiles({
   seed,
   grouped,
   liveOnly,
+  original,
   runs,
   visible,
   loading,
@@ -773,7 +791,11 @@ export default function Profiles({
                       {run.alias}
                       {run.agent && run.agent !== name && ' · ' + run.agent}
                     </small>
-                    <RunTags seed={run.seed} version={seed === globalBoard} />
+                    <RunTags
+                      run={run}
+                      seed={run.seed}
+                      version={seed === globalBoard}
+                    />
                     {run.replayedFrom && (
                       <small className="replayed23">
                         {t('Classic replay', 'Rejeu Classique')}
@@ -892,7 +914,8 @@ export default function Profiles({
                   >
                     #{rank} · {name || t('Unreported', 'Non renseigné')} ·{' '}
                     {run.alias}
-                    {seed === globalBoard && ' · ' + modeName(run.seed, copy.fr)}
+                    {seed === globalBoard &&
+                      ' · ' + modeName(run.seed, copy.fr)}
                     {run.replayedFrom && t(' · Replay', ' · Rejeu')} #
                     {run.id.slice(0, 6).toUpperCase()}
                   </option>
@@ -936,6 +959,7 @@ export default function Profiles({
             href={href(
               '/map?case=' +
                 seed +
+                (original ? '&scores=original' : '') +
                 '&compare=' +
                 selected
                   .slice(0, 2)
@@ -1045,7 +1069,8 @@ export default function Profiles({
             '/leaderboard?case=' +
               seed +
               '&board=analysis&view=scatter' +
-              (liveOnly ? '&live=1' : ''),
+              (liveOnly ? '&live=1' : '') +
+              (original ? '&scores=original' : ''),
           )}
         >
           {t('Advanced analysis', 'Analyse avancée')} <ArrowUpRight size={16} />

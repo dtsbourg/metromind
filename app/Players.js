@@ -5,7 +5,12 @@ import Agent from './Agent'
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, ArrowUpRight, Search } from 'lucide-react'
 import { useLocale } from './locale'
-export default function Players({ scenario, setScenario, version = 0 }) {
+export default function Players({
+  scenario,
+  setScenario,
+  version = 0,
+  original = false,
+}) {
   const { fr, href, number } = useLocale()
   const [page, go] = useState(1),
     [search, filter] = useState(''),
@@ -22,6 +27,7 @@ export default function Players({ scenario, setScenario, version = 0 }) {
       try {
         const params = new URLSearchParams({
           view: 'board',
+          ...(original ? { scores: 'original' } : {}),
           case: scenario,
           page,
           search,
@@ -47,7 +53,7 @@ export default function Players({ scenario, setScenario, version = 0 }) {
       clearTimeout(t)
       clearInterval(poll)
     }
-  }, [page, search, scenario, version])
+  }, [page, search, scenario, version, original])
   return (
     <div className="players5">
       <CasePicker seed={scenario} change={setScenario} />
@@ -95,7 +101,7 @@ export default function Players({ scenario, setScenario, version = 0 }) {
             <a
               key={row.id}
               className="player5"
-              href={href('/map?entry=' + row.id)}
+              href={href('/map?entry=' + (row.mapId ?? row.id))}
             >
               <i style={numberBadge(row.position)}>{row.position}</i>
               <b>
@@ -110,7 +116,7 @@ export default function Players({ scenario, setScenario, version = 0 }) {
                     example={row.id === '23d1726f3a3fd2002fd06867'}
                   />
                 </small>
-                {row.seed && <RunTags seed={row.seed} version />}
+                {row.seed && <RunTags run={row} seed={row.seed} version />}
                 {row.replayedFrom && (
                   <small>{fr ? 'Rejeu Classique' : 'Classic replay'}</small>
                 )}

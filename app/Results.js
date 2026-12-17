@@ -158,7 +158,7 @@ function RouteChart({ rows, metric, year, setYear, highlight, kind }) {
   )
 }
 const pageSize = 12
-export default function Results({ initial, initialView, initialWeights,initialLive,panel }) {
+export default function Results({ initial, initialView, initialWeights,initialLive,panel,original }) {
   const { fr, href, number } = useLocale(),
     t = (en, f) => (fr ? f : en)
   const [data, set] = useState(initial),
@@ -190,12 +190,19 @@ export default function Results({ initial, initialView, initialWeights,initialLi
     }
   }, [data.entries, page, panel])
   const seed = initial.seed
+  function toggleScores() {
+    const url = new URL(location.href)
+    if (original) url.searchParams.delete('scores')
+    else url.searchParams.set('scores','original')
+    location.assign(url)
+  }
   function changeCase(id) {
     if (id === seed) return
     const url = new URL(location.href)
     if (id === globalBoard) url.searchParams.delete('case')
     else url.searchParams.set('case', id)
     url.searchParams.delete('live')
+    url.searchParams.delete('scores')
     url.hash = ''
     location.assign(url)
   }
@@ -229,7 +236,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
           offset = start?.next ?? 0
         do {
           const res = await fetch(
-            '/api/standings?scope=version&case=' + seed + '&offset=' + offset,
+            '/api/standings?scope=version&case=' + seed + (original ? '&scores=original' : '') + '&offset=' + offset,
             { signal: controller.signal, cache: 'no-store' },
           )
           if (!res.ok) throw Error()
@@ -265,7 +272,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
       clearInterval(timer)
       window.removeEventListener('pageshow', visible)
     }
-  }, [seed, initial,panel])
+  }, [seed, initial,panel,original])
   function change(k, v) {
     emphasize(null)
     filter((f) => ({ ...f, [k]: v }))
@@ -403,7 +410,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
   const playLink = (r) =>
     href(
       r.baseline == null
-        ? '/map?entry=' + r.id
+        ? '/map?entry=' + (r.mapId ?? r.id)
         : '/map?model=' + r.baseline + '&case=' + seed + '&year=2055',
     )
   function header(k, text) {
@@ -464,7 +471,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
             {fixed ? 'Q' : r.position}
           </span>
           <span className="person10">
-            <b>{label(r)}</b><RunTags seed={r.seed} version={seed === globalBoard} />{r.replayedFrom && <small>{t(' · Classic replay',' · Rejeu Classique')}</small>}{' '}
+            <b>{label(r)}</b><RunTags run={r} seed={r.seed} version={seed === globalBoard} />{r.replayedFrom && <small>{t(' · Classic replay',' · Rejeu Classique')}</small>}{' '}
             {!fixed && <small>#{r.id.slice(0, 6).toUpperCase()}</small>}
             {fixed ? (
               <small>{t('Fixed timetable', 'Horaires fixes')}</small>
@@ -534,14 +541,16 @@ export default function Results({ initial, initialView, initialWeights,initialLi
           </div>
         )}
       </div>
-      <BoardLinks seed={seed} panel={panel} liveOnly={liveOnly}/>
+      <BoardLinks seed={seed} panel={panel} liveOnly={liveOnly} original={original}/>
       {panel !== 'research' && (
         <div className="cohort23" data-archive={seed !== globalBoard && !modern(seed)}>
           {seed === globalBoard ? (
-            <span>{t(
-              'Each run counts once. Rules vary by version.',
-              'Chaque partie compte une fois. Les règles varient selon la version.',
-            )}</span>
+            <>
+              <span>{original
+                ? t('Index under each run’s original rules.', 'Indice calculé selon les règles d’origine de chaque partie.')
+                : t('Standard v0.24 · Adjusted replays skip invalid project starts.', 'Standard v0.24 · Les rejeux ajustés écartent les projets non autorisés.')}</span>
+              <label><input type="checkbox" checked={original} onChange={toggleScores}/>{t('Original scores','Scores d’origine')}</label>
+            </>
           ) : (
             <span>
               {!modern(seed) && <strong>Archives · {modeName(seed, fr)}</strong>}
@@ -585,7 +594,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
         />
       </div>
       {isProfile ? (
-        <Profiles key={seed+String(liveOnly)} liveOnly={liveOnly} grouped={panel === 'family'} seed={seed} runs={all} visible={players} loading={!!data.next} error={error} reset={reset} />
+        <Profiles key={seed+String(liveOnly)} liveOnly={liveOnly} original={original} grouped={panel === 'family'} seed={seed} runs={all} visible={players} loading={!!data.next} error={error} reset={reset} />
       ) : <>
       <h2>{t('Advanced analysis', 'Analyse avancée')}</h2>
       <div className="compareLinks13">
@@ -595,7 +604,7 @@ export default function Results({ initial, initialView, initialWeights,initialLi
             href={href(
               '/map?case=' +
                 seed +
-                '&compare=' +
+                (original ? '&scores=original' : '') + '&compare=' +
                 pair.map((r) => r.id).join(',') +
                 '&year=' +
                 (year + 2026),

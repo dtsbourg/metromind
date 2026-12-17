@@ -14,6 +14,7 @@ export async function GET(req) {
         ? globalBoard
         : Number(selected || defaultCase)
     const scope = params.get('scope')
+    const original = seed === globalBoard && params.get('scores') === 'original'
     let result
     if (view === 'research') result = await league().research(seed)
     else if (view === 'networks')
@@ -42,15 +43,30 @@ export async function GET(req) {
         0,
         Number.MAX_SAFE_INTEGER,
         'version',
+        original,
       )
       if (view === 'players') {
-        result = entries.map(({ id, alias, seed, index, replayedFrom }) => ({
-          id,
-          alias,
-          seed,
-          index,
-          replayedFrom,
-        }))
+        result = entries.map(
+          ({
+            id,
+            alias,
+            seed,
+            index,
+            replayedFrom,
+            mapId,
+            omittedStarts,
+            originalOnly,
+          }) => ({
+            mapId,
+            omittedStarts,
+            originalOnly,
+            id,
+            alias,
+            seed,
+            index,
+            replayedFrom,
+          }),
+        )
       } else {
         const size = 10
         const matches = entries.filter(
@@ -79,6 +95,10 @@ export async function GET(req) {
                 agent,
                 model,
                 reasoning,
+                swarm,
+                mapId,
+                omittedStarts,
+                originalOnly,
                 position,
                 index,
                 score,
@@ -91,6 +111,10 @@ export async function GET(req) {
                 agent,
                 model,
                 reasoning,
+                swarm,
+                mapId,
+                omittedStarts,
+                originalOnly,
                 position,
                 score: index ?? score,
                 playMode,
@@ -107,6 +131,7 @@ export async function GET(req) {
         Number(params.get('offset') || 0),
         60,
         scope,
+        original,
       )
     return Response.json(result, { headers: { 'Cache-Control': 'no-store' } })
   } catch (e) {

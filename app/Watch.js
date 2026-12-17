@@ -291,7 +291,10 @@ export default function Watch({ target, apply, visible, exit, spot }) {
       ) : (
         target.entry && (
           <div className="by7">
-            <Agent profile={run} example={example} />
+            <Agent
+              profile={frame ? { ...run, swarm: frame.swarm } : run}
+              example={example}
+            />
             <span className="runId9">
               {' '}
               #{target.entry.slice(0, 6).toUpperCase()}
@@ -307,9 +310,14 @@ export default function Watch({ target, apply, visible, exit, spot }) {
               className="replayed23"
               href={href('/map?entry=' + run.originalId)}
             >
-              {fr
-                ? 'Rejeu Standard · Voir la partie Classique d’origine'
-                : 'Standard replay · View original Classic run'}{' '}
+              {run.omittedStarts > 0 && (fr ? 'Ajustée · ' : 'Adjusted · ')}
+              {run.scenario === 811
+                ? fr
+                  ? 'Rejeu v0.24 · Voir l’original'
+                  : 'v0.24 replay · View original'
+                : fr
+                  ? 'Rejeu Standard · Voir la partie Classique d’origine'
+                  : 'Standard replay · View original Classic run'}{' '}
               ↗
             </a>
           )}
@@ -368,7 +376,7 @@ export default function Watch({ target, apply, visible, exit, spot }) {
                         : 'Provisional score'}
                 </small>
               </div>
-              {final && target.entry && (
+              {final && target.entry && !run.replayedFrom && (
                 <a
                   className="rideLink"
                   href={href(

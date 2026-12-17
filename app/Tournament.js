@@ -212,6 +212,7 @@ async function read(url, signal, body) {
 export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   const { tr, href, fr, number: count } = useLocale()
   const [mode, choose] = useState(''),
+    [original, setOriginal] = useState(false),
     [scenario, changeScenario] = useState(-1),
     [year, setYear] = useState(29),
     [metric, setMetric] = useState('Completed trips'),
@@ -227,6 +228,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   const seed = seeds[scenario] ?? globalBoard,
     archive = mode === 'archive',
     players = mode === 'players'
+  const scoreQuery = seed === globalBoard && original ? '&scores=original' : ''
   const again = () => setRetry((v) => v + 1)
   function switchMode(next) {
     if (mode === next) return
@@ -249,7 +251,10 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
   }
   useEffect(() => {
     const params = new URLSearchParams(location.search)
-    const s = seeds.indexOf(boardSeed(params.get('players') || params.get('case')))
+    setOriginal(params.get('scores') === 'original')
+    const s = seeds.indexOf(
+      boardSeed(params.get('players') || params.get('case')),
+    )
     if (s < 0 && params.has('model')) changeScenario(0)
     if (s >= 0) changeScenario(params.has('model') && s >= cases.length ? 0 : s)
     const y = Number(params.get('year')) - 2026
@@ -293,7 +298,10 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
           if (!c.signal.aborted) setError('list')
         })
     } else {
-      read('/api/standings?view=players&scope=version&case=' + seed, c.signal)
+      read(
+        '/api/standings?view=players&scope=version&case=' + seed + scoreQuery,
+        c.signal,
+      )
         .then((entries) => {
           if (c.signal.aborted) return
           setOptions(entries)
@@ -310,7 +318,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
         })
     }
     return () => c.abort()
-  }, [mode, scenario, visible, retry])
+  }, [mode, scenario, visible, retry, scoreQuery])
   useEffect(() => {
     if (
       mode !== 'compare' ||
@@ -324,13 +332,13 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
     setError('')
     Promise.all(
       ids.map(async (id, i) => {
+        const selected = options.find((o) => o.id === id)
         const run = await read('/api/game', c.signal, {
           action: 'watch',
-          entry: id,
+          entry: selected.mapId ?? id,
         })
-        const selected = options.find((o) => o.id === id)
         if (
-          run.scenario !== (selected.seed ?? seed) ||
+          run.scenario !== (selected.mapId ? 811 : (selected.seed ?? seed)) ||
           run.status !== 'complete' ||
           run.history.length !== 30
         )
@@ -339,6 +347,9 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
           ...run,
           agent: id === '23d1726f3a3fd2002fd06867' ? 'Codex' : run.agent,
           seed: run.scenario,
+          mapId: selected.mapId,
+          originalOnly: selected.originalOnly,
+          sourceSeed: selected.seed,
           boardScore: selected.index ?? run.summary.score,
           name:
             run.alias +
@@ -360,7 +371,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
     if (!mode || !visible || busy) return
     const url = new URL(location.href)
     const preview = url.searchParams.get('gpe') === '1'
-    url.search = '?case=' + seed
+    url.search = '?case=' + seed + scoreQuery
     if (preview) url.searchParams.set('gpe', '1')
     if (!players) {
       if (archive) url.searchParams.set('model', index)
@@ -387,7 +398,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
           seed: replaySeed,
           horizon: 'annual',
           replay: true,
-          ...(dynamic(replaySeed) ? { entry: run.id } : {}),
+          ...(dynamic(replaySeed) ? { entry: run.mapId ?? run.id } : {}),
           legacyExpress: !run.history[0].ledger.network?.gpeDemand,
           plans: run.history.slice(0, year + 1).map((h) => h.plan),
         })
@@ -424,14 +435,16 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
       units
     : 0
   const changeCase = (id) => setScenario(seeds.indexOf(id))
-  const archiveLink = seed !== globalBoard && !dynamic(seed) && !hasExpress(seed) && (
-    <a className="archive13" href={href('/map?model=0&case=' + seed)}>
-      {fr
-        ? 'Expérience Qwen à horaires fixes'
-        : 'Fixed-timetable Qwen experiment'}{' '}
-      <ChevronRight size={15} />
-    </a>
-  )
+  const archiveLink = seed !== globalBoard &&
+    !dynamic(seed) &&
+    !hasExpress(seed) && (
+      <a className="archive13" href={href('/map?model=0&case=' + seed)}>
+        {fr
+          ? 'Expérience Qwen à horaires fixes'
+          : 'Fixed-timetable Qwen experiment'}{' '}
+        <ChevronRight size={15} />
+      </a>
+    )
   const label = fr ? 'Comparer' : 'Compare'
   return (
     <div className="standings" role="region" aria-label={tr('Leaderboard')}>
@@ -455,7 +468,10 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
       {mode === 'compare' && <CasePicker seed={seed} change={changeCase} />}
       {players ? (
         <>
-          <a className="demoLink7" href={href('/leaderboard?case=' + seed)}>
+          <a
+            className="demoLink7"
+            href={href('/leaderboard?case=' + seed + scoreQuery)}
+          >
             {fr ? 'Classement complet' : 'Full leaderboard'}{' '}
             <ChevronRight size={16} />
           </a>
@@ -464,7 +480,11 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
               ? 'La carte affiche le service de référence. Sélectionnez une partie pour voir ses effets sur le réseau.'
               : 'The map shows baseline service. Select a run to see how it changed the network.'}
           </p>
-          <Players scenario={seed} setScenario={changeCase} />
+          <Players
+            original={!!scoreQuery}
+            scenario={seed}
+            setScenario={changeCase}
+          />
           <a className="demoLink7" href={href('/map?demo=x2&year=2031')}>
             {fr
               ? 'Voir une nouvelle ligne en service'
@@ -581,14 +601,23 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
                       ))}
                   </Chooser>
                   <a
-                    href={href('/map?entry=' + r.id + '&year=' + (2026 + year))}
+                    href={href(
+                      '/map?entry=' +
+                        (r.mapId ?? r.id) +
+                        '&year=' +
+                        (2026 + year),
+                    )}
                   >
                     <span>
                       {[r.agent, modelLabel(r, fr)]
                         .filter(Boolean)
                         .join(' · ') || '#' + r.id.slice(0, 6).toUpperCase()}
                     </span>
-                    <RunTags seed={r.seed} version={seed === globalBoard} />
+                    <RunTags
+                      run={r}
+                      seed={r.sourceSeed ?? r.seed}
+                      version={seed === globalBoard}
+                    />
                     <strong>{displayScore(score(r))} ↗</strong>
                   </a>
                 </div>
@@ -623,7 +652,6 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
                 <ChevronRight />
               </button>
             </div>
-
           </div>
           <div className="metric4">
             <label>
@@ -754,10 +782,7 @@ export default function Tournament({ visible, apply, exit, busy, resetMap }) {
               fields={[
                 ['Trips / day', (r) => number(r.summary.meanCompleted)],
                 ['Deduction / day', (r) => number(r.summary.penaltyPerDay)],
-                [
-                  isIndex ? 'Index' : 'Score',
-                  (r) => displayScore(score(r)),
-                ],
+                [isIndex ? 'Index' : 'Score', (r) => displayScore(score(r))],
               ]}
             />
           </details>

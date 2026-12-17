@@ -5,6 +5,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { makeLeague } from '../server/core.mjs'
+import snapshots from '../server/standard24.json' with { type: 'json' }
+import { profiles } from '../lib/profiles.mjs'
+import { replayKey } from '../server/replay24.mjs'
 import { replayId } from '../server/replays.mjs'
 import { scoreIndex } from '../lib/scoreIndex.mjs'
 import snapshot from '../server/standard-replays.json' with { type: 'json' }
@@ -138,14 +141,23 @@ test('global board ranks original publications once across versions, including d
     (await league.results(811)).entries.map((r) => r.seed),
     [811],
   )
-  const page = await league.results('global', 0, 1)
+  const replay = (await league.results('global')).entries.find(
+    (r) => r.id === original,
+  )
+  assert.equal(replay.mapId, replayKey(original, 11))
+  const originals = (await league.results('global', 0, 60, 'version', true))
+    .entries
+  assert.equal(originals.find((r) => r.id === original).mapId, undefined)
+  assert.equal(originals.find((r) => r.id === original).score, 8000000)
+  assert.equal(originals.find((r) => r.id === original).originalOnly, undefined)
+  assert.equal(replay.index, snapshots[replay.mapId].summary.score)
+  const page = await league.results('global', 0, 1, 'version', true)
   assert.equal(page.next, 1)
   assert.equal(page.entries[0].alias, 'express')
   assert.deepEqual(
-    (await league.results('global', 1)).entries.map((r) => [
-      r.seed,
-      r.position,
-    ]),
+    (await league.results('global', 1, 60, 'version', true)).entries.map(
+      (r) => [r.seed, r.position],
+    ),
     [
       [811, 2],
       [11, 3],
@@ -156,4 +168,38 @@ test('global board ranks original publications once across versions, including d
       (r) => r.id === replayId(original),
     ),
   )
+  sql.prepare("UPDATE games SET alias='recent' WHERE seed=411").run()
+  assert.equal(
+    (await league.results('global')).entries.find((r) => r.alias === 'recent')
+      .originalOnly,
+    true,
+  )
+  sql.prepare('UPDATE games SET alias=NULL WHERE id=?').run(original)
+  assert.ok(
+    !(await league.results('global')).entries.some((r) => r.id === original),
+  )
+  await assert.rejects(
+    league.browser('viewer', { action: 'watch', entry: replay.mapId }),
+  )
+})
+
+test('v0.24 replay scores agree with the displayed metrics and contain no player data', () => {
+  assert.ok(Object.keys(snapshots).length >= 27)
+  for (const { days, stats, summary, omitted } of Object.values(snapshots)) {
+    assert.equal(days.length, 30)
+    assert.ok(omitted >= 0 && Number.isInteger(omitted))
+    assert.deepEqual(
+      days.map((d) => d.completed),
+      stats.points.map((p) => p[0]),
+    )
+    const [row] = profiles(
+      [{ ...stats, id: 'test', score: stats.adjustedTrips }],
+      { test: stats.reach },
+    )
+    assert.equal(row.index, summary.score)
+    assert.doesNotMatch(
+      JSON.stringify({ days, stats, summary }),
+      /"(alias|owner|plan|memo|name|profile|journal|notes|network|credential|spectator)":/,
+    )
+  }
 })

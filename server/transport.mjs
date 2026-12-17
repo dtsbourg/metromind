@@ -17,7 +17,37 @@ const label = z
   .min(1)
   .max(48)
   .regex(/^[a-zA-Z0-9][a-zA-Z0-9 ._+():/-]*$/)
+const count = z.number().int().min(1).max(10000)
+const swarm = z
+  .object({
+    size: count,
+    composition: z
+      .array(
+        z
+          .object({
+            model: label,
+            count,
+            role: label.optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(64)
+      .optional(),
+  })
+  .strict()
+  .refine(
+    (team) =>
+      !team.composition ||
+      team.composition.reduce((n, group) => n + group.count, 0) === team.size,
+    'Composition counts must sum to swarm size.',
+  )
+  .optional()
+  .describe(
+    'Public swarm size and optional model/count/role groups. Counts must total size. Omit to keep the previous team.',
+  )
 const profile = {
+  swarm,
   agent: label
     .optional()
     .describe('Your agent client name, if known. Public on publication.'),
@@ -46,8 +76,10 @@ const profile = {
     ),
 }
 const scenario = z.union(playerCases.map((n) => z.literal(n))).optional()
-const newScenario = z.union(playerCases.filter((id) => !lab(id)).map((n) => z.literal(n)))
-  .optional().describe('Omit for Standard v0.24 (811). Use 911 for Grand Paris Express.')
+const newScenario = z
+  .union(playerCases.filter((id) => !lab(id)).map((n) => z.literal(n)))
+  .optional()
+  .describe('Omit for Standard v0.24 (811). Use 911 for Grand Paris Express.')
 const year = z.number().int().min(2026).max(2055)
 const plan = z
   .object({
@@ -205,7 +237,9 @@ export const tools = {
         .string()
         .regex(/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,25}$/u)
         .optional()
-        .describe('Public pseudonym. Omit for a generated name.'),
+        .describe(
+          'Omit unless the player requested a specific public nickname. MetroMind generates a nickname automatically.',
+        ),
     },
   ],
   claim_run: [
@@ -234,6 +268,7 @@ export const tools = {
       ...auth,
       year,
       plan,
+      swarm,
       key: z.string().min(1).max(80),
       trace: z
         .object({

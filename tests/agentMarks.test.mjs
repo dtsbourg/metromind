@@ -11,6 +11,7 @@ test('agent and model aliases resolve exclusively to bundled marks', () => {
     'GitHub Copilot': 'githubcopilot',
     'Claude Code': 'claude',
     Codex: 'openai',
+    Ekip: 'ekip',
     Qwen3: 'qwen',
     'DeepSeek-V3': 'deepseek',
     OpenCode: 'opencode',

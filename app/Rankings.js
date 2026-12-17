@@ -37,7 +37,7 @@ function useText() {
       }),
   }
 }
-export function BoardLinks({ seed, panel, liveOnly }) {
+export function BoardLinks({ seed, panel, liveOnly, original }) {
   const { fr, href, t } = useText()
   return (
     <div
@@ -57,7 +57,8 @@ export function BoardLinks({ seed, panel, liveOnly }) {
               seed +
               '&board=' +
               key +
-              (liveOnly ? '&live=1' : ''),
+              (liveOnly ? '&live=1' : '') +
+              (original ? '&scores=original' : ''),
           )}
           aria-current={panel === key ? 'page' : undefined}
         >
@@ -241,7 +242,11 @@ export function Priorities({ runs, initialWeights, seed, error, loading }) {
                     </span>
                     <span className="name20">
                       <b>{run.alias}</b>
-                      <RunTags seed={run.seed} version={seed === globalBoard} />
+                      <RunTags
+                        run={run}
+                        seed={run.seed}
+                        version={seed === globalBoard}
+                      />
                       {run.replayedFrom && (
                         <small>
                           {t(' · Classic replay', ' · Rejeu Classique')}
@@ -292,7 +297,7 @@ export function Priorities({ runs, initialWeights, seed, error, loading }) {
                     <span>
                       {t('Official rank', 'Rang officiel')} #{run.position}
                     </span>
-                    <a href={href('/map?entry=' + run.id)}>
+                    <a href={href('/map?entry=' + (run.mapId ?? run.id))}>
                       {t('Replay', 'Revoir')} <ArrowUpRight size={15} />
                     </a>
                   </div>
@@ -310,9 +315,7 @@ function Empty({ seed }) {
   return (
     <p>
       {t('No published runs yet. ', 'Aucune partie publiée. ')}
-      <a href={href('/play')}>
-        {t('Play this scenario', 'Jouer ce scénario')}
-      </a>
+      <a href={href('/play')}>{t('Play this scenario', 'Jouer ce scénario')}</a>
     </p>
   )
 }
@@ -401,9 +404,7 @@ export function Research({ seed }) {
                     </div>
                     {r.cells.map((cell, i) => (
                       <div key={i}>
-                        <small>
-                          {scenarioName(ids[i], fr)}
-                        </small>
+                        <small>{scenarioName(ids[i], fr)}</small>
                         {cell ? (
                           <>
                             <b>{points(cell.avg)}</b>

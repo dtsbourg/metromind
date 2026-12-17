@@ -22,10 +22,19 @@ export async function podium(db, seed) {
     .slice(0, 3)
     .map(({ run, rank, index, axes }) => ({
       id: run.id,
-      ...(seed === globalBoard ? { seed: run.seed } : {}),
+      ...(seed === globalBoard
+        ? {
+            seed: run.seed,
+            ...(run.originalOnly ? { originalOnly: true } : {}),
+            ...(run.mapId
+              ? { mapId: run.mapId, omittedStarts: run.omittedStarts }
+              : {}),
+          }
+        : {}),
       position: rank,
       alias: run.alias,
       ...(run.replayedFrom ? { replayedFrom: run.replayedFrom } : {}),
+      ...(run.swarm ? { swarm: run.swarm } : {}),
       agent: run.agent,
       model: run.model,
       score: run.score,

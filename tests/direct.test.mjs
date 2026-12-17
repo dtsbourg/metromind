@@ -32,6 +32,9 @@ test('direct starts have independent one-time management links and retain browse
   const start = await db.agent('start_run', { agent: 'Ekip', language: 'fr' })
   const other = await db.agent('start_run', { scenario: 429, publish: false })
   const { access, run: id } = start
+  assert.match(start.alias, /^[a-z]+-[a-z]+-\d{2}$/)
+  const generic = await db.agent('start_run', { alias: 'MetroMind-Benchmark' })
+  assert.match(generic.alias, /^[a-z]+-[a-z]+-\d{2}$/)
   assert.equal(start.scenario, 811)
   assert.equal(start.current.year, 2026)
   assert.ok(start.contract)
@@ -112,6 +115,7 @@ test('Standard posts the server score once at completion and allows later owner 
     agent: 'Ekip',
     model: 'Example',
     alias: 'test-driver',
+    swarm: { size: 2 },
   })
   const board = () => db.agent('leaderboard', { scenario: 811 })
   const decide = (year) =>
@@ -119,6 +123,17 @@ test('Standard posts the server score once at completion and allows later owner 
       access: start.access,
       year,
       key: String(year),
+      ...(year === 2030
+        ? {
+            swarm: {
+              size: 3,
+              composition: [
+                { model: 'A', count: 1, role: 'planner' },
+                { model: 'B', count: 2 },
+              ],
+            },
+          }
+        : {}),
       plan: basePlan,
     })
   for (let year = 2026; year < 2055; year++) await decide(year)
@@ -133,6 +148,27 @@ test('Standard posts the server score once at completion and allows later owner 
   const rows = await db.results(811)
   assert.equal(rows.entries[0].playMode, 'agent')
   assert.equal(rows.entries[0].index, result.summary.score)
+  assert.equal(result.swarm.size, 3)
+  assert.deepEqual(rows.entries[0].swarm, result.swarm)
+  assert.deepEqual(ranking.entries[0].swarm, result.swarm)
+  const watch = await db.browser('viewer', {
+    action: 'watch',
+    entry: start.run,
+  })
+  assert.equal(watch.history[3].swarm.size, 2)
+  assert.deepEqual(watch.history[4].swarm, result.swarm)
+  assert.deepEqual(watch.history[29].swarm, result.swarm)
+  assert.deepEqual(watch.swarm, result.swarm)
+  await assert.rejects(
+    db.agent('decide', {
+      access: start.access,
+      year: 2055,
+      key: '2055',
+      plan: basePlan,
+      swarm: { size: 5 },
+    }),
+    /different key/,
+  )
   checkPrivate(
     [
       ranking,
